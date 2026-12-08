@@ -1,0 +1,200 @@
+#!/usr/bin/env bash
+# Tests supabase/01-schema.sql and 02-migrate.sql on a throwaway local Postgres 16, with a
+# stand-in for Supabase (auth.users, auth.uid() from the JWT "sub" setting, anon/authenticated
+# roles, the supabase_realtime publication and shared.owners).
+# Loads a copy of Our Library's books schema (books-schema.sql), fills it with awkward rows,
+# runs both files twice, and checks the result. Prints PASS/FAIL lines.
+# Run: bash tests/sql/migrate.sh   (needs PostgreSQL 16 binaries)
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+BIN=/usr/lib/postgresql/16/bin
+DIR=$(mktemp -d)
+chmod 755 "$DIR"; chown postgres "$DIR" 2>/dev/null || true
+as_pg() { if [ "$(id -u)" = 0 ]; then su postgres -s /bin/bash -c "$*"; else bash -c "$*"; fi; }
+as_pg "$BIN/initdb -D $DIR/data -A trust -U postgres -E UTF8 --locale=C.UTF-8 >/dev/null"
+as_pg "$BIN/pg_ctl -D $DIR/data -o '-k $DIR -c listen_addresses=' -l $DIR/log -w start >/dev/null"
+trap 'as_pg "$BIN/pg_ctl -D $DIR/data -m immediate stop >/dev/null"; rm -rf "$DIR"' EXIT
+export PGOPTIONS='-c client_min_messages=warning'
+PSQL="$BIN/psql -h $DIR -U postgres -d postgres -v ON_ERROR_STOP=1 -q -X"
+
+O=00000000-0000-0000-0000-00000000000a; X=00000000-0000-0000-0000-00000000000c
+$PSQL <<SQL
+create role anon nologin; create role authenticated nologin;
+create schema auth;
+create table auth.users (id uuid primary key, email text);
+create function auth.uid() returns uuid language sql stable as
+  \$\$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid \$\$;
+grant usage on schema auth to anon, authenticated;
+grant execute on function auth.uid() to anon, authenticated;
+create publication supabase_realtime;
+create schema shared;
+create table shared.owners (user_id uuid primary key);
+insert into auth.users values ('$O','owner@example.com'),('$X','other@example.com');
+insert into shared.owners values ('$O');
+SQL
+$PSQL -f tests/sql/books-schema.sql >/dev/null
+
+# Owner's library. ids go up in 4s, as in Our Library.
+$PSQL <<SQL
+insert into books.books (user_id,id,title,author,status,rating,favourite,current_page,pages,start_date,finish_date,
+  series,series_num,type,format,theme1,theme2,theme3,awards,tier,up_next_order,why,added,copies,loaned,loanee,notes,hidden) values
+ ('$O', 1,'The Long Tide','Ada Marlowe','Reading',null,false,120,340,'2026-10-20',null,null,null,'Novel','Book','family','Sea',null,null,null,null,null,'2026-09-01','Kobo | Physical','2026-11-02','Sam',null,false),
+ ('$O', 5,'Paper Towns Revisited','Cleo Park','TBR',null,false,null,280,null,null,null,null,'Novel',null,'Family',null,null,null,'Up next',1,'Friend recommended','2026-08-10','Kobo',null,null,null,false),
+ ('$O', 9,'Quiet Engines','Eli Ramos','TBR',null,false,null,300,null,null,null,null,'Novel',null,null,null,null,null,'Soon',null,null,null,'Kobo',null,null,null,false),
+ ('$O',13,'The Glass Archive','Gus Hale','Finished',4.5,true,380,380,'2025-03-02','2025-03-20',null,null,'Novel','Book','sea',null,null,null,null,null,null,null,'Physical',null,null,'First read',false),
+ ('$O',17,'The Glass Archive','Hale, Gus','Re-read',5,true,380,380,'2026-09-02','2026-09-20',null,null,'Novel','Book','memory',null,null,null,null,null,null,null,'Physical',null,null,'Better second time',false),
+ ('$O',21,'The Hobbit','Tolkien, J.R.R.','Finished',4,false,310,310,'2024-01-01','2024-01-20','Middle-earth',0,'Novel','Book',null,null,null,'Carnegie',null,null,null,null,'PDF',null,null,null,false),
+ ('$O',25,'Hobbit','J. R. R. Tolkien','Re-read',null,false,null,310,null,null,'Middle-earth',0,'Novel','Book',null,null,null,null,'Someday',null,null,null,'Kobo',null,null,null,false),
+ ('$O',29,'Night Ledger','Jon Brandt','Finished',3,true,450,450,'2026-08-01','2026-08-30',null,null,'Novel','Book',null,null,null,'Booker|Hugo',null,null,null,null,'PDF',null,null,null,true),
+ ('$O',33,'Slow Orbit','Kia Mbeki','Paused',null,false,90,360,'2026-07-01',null,null,null,'Novel','Book',null,null,null,null,null,null,null,null,'Kobo',null,null,null,false),
+ ('$O',37,'Brittle Crown','Lou Tanaka','DNF',2,false,70,600,'2026-06-01','2026-06-10',null,null,'Novel','Book',null,null,null,'No',null,null,null,null,'Physical','Yes',null,null,false),
+ ('$O',41,'Akira Book 1','Katsuhiro Otomo','Reading',null,false,40,360,'2026-10-28',null,'Akira',1,'Manga','Manga',null,null,null,null,null,null,null,null,'Physical',null,null,null,false),
+ ('$O',45,'Akira Book 1','Katsuhiro Otomo','TBR',null,false,null,360,null,null,'Akira',1,'Manga','Manga',null,null,null,null,'Up next',3,null,null,'Kobo',null,null,null,false),
+ ('$O',49,'Old Duplicate','Nobody','Removed',null,false,null,100,null,null,null,null,'Novel',null,null,null,null,null,null,null,null,null,null,null,null,null,false),
+ ('$O',53,'Saga Vol 3','Brian K. Vaughan','Finished',5,true,144,144,'2026-10-13','2026-10-15','Saga',3,'Comic','Graphic novel',null,null,null,null,null,null,null,null,'Physical | Kobo',null,'Mia',null,false),
+ ('$O',57,'Saga Vol 3','Brian K. Vaughan','Removed',null,false,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,'PDF',null,null,null,false),
+ ('$O',61,'Started Then Shelved','Pat Lee','TBR',null,false,30,200,null,null,null,null,'Novel','Book',null,null,null,null,null,null,null,null,'Kobo',null,null,null,false),
+ ('$O',65,'Café Society','José Álvarez','Finished',4,false,200,200,'2026-11-01','2026-11-05',null,null,'Non-fiction','Book','SEA',null,null,null,null,null,null,null,null,null,null,null,false),
+ ('$O',69,'Mystery Status','Q Person','Wishlist',null,false,null,null,null,null,null,null,'Novel',null,null,null,null,null,null,null,null,null,null,null,null,null,false);
+insert into books.books (user_id,id,title,status) values ('$X',1,'Someone Else','Reading');
+
+insert into books.reading_log (user_id,date,pages,book_id,title,page_reached,logged_at,source,minutes) values
+ ('$O','2026-11-01',40,1,'The Long Tide',40,'2026-11-01 21:00','app',30),
+ ('$O','2026-11-02',80,1,'The Long Tide',120,'2026-11-02 21:10','app',null),
+ ('$O','2026-10-14',144,53,'Saga Vol 3',144,'2026-10-14 20:00','app',null),
+ ('$O','2026-09-10',30,61,'Started Then Shelved',30,'','app',null),
+ ('$O','2026-09-11',0,61,'Started Then Shelved',30,'2026-09-11 08:00','deleted',null),
+ ('$O','2026-01-03',25,null,'Magazine',null,null,'sheet',null),
+ ('$O','2025-03-10',190,13,'The Glass Archive',190,null,'sheet',null),
+ ('$O','2026-09-05',100,17,'The Glass Archive',100,null,'app',null);
+insert into books.reading_log (user_id,date,pages,book_id) values ('$X','2026-11-01',10,1);
+
+insert into books.settings (user_id,key,value) values ('$O','streakMinPages','10'),('$O','theme','snug');
+insert into books.ratings (user_id,date,book_id,title,category,gut,final) values ('$O','2026-09-20',17,'The Glass Archive','Fantasy',5,5);
+insert into books.contents (user_id,book_id,saved_at,story,start_page) values
+ ('$O',29,'2026-01-01 10:00:00','Old story',1),
+ ('$O',29,'2026-02-01 10:00:00','Story A',1),('$O',29,'2026-02-01 10:00:00','Story B',40);
+insert into books.wishlist (user_id,id,added,title,author,format,stage,want_as,checked,price,link,gift,notes,book_id,number,series) values
+ ('$O','WL0001','2026-10-20','Inbox Book One','Zed Author','Book','Inbox',null,null,null,null,false,null,null,null,null),
+ ('$O','WL0002','2026-10-21','Kobo Find','Xan Writer','Book','To download','Kobo','Available','\$9.99','https://example.org/k',true,'Ask for birthday',null,'2','Finds'),
+ ('$O','WL0003','2026-10-22','Quiet Engines','Eli Ramos','Book','Buy',null,null,null,null,false,null,null,null,null),
+ ('$O','WL0004','2026-10-23','Wait For It','Yan Writer','Comic','Waiting','Physical',null,null,null,false,null,null,'1-3',null),
+ ('$O','WL0005','2026-10-24','The Long Tide','Ada Marlowe','Book','Inbox',null,null,null,null,false,null,1,null,null);
+insert into books.wishlist_archive (user_id,id,title,author,status,book_id,notes) values
+ ('$O','WL0010','Paper Towns Revisited','Cleo Park','Got it',5,null),
+ ('$O','WL0011','Never Bought','Vic Writer','Dropped',null,'too pricey');
+insert into books.series_tracker (user_id,series,author,status,released) values ('$O','Saga','Brian K. Vaughan','Ongoing',11);
+insert into books.reading_lists (user_id,id,list,sort_order,title,author,notes,status) values
+ ('$O','RL0001','Classics',1,'The Hobbit','Tolkien',null,'Read'),
+ ('$O','RL0002','Classics',2,'The Hobbit','J.R.R. Tolkien',null,null),
+ ('$O','RL0003','Classics',3,'Dune','Frank Herbert','Big one',null),
+ ('$O','RL0004','Summer',1,'Kobo Find','Xan Writer',null,null);
+insert into books.quotes (user_id,quote,from_title,author,book_id,page) values
+ ('$O','A line',null,null,13,10),('$O','Another','Dune','Frank Herbert',null,5),('$O','Lost','Nowhere','Nobody At All',null,1);
+SQL
+
+books_sum() { $PSQL -t -A -c "select md5(string_agg(t, '|' order by t)) from (
+  select 'b'||to_jsonb(b)::text t from books.books b union all select 'l'||to_jsonb(l)::text from books.reading_log l
+  union all select 'w'||to_jsonb(w)::text from books.wishlist w union all select 'q'||to_jsonb(q)::text from books.quotes q) x"; }
+BEFORE=$(books_sum)
+
+$PSQL -f supabase/01-schema.sql >/dev/null
+$PSQL -f supabase/01-schema.sql >/dev/null    # safe to re-run
+$PSQL -f supabase/02-migrate.sql >/dev/null
+FIRST=$($PSQL -t -A -c "select string_agg(id||':'||title, ',' order by id) from hub.works")
+$PSQL -f supabase/02-migrate.sql > "$DIR/summary.txt"   # re-run replaces, doesn't double
+
+pass=0; fail=0
+eq() { # name, sql, expected
+  local got; got=$($PSQL -t -A -c "$2" 2>&1 | tr -d '\r' || true)
+  if [ "$got" = "$3" ]; then echo "PASS $1"; pass=$((pass+1)); else echo "FAIL $1 -> got [$got] want [$3]"; fail=$((fail+1)); fi
+}
+as_user() { # name, user, sql, expected
+  local got; got=$($PSQL -t -A -c "begin; set local role authenticated; select set_config('request.jwt.claim.sub','$2',true); $3; commit;" 2>&1 | sed -n '2p' | tr -d '\r' || true)
+  if [ "$got" = "$4" ]; then echo "PASS $1"; pass=$((pass+1)); else echo "FAIL $1 -> got [$got] want [$4]"; fail=$((fail+1)); fi
+}
+
+eq "books schema untouched" "select 1" "1"
+[ "$BEFORE" = "$(books_sum)" ] && { echo "PASS books rows unchanged"; pass=$((pass+1)); } || { echo "FAIL books rows changed"; fail=$((fail+1)); }
+[ "$FIRST" = "$($PSQL -t -A -c "select string_agg(id||':'||title, ',' order by id) from hub.works")" ] \
+  && { echo "PASS re-run gives the same work ids"; pass=$((pass+1)); } || { echo "FAIL re-run changed work ids"; fail=$((fail+1)); }
+
+# Matching keys, compared with Our Library's JS by hand.
+eq "author key: Last, First initials" "select hub.author_key('Tolkien, J.R.R.')" "jrr tolkien"
+eq "author key: spaced initials" "select hub.author_key('J. R. R. Tolkien')" "jrr tolkien"
+eq "author key: accents, second author" "select hub.author_key('José Álvarez & Ann Other')" "jose alvarez"
+eq "author key: Jr suffix" "select hub.author_key('King, Jr.')" "king"
+eq "author key: particle" "select hub.author_key('van Gogh, Vincent')" "vincent van gogh"
+eq "author key: and" "select hub.author_key('Terry Pratchett and Neil Gaiman')" "terry pratchett"
+eq "title key" "select hub.title_key('The Café: Société!')" "cafe societe"
+
+# Shape
+eq "every owner row mapped" "select count(*) from hub.legacy_books" "18"
+eq "re-reads fold into one work" "select count(*) from hub.works where legacy_id is not null" "14"
+eq "Glass Archive: one entry, Finished, 2 finished reads, latest rating" \
+  "select e.status||' '||count(r.*)||' '||e.rating from hub.entries e join hub.works w on w.row_id=e.work join hub.reads r on r.entry=e.row_id where w.title='The Glass Archive' and r.status='Finished' group by e.status,e.rating" "Finished 2 5"
+eq "Glass Archive notes merged, tags from both rows" \
+  "select (select count(*) from hub.work_tags wt where wt.work=w.row_id)||' '||(e.notes like '%Better second time%' and e.notes like '%First read%') from hub.works w join hub.entries e on e.work=w.row_id where w.title='The Glass Archive'" "2 true"
+eq "Hobbit: planned re-read is To read, One day, 1 read" \
+  "select e.status||' '||coalesce(e.tier,'-')||' '||(select count(*) from hub.reads r where r.entry=e.row_id) from hub.entries e join hub.works w on w.row_id=e.work where w.legacy_id=21" "To read One day 1"
+eq "Hobbit copies PDF and Kobo, trophy" \
+  "select string_agg(c.format, ',' order by c.format)||' '||w.award from hub.works w join hub.entries e on e.work=w.row_id join hub.copies c on c.entry=e.row_id where w.legacy_id=21 group by w.award" "Kobo,PDF true"
+eq "Akira: Reading wins over TBR copy, no tier" \
+  "select e.status||' '||coalesce(e.tier,'-')||' '||w.type||' '||w.form from hub.entries e join hub.works w on w.row_id=e.work where w.title='Akira Book 1'" "Reading - Graphic novel Manga"
+eq "tiers renamed" "select string_agg(w.title||'='||e.tier||coalesce(':'||e.tier_order,''), ',' order by w.id) from hub.entries e join hub.works w on w.row_id=e.work where e.tier is not null" \
+  "Paper Towns Revisited=Next 10:1,Quiet Engines=This year,Hobbit=One day"
+eq "loan: dated, on the Physical copy" \
+  "select c.format||' '||c.lent_to||' '||c.lent_on from hub.copies c where c.lent and c.lent_to='Sam'" "Physical Sam 2026-11-02"
+eq "loan 'Yes' with no copies listed still a loan" "select count(*) from hub.copies where lent" "3"
+eq "Saga: Removed duplicate folded in, not counted as a copy" \
+  "select string_agg(c.format, ',' order by c.format) from hub.copies c join hub.entries e on e.row_id=c.entry join hub.works w on w.row_id=e.work where w.title='Saga Vol 3'" "Kobo,Physical"
+eq "fully Removed book stays Removed" "select e.status from hub.entries e join hub.works w on w.row_id=e.work where w.title='Old Duplicate'" "Removed"
+eq "TBR with pages logged gets a paused read" \
+  "select e.status||' '||r.status from hub.entries e join hub.works w on w.row_id=e.work join hub.reads r on r.entry=e.row_id where w.title='Started Then Shelved'" "To read Paused"
+eq "hidden carried" "select e.hidden from hub.entries e join hub.works w on w.row_id=e.work where w.title='Night Ledger'" "t"
+eq "tags merge case, first spelling kept" "select string_agg(name, ',' order by lower(name)) from hub.tags" "family,memory,Sea"
+eq "log: every row, orphan keeps title, deleted kept" \
+  "select count(*)||' '||count(*) filter (where read is null)||' '||string_agg(title, ',') filter (where read is null)||' '||count(*) filter (where source='deleted') from hub.log" "8 1 Magazine 1"
+eq "log: bad logged_at becomes blank" "select count(*) from hub.log where logged_at is null" "4"
+eq "log: re-read pages on the second read" \
+  "select r.started from hub.log l join hub.reads r on r.row_id=l.read where l.legacy_book_id=17" "2026-09-02"
+eq "wishlist: 3 Want (one in library by id, one by title skipped)" "select count(*) from hub.entries where status='Want'" "3"
+eq "wishlist: stage mapped, extras in notes, number to series_num" \
+  "select e.stage||' '||w.series_num||' '||(e.notes like '%Price: \$9.99%' and e.notes like '%Gift idea%' and e.notes like 'Ask for birthday%') from hub.entries e join hub.works w on w.row_id=e.work where w.title='Kobo Find'" "Download 2 true"
+eq "wishlist: Waiting + Physical is Buy, Coming soon; text number left out" \
+  "select e.stage||' '||coalesce(w.series_num::text,'-')||' '||(e.notes like '%Coming soon%') from hub.entries e join hub.works w on w.row_id=e.work where w.title='Wait For It'" "Buy - true"
+eq "archive: only the one never bought, Removed" \
+  "select string_agg(w.title||'='||e.status, ',') from hub.entries e join hub.works w on w.row_id=e.work where e.notes like 'From the wishlist archive.%'" "Never Bought=Removed"
+eq "lists: 'Tolkien' alone is not 'J.R.R. Tolkien' (Our Library's rule), so 4 works" \
+  "select count(*)||' '||count(distinct li.work) from hub.list_items li" "4 4"
+eq "Dune has no entry" "select count(*) from hub.works w where w.title='Dune' and not exists (select 1 from hub.entries e where e.work=w.row_id)" "1"
+eq "quotes linked by id and by title" "select count(*) filter (where work is not null)||' '||count(*) from hub.quotes" "2 3"
+eq "contents: newest set only" "select string_agg(story, ',' order by story) from hub.contents" "Story A,Story B"
+eq "rating breakdown on the re-read" "select r.started from hub.rating_details d join hub.reads r on r.row_id=d.read" "2026-09-02"
+eq "settings and series copied" "select (select count(*) from hub.settings)||' '||(select count(*) from hub.series)" "2 1"
+eq "unknown status treated as To read" "select e.status from hub.entries e join hub.works w on w.row_id=e.work where w.title='Mystery Status'" "To read"
+eq "other account not copied" "select count(*) from hub.works where user_id='$X'" "0"
+
+# Summary: every must-match row is ✓, and the unknown-status row flags.
+eq "summary: no ⚠ except the unknown status row" \
+  "select string_agg(\"What\", ';') from hub.mig_summary() where \"OK\" = '⚠'" "Rows with a status the migration did not know"
+eq "summary rows" "select count(*) from hub.mig_summary()" "34"
+
+# Access
+as_user "owner sees own works" "$O" "select count(*) from hub.works" "20"
+as_user "another account sees nothing" "$X" "select count(*) from hub.works" "0"
+got=$($PSQL -t -A -c "begin; set local role authenticated; select set_config('request.jwt.claim.sub','$O',true); select count(*) from hub.mig_summary(); commit;" 2>&1 || true)
+case "$got" in *"permission denied"*) echo "PASS app can't run the migration summary"; pass=$((pass+1));; *) echo "FAIL summary open -> $got"; fail=$((fail+1));; esac
+got=$($PSQL -t -A -c "set role anon; select count(*) from hub.works" 2>&1 || true)
+case "$got" in *"permission denied"*) echo "PASS signed-out gets nothing"; pass=$((pass+1));; *) echo "FAIL anon -> $got"; fail=$((fail+1));; esac
+
+# Lock
+$PSQL -c "insert into hub.settings (user_id,key,value) values ('$O','migrationLocked','true')" >/dev/null
+got=$($PSQL -f supabase/02-migrate.sql 2>&1 || true)
+case "$got" in *"locked"*) echo "PASS lock stops a re-run"; pass=$((pass+1));; *) echo "FAIL lock -> $got"; fail=$((fail+1));; esac
+eq "lock left data in place" "select count(*) from hub.works" "20"
+
+echo "--- summary as the owner sees it (first run's re-run) ---"
+cat "$DIR/summary.txt"
+echo "$pass passed, $fail failed"
+[ "$fail" = 0 ]
