@@ -2,7 +2,7 @@
 
 One app for books, films, TV, music and games: what I own, what I've read, watched or played, and what I want next. It replaces Our Library, Film Vault, TV Tracker, Music Collection and Game Tracker.
 
-Status: building. No app yet (live link to come). The plan is `docs/SPEC.md`.
+Status: planning (building on hold). No app yet (live link to come). The plan is `docs/SPEC.md`.
 
 ## Files
 | File | What it is |

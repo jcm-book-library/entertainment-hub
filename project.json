@@ -3,10 +3,10 @@
   "repo": "entertainment-hub",
   "purpose": "One app for books, films, TV, music and games: owned, read or watched, and wanted. Data in Supabase (jcm-apps, schema hub).",
   "family": "Entertainment",
-  "stage": "Building",
+  "stage": "Planning",
   "live": null,
   "tags": ["media-tracker"],
   "audience": "owner",
   "standards": 1,
-  "updated": "2026-12-08"
+  "updated": "2026-12-09"
 }
