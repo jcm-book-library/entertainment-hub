@@ -10,6 +10,8 @@
 --       insert into hub.settings (user_id, key, value)
 --       select user_id, 'migrationLocked', 'true' from shared.owners
 --       on conflict (user_id, key) do update set value = 'true';
+--   * It clears the WHOLE hub, not just books. So run it first, before the films, TV, music
+--     and games are brought in from the archive sheets, and lock it (below) before they are.
 --   * It copies the owner's rows only (the account in shared.owners, set by
 --     control-room/supabase/owner-only.sql). Family members are not copied yet.
 --   * It runs as one transaction: if anything fails, nothing in the hub changes.
@@ -121,6 +123,11 @@ begin
   delete from hub.works          where user_id = uid;
   delete from hub.settings       where user_id = uid;
   delete from hub.series         where user_id = uid;
+  delete from hub.characters     where user_id = uid;
+  delete from hub.goals          where user_id = uid;
+  delete from hub.gigs           where user_id = uid;   -- gig_acts go with them
+  delete from hub.people         where user_id = uid;   -- credits and person_links go with them
+  delete from hub.sets           where user_id = uid;
 
   -- 2. Stage the owner's book rows with their status and work key.
   drop table if exists pg_temp.m_rows, pg_temp.m_groups, pg_temp.m_work, pg_temp.m_wish, pg_temp.m_arch, pg_temp.m_list;
@@ -129,7 +136,7 @@ begin
          hub.mig_eff(b.status, b.start_date, b.finish_date) as eff,
          b.rating, b.favourite, b.cover, b.current_page, b.pages, b.start_date, b.finish_date,
          b.series, b.series_num, b.type, b.format, b.publisher, b.genre, b.theme1, b.theme2, b.theme3,
-         b.setting, b.year, b.awards, b.tier, b.up_next_order, b.why, b.added, b.copies, b.isbn,
+         b.year, b.awards, b.tier, b.up_next_order, b.why, b.added, b.copies, b.isbn,
          b.loaned, b.loanee, b.synopsis, b.notes,
          coalesce((to_jsonb(b) ->> 'hidden')::boolean, false) as hidden,
          case when hub.title_key(b.title) = '' then 'id:' || b.id else hub.work_key(b.title, b.author) end as gkey,
@@ -149,7 +156,7 @@ begin
 
   -- 3. Works: each field from the newest row that has it (live rows first).
   insert into hub.works (user_id, id, kind, title, creators, year, type, form, pages, series, series_num,
-                         publisher, genre, synopsis, cover, award, setting, isbn, legacy_id)
+                         publisher, genre, synopsis, cover, award, isbn, legacy_id)
   select uid, g.work_id, 'book',
     coalesce((array_agg(btrim(r.title) order by not r.live, r.id desc) filter (where btrim(r.title) <> ''))[1], '(no title)'),
     (array_agg(btrim(r.author)    order by not r.live, r.id desc) filter (where btrim(r.author) <> ''))[1],
@@ -166,7 +173,6 @@ begin
     (array_agg(r.synopsis         order by not r.live, r.id desc) filter (where btrim(r.synopsis) <> ''))[1],
     (array_agg(btrim(r.cover)     order by not r.live, r.id desc) filter (where btrim(r.cover) <> ''))[1],
     bool_or(hub.mig_award(r.awards)),
-    (array_agg(btrim(r.setting)   order by not r.live, r.id desc) filter (where btrim(r.setting) <> ''))[1],
     (array_agg(btrim(r.isbn)      order by not r.live, r.id desc) filter (where btrim(r.isbn) <> ''))[1],
     g.legacy_id
   from m_rows r join m_groups g using (gkey)

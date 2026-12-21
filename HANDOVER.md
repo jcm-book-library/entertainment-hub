@@ -1,21 +1,28 @@
 # Handover
 
-Updated 9 Dec 2026.
+Updated 21 Dec 2026.
 
 ## Where we are
 - **ON HOLD for planning (9 Dec 2026).** No building and nothing run in Supabase until the planning walkthrough is done. Decisions, open questions and parked ideas live in the claude.ai doc "Entertainment Hub: design decisions" (the Life Hub has its own doc, "Life Hub: design decisions").
-- Build step 1 (SPEC section 10) is written and tested locally, but parked: the schema, the migration from `books.*` and a check summary. Expect to redo it once the doc settles the data model for all five media.
+- **Step 1 redone for all five sections (21 Dec).** `01-schema.sql` now holds the field lists agreed in the design doc (Plan tab, "Field lists"): 28 tables covering books, films, TV, albums and games. Still not run in Supabase. The migration (`02`) still brings across books only; films, TV, music and games come later from the clean archive sheets, so `02` must run first (it clears the whole hub).
+- SPEC is behind the design doc; update it (by PR) before step 2.
 - SPEC is version 1.1: the accent is seasonal (section 6), and sections 3 and 5 describe the data model as built.
 
 ## When the hold lifts: run step 1 in Supabase
-1. SQL Editor > New query > paste `supabase/01-schema.sql` > Run. Expect a list of 16 tables, all `rls_on` true.
+1. SQL Editor > New query > paste `supabase/01-schema.sql` > Run. Expect a list of 28 tables, all `rls_on` true.
 2. Integrations > Data API > Settings > Exposed schemas: add `hub`.
 3. Paste `control-room/supabase/owner-only.sql`, change `array['brain']` to `array['brain', 'hub']` and the email line as usual, Run. (Also needed by step 4: the migration finds your account in `shared.owners`.)
 4. New query > paste `supabase/02-migrate.sql` > Run. It shows the check summary.
 5. Compare the "Our Library" column with the app today. Every ✓ row matches; look at any ⚠ before going on. "info" rows explain their own differences.
 6. Run `supabase/03-check.sql` any time to see the summary again.
 
-## What changed this session
+## What changed on 21 Dec
+- `01-schema.sql` for all five sections. New columns on `works` (release state, where to find it, show state, studio, label, budget, IMDb and critic scores, hours to beat, Discogs, `locked` for hand edits), `entries` (hooked, from memory, old rating for the audit, can't find it, favourite date, recommended by, buy link), `reads` (also a viewing, a season watched or a playthrough: season, close DNF/Binged/Steady, how watched, console, hours) and `copies` (box sets, barcode, pressing, value, wanted upgrade, to sell). `works.setting` dropped.
+- New tables: `people`, `credits`, `person_links`, `seasons`, `release_dates`, `awards`, `tracks`, `gigs`, `gig_acts`, `characters`, `goals`, `sets`. `series` gains `wiki`.
+- Statuses per kind, checked by a trigger (`hub.check_status`): book Want/To read/Reading/Paused/Finished/DNF; film Watchlist/Watched/DNF; tv Watchlist/Watching/Paused/Finished/DNF; album Want/To listen/Listened; game Playlist/Playing/Played/DNF; Removed for all.
+- `02-migrate.sql`: setting no longer copied; clears the new tables too. `tests/sql/migrate.sh`: 59 checks (11 new for the other sections).
+
+## What changed on 9 Dec
 - `supabase/01-schema.sql`: 16 tables (`works`, `entries`, `reads`, `log`, `copies`, `tags`, `work_tags`, `links`, `lists`, `list_items`, `quotes`, `contents`, `rating_details`, `settings`, `series`, `legacy_books`), own-rows RLS, live sync, and the matching keys `hub.title_key`, `hub.author_key`, `hub.work_key`.
 - `supabase/02-migrate.sql`: the migration, plus `hub.mig_summary()` (34 checks). Migration helpers are SQL Editor only (no grants to the app).
 - `supabase/03-check.sql`: the summary on its own.

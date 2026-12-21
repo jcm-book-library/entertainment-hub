@@ -194,6 +194,26 @@ got=$($PSQL -f supabase/02-migrate.sql 2>&1 || true)
 case "$got" in *"locked"*) echo "PASS lock stops a re-run"; pass=$((pass+1));; *) echo "FAIL lock -> $got"; fail=$((fail+1));; esac
 eq "lock left data in place" "select count(*) from hub.works" "20"
 
+# The other four sections (schema only: their data comes later, from the archive sheets)
+eq "28 tables, every one with RLS on" \
+  "select count(*)||' '||bool_and(c.relrowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='hub' and c.relkind='r'" "28 true"
+try() { # name, user, sql, expected substring ('' = must succeed)
+  local got; got=$($PSQL -t -A -c "begin; set local role authenticated; select set_config('request.jwt.claim.sub','$2',true); $3; commit;" 2>&1 || true)
+  if [ -z "$4" ]; then case "$got" in *ERROR*) echo "FAIL $1 -> $got"; fail=$((fail+1));; *) echo "PASS $1"; pass=$((pass+1));; esac
+  else case "$got" in *"$4"*) echo "PASS $1"; pass=$((pass+1));; *) echo "FAIL $1 -> got [$got] want [$4]"; fail=$((fail+1));; esac; fi
+}
+try "a film can be Watched" "$O" "with w as (insert into hub.works (id,kind,title,release_state) values (9001,'film','Interstellar','Out') returning row_id) insert into hub.entries (work,status) select row_id,'Watched' from w" ""
+try "a film can't be To read" "$O" "update hub.entries e set status='To read' from hub.works w where w.row_id=e.work and w.title='Interstellar'" "not one of the film statuses"
+try "a game can be Played, with hours on a playthrough" "$O" "with w as (insert into hub.works (id,kind,title) values (9002,'game','Gran Turismo 7') returning row_id), e as (insert into hub.entries (work,status,rating,hooked) select row_id,'Played',90,true from w returning row_id) insert into hub.reads (entry,status,platform,hours) select row_id,'Reading','PS5',504 from e" ""
+try "a game can't be Watching" "$O" "with w as (insert into hub.works (id,kind,title) values (9003,'game','Days Gone') returning row_id) insert into hub.entries (work,status) select row_id,'Watching' from w" "not one of the game statuses"
+try "a TV season watch closes as Binged" "$O" "with w as (insert into hub.works (id,kind,title) values (9004,'tv','Slow Horses') returning row_id), e as (insert into hub.entries (work,status) select row_id,'Watching' from w returning row_id) insert into hub.reads (entry,status,season,started,finished,close) select row_id,'Finished',6,'2026-10-15','2026-10-22','Binged' from e" ""
+try "a season can't close as Quick" "$O" "update hub.reads set close='Quick' where season=6" "violates check constraint"
+try "release state must be one of the five" "$O" "update hub.works set release_state='Soon' where id=9001" "violates check constraint"
+try "a gig with an act" "$O" "with p as (insert into hub.people (name,kind) values ('Green Day','band') returning row_id), g as (insert into hub.gigs (date,venue,city) values ('2026-12-05','Marvel Stadium','Melbourne') returning row_id) insert into hub.gig_acts (gig,person,headliner) select g.row_id,p.row_id,true from g,p" ""
+as_user "another account can't see the gig" "$X" "select count(*) from hub.gigs" "0"
+got=$($PSQL -t -A -c "set role anon; select count(*) from hub.people" 2>&1 || true)
+case "$got" in *"permission denied"*) echo "PASS signed-out gets no people"; pass=$((pass+1));; *) echo "FAIL anon people -> $got"; fail=$((fail+1));; esac
+
 echo "--- summary as the owner sees it (first run's re-run) ---"
 cat "$DIR/summary.txt"
 echo "$pass passed, $fail failed"
