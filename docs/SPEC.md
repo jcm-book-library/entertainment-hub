@@ -1,125 +1,160 @@
 # Entertainment Hub: spec
 
-Version 1, 8 Dec 2026. Written from the planning chat of 7–8 Dec 2026. Design boards: the "Design directions: Our Library" canvas on claude.ai (boards 7–10 are the agreed direction).
+Version 2.0, 21 Dec 2026. Rewritten from the planning walkthrough (9–21 Dec), whose record is the claude.ai doc "Entertainment Hub: design decisions" (Plan tab). Where this spec and that doc differ, the doc is newer: bring the change here by pull request. Mockups of every page are on the claude.ai canvas "Entertainment Hub sketches".
 
 ## 1. What it is
-- One app for **books, films, TV, music and games**: what I own, what I've read, watched or played, and what I want next.
-- It replaces Our Library, Film Vault, TV Tracker, Music Collection and Game Tracker. **Books come first.** The others join one at a time, using the same tables.
+- One app for **books, films, TV, music and games**: what I own, what I've read, watched, listened to or played, and what I want next.
+- It replaces Our Library, Film Vault, TV Tracker, Music Collection and Game Tracker. All five are planned now, so none is bolted on later. **Lego** is planned as a sixth section (section 11).
+- **Nothing starts again.** Every section already has its backlog (about 2,300 films). The work is filling in details automatically.
 - **Our Library stays live and untouched** until the hub does my daily reading log. Then the domain moves across (section 9).
-- **Just me for now.** Family sharing comes back after the switch, using the rules in `my-book-library/supabase/04-family.sql`.
+- **Just me for now.** The data leaves room for more people (shared works and copies, per-person status, ratings and logs), but nobody is added for at least six months.
 
 ## 2. Decisions
 | Topic | Decision |
 |---|---|
-| Build | Fresh app in this repo. Reuse proven parts from Our Library: sign-in, family rules, Insights chart logic, reading card. |
-| Data | Supabase only, project `jcm-apps`, new schema `hub`. **No Google Sheet backend.** |
-| Backup | One JSON file, refreshed automatically (section 8). |
-| Look | "Snug" (board 7): charcoal and brass, no boxes, progress rings, symmetric, Roboto, sidebar (section 6). |
-| Editing | No edit mode. Tap a value to change it, and it saves (board 8). |
-| Adding | Search first: find, check, place (board 10). |
-| Wishlist | Folded into status **Want**. No separate table. |
-| Re-reads | Each read keeps its own dates. A small "2×" marker shows in lists. |
-| Tiers | Renamed **Next 10 · This year · One day** (was Up next · Soon · Someday). This changes STANDARDS T2: raise a `standard` issue in `control-room`. |
-| Themes | Become free tags from a shared list, any number per book. |
-| Awards | A trophy marker only, filled automatically where possible. |
-| Setting | Kept only if it can be filled automatically (it feeds the Insights map). |
-| Rating breakdown | Kept as an optional "rate in depth" step when finishing. Stars are the default. |
-| Covers | Priority: my upload or photo, then Calibre, then Open Library (section 7). |
+| Data | Supabase only, project `jcm-apps`, schema `hub`. **No Google Sheet backend.** |
+| Old sheets | Read only. Where a decision here differs from an old sheet's layout, the change is on purpose. |
+| Archive | One clean Google Sheet per section (Films, TV, Games, Music) in the Drive folder "Entertainment Hub archive", made 21 Dec in the agreed layout. Frozen: a record and a place to make lists, not a fallback. |
+| Download | A Download button in Settings: one spreadsheet, a tab per section, the same columns as the archive. A quiet "Last download: 3 months ago" in a corner of Home. **No automatic backups.** |
+| Editing | No edit mode. Tap a value to change it, and it saves. |
+| Adding | Search first: find, check, place. |
+| Wishlist | Folded into the status Want. |
+| Re-reads | Each read, viewing, season or playthrough keeps its own dates. |
+| Tiers | **Next 10 · This year · One day** (was Up next · Soon · Someday). Changes STANDARDS T2: raise a `standard` issue in `control-room`. |
+| Themes (tags) | Free tags from a shared list, any number per work. |
+| Awards | Books: a trophy marker. Films: nominations and wins (Oscars first). |
+| Setting | Dropped. Instead, **where the author is from** is a Books Insights stat. |
+| Ratings | Each section has its own scale (section 3). Stars by default for books, with an optional "rate in depth" step. |
+| Streaks | Only the reading streak, kept small on the Books side. No others. |
+| Goals | A yearly goal per section, set on a Goals screen. The daily target is worked out, and days are coloured by how much was done, never by failure. |
+| Covers | My upload or photo, then Calibre, then the section's source. |
+| Hubs | The Entertainment Hub, Life Hub and a coming Sports Hub share a structure and basic look, with separate code. Each looks subtly different. |
+| Life Hub links | Nice to have, never needed, never slowing either app. Money: one way ("Want to buy" sends title and rough cost; owned is marked here by hand). Calendar: releases, the next in a series and gigs as single days; festivals as banners. People: "Lent to" and "Recommended by" link to Family & Friends. |
+| Domain | Keep `ourlibrary.au`. |
 
 ## 3. Data model (schema `hub`)
-Every table has `row_id`, `user_id` (default `auth.uid()`), `updated_at` and own-rows RLS, as in `books`.
+Every table has `row_id`, `user_id` (default `auth.uid()`), `updated_at` and own-rows RLS. SQL: `supabase/01-schema.sql` (28 tables).
 
-| Table | One row per | Key columns |
+Four layers:
+- **Work** (`works`): one title. Facts, mostly filled in from the sources. `kind` is book, film, tv, album or game. A detail changed by hand is listed in `locked`, and the refresh never overwrites it.
+- **My entry** (`entries`): me and one work. Status, tier, rating, why, notes, favourite, recommended by, buy link.
+- **Each time through** (`reads`): a read, a viewing, a season watched or a playthrough, each with its own dates.
+- **Copies** (`copies`, `sets`): things I own, or an upgrade I want. One box set covers several titles.
+
+| Table | One row per | Holds |
 |---|---|---|
-| `works` | title (shared catalogue) | `kind` (book, film, tv, album, game), `title`, `creators`, `year`, `type` (Book / Graphic novel / Comic for books), `pages` / `runtime` / `episodes`, `series`, `series_num`, `publisher`, `genre`, `synopsis`, `cover`, `award` (bool), `setting`, ids: `isbn`, `ol_work`, `tmdb`, `igdb`, `mbid`, `calibre_id` |
-| `entries` | person × work | `status`, `tier`, `tier_order`, `rating`, `favourite`, `why`, `notes`, `hidden`, `added` |
-| `reads` | each time through | `entry`, `started`, `finished`, `rating`, `current` (page, episode or hour) |
-| `log` | day × read | `date`, `read`, `amount`, `unit` (pages, episodes, minutes), `logged_at`, `source` |
-| `copies` | thing owned | `entry`, `format` (Kobo, PDF, Physical, Blu-ray, Vinyl…), `edition`, `lent_to`, `lent_on` |
-| `tags` / `work_tags` | tag, tag × work | the shared theme list, per user |
-| `links` | work ↔ work | `type` (series, adaptation, soundtrack, related) |
-| `lists` / `list_items` | reading lists | as today, pointing at `works` |
-| `quotes`, `contents`, `rating_details`, `settings` | as today | pointing at `works` or `reads` |
+| `works` | title | title, creators line, year, release date, **release state** (In development · Announced · Coming soon · Out · Cancelled), where to find it, pages / runtime / episodes, show state and next air date (TV), series, publisher, studio, label, genre, synopsis, cover, based on, budget, IMDb and critic scores, hours to beat (main, completionist, how many players), vinyl exists, source ids (ISBN, Open Library, TMDB, IMDb, IGDB, MusicBrainz, Discogs, Calibre), `locked`, `legacy_id` |
+| `entries` | me × work | status, tier and order, Want stage, rating, hooked (games), from memory, old rating and when it was rated (the film audit), can't find it, favourite and when, why, recommended by, buy link and shop, notes, added |
+| `reads` | each time through | status, started, finished, rating, page reached (books), season and how it closed (TV: DNF · Binged · Steady), how watched (Plex, a streaming service, cinema, plane, disc), console, completionist and hours (games, the console's running total) |
+| `log` | entry in time | books: pages; TV: the old episode log (history); games: hours |
+| `copies`, `sets` | thing owned | format, edition, console, seasons held, set, barcode, pressing, catalogue number, Discogs release, value and when, wanted, to sell, bundle, lent to and when |
+| `people`, `credits`, `person_links` | person or band | authors (with their country), cast and crew, artists and bands (origin, followed, want to see live and why); who did what on a work; band members |
+| `seasons` | TV season | episodes, episode length, premiere, finale, online rating |
+| `release_dates` | date per kind | Australian cinema, digital and disc dates; per-platform game dates; year only when that's all there is |
+| `awards` | nomination | award, category, year, won, person |
+| `tracks` | album track | so setlists can lead back to albums |
+| `gigs`, `gig_acts` | gig, act on the bill | date (or dates), venue, city, setlist.fm id, playlist link, notes; headliner, order, set time, tour, setlist |
+| `characters` | character in a series | who, related to, faction, first book, fate (never filled in automatically: spoilers) |
+| `goals` | section × year | target and unit |
+| `tags`, `work_tags`, `links`, `lists`, `list_items`, `quotes`, `contents`, `rating_details`, `settings`, `series` | as in Our Library | `links`: series, adaptation, soundtrack, related; `series` gains a wiki link |
+| `legacy_books` | old `books.books` row | migration bookkeeping; dropped after the switch |
 
-- **Statuses:** Want · To read · Reading · Paused · Finished · DNF (+ Removed, recoverable). Want = I don't own it yet. To read = I own it.
-- **Tier** applies to To read only: Next 10, This year, One day.
-- **Ids:** `works` gets a new number id. The old book id is kept in `legacy_id` for the migration and for `shared.activity`.
-- `shared.activity` is rebuilt over `hub.log`, so The Brain keeps getting pages.
+**Statuses per section** (checked by `hub.check_status`; Removed, recoverable, in all):
 
-## 4. Screens (books first)
-- **Now:** reading cards (ring, pages to go, average a day, approx finish, 14-day bars, On page → Log), the month's numbers, Next 10, quote of the day. Insights that show **what changed** (records, unusual weeks, this month against the same month last year) rather than slow running totals.
-- **Library** (board 9):
-  - Views: **List** (default), **Authors**, **Series**. Status tabs with counts.
-  - Hovering (or tapping on a phone) opens a preview: bigger cover, tags, facts line, author link, and the series strip with "Next up".
-  - No series? Show "More by [author]". None of those either? Show "Similar by tags".
-- **Book page** (board 8): left is "Your book" (status row, progress and Log, rating, reads, copies, tags, why, notes). Right is "About this book" (auto-filled, cover, Refresh details). Rare actions go along the bottom.
-- **Add** (board 10): (1) search my Calibre data, then Open Library, and flag anything already in the hub; (2) pick a cover, with details pre-filled; (3) choose status, tier, copies and tags, then Add. Manual entry when neither source has it.
-- **Next up:** the To read tiers and Want, with Inbox / Download / Buy / Borrow stages on Want.
-- **Insights:** carried over (chapters, every chart answers a question, "?" explains it).
-
-## 5. Fields: what changed
-| Old (`books.books`) | New |
+| Section | Statuses |
 |---|---|
-| `theme1–3` | tags |
-| `tier`, `up_next_order` | `entries.tier`, `tier_order` (renamed values) |
-| `start_date`, `finish_date`, `current_page` | `reads` |
-| `copies`, `loaned`, `loanee` | `copies` rows |
-| `awards` | `works.award` (trophy) |
-| `triaged` | dropped unless missed |
-| Wishlist and its archive | entries with status Want, plus stage and notes |
-| One row per re-read | one work and entry, several reads |
+| Books | Want · To read · Reading · Paused · Finished · DNF |
+| Films | Watchlist · Watched · DNF |
+| TV | Watchlist · Watching · Paused · Finished · DNF |
+| Music | Want · To listen · Listened (owning one is a copy) |
+| Games | Playlist · Playing · Played · DNF (Played means finished) |
+
+Where a title is in its life (coming soon, out, where to find it) is the release state, shown as a small tag, not a status.
+
+**Rating scales**, each stored on its own scale and never converted: books out of 5 (half points), films out of 10, TV out of 10 with decimals (suggested from season ratings), music out of 10 (half points), games out of 100. Hooked sits beside a game's score.
+
+- **TV** tracks only the season I'm on, not the episode: the player keeps track.
+- **Ids:** `works.id` is the number the app shows (highest + 1). `legacy_id` is where it came from: the lowest old book id, or the old sheet's id for the other sections.
+- **Same book** means the same title and first author, by Our Library's re-read rule. `hub.title_key`, `hub.author_key` and `hub.work_key` are that rule in SQL.
+- **Works are per person for now.** A shared catalogue can come with family.
+
+## 4. Screens
+Every page is mocked up on the "Entertainment Hub sketches" canvas.
+- **Home:** a summary across all five. A fixed top (what I'm in the middle of, what's coming up this week), then three modules picked fresh each day from a pool (last finished, next up, on this day, a gem from the collection, a soundtrack pairing and more).
+- **Section pages:** one flat layout for all five, no tab menu inside. Header (colour, date, emblem), one toolbar (search, filters, Add), the watchlist or next up, recently finished, then everything (about 24, Show more). Posters by default, List for reading through words.
+- **Books, Reading now:** every current book on one compact line: ring with %, title, author, series position, page X of Y, pages to go, average a day, approximate finish, 14 days of bars, and an On page box with Log.
+- **Title page:** left is mine (status, progress, rating, each time through, copies, tags, why, notes); right is about the title (filled in, cover, Refresh details). A film shows its soundtrack album beside it with both ratings.
+- **Add:** search, pick the right match, choose status, tier, copies and tags. Manual entry when nothing matches. Barcode scanning for the stocktake.
+- **Insights:** one page per section, three General and three My library questions each, every chart opening with a question and a takeaway. An insight stays hidden until there's enough data.
+- **Goals:** each section's yearly goal and the worked-out daily or weekly target.
+- **Gigs, Want to see live, Coming up:** in Music. "What changed this week" on Thursday morning, from the refresh.
+- **Phone quick screen:** a simple screen for the most common job per section, then tap past it for the full section. Match the Life Hub's version.
+
+## 5. Moving the data across
+- **Books:** `supabase/02-migrate.sql` copies the owner's `books.*` rows into `hub.*` and reshapes them (rows with the same title and first author become one work with several reads; themes become tags; copies, loans and the wishlist fold in; setting is dropped). It **clears the whole hub** each run, so it runs first and is locked (`migrationLocked = true`) before anything else comes in. `03-check.sql` shows its check summary again.
+- **Films, TV, games and music:** a one-off import from the archive sheets, after the Books migration is locked. Films and TV match TMDB through the IMDb ratings export (exact, by IMDb id); the rest by title and year, with a "pick the right one" queue. The import script reads a downloaded copy of the archive; its output holds personal data and is never committed.
+- **Already done in the archive:** statuses mapped to the new ones, dates turned into real dates, format split from ownership (music), Next Up to the Next 10 tier, Unavailable to Can't find it, Coming Soon to a release state, game ratings × 10, duplicate film rows (2026 rewatches) merged with the older rating kept as Old rating.
+- **Film rating audit:** leave 9s, 10s and ratings from about Dec 2025 on. Older ones: new = old − 2, plus 1 if the IMDb rating is 7.0 or more; an old 3 or less becomes 2. Flag strong disagreements for a one-tap check.
+- **New ways of logging start after the move.** Old data goes across first.
 
 ## 6. Look
-- **Base:** charcoal `#161718`, sidebar `#0f1011`, rules `#2e3033`, text `#ececec`, muted `#a9abaf`.
-- **Section accents:** Books brass `#c9a35a`, Film `#d07a6e`, TV `#8aa7c4`, Music `#7fb397`, Games `#d9925a`. Same layout everywhere; only the accent changes.
-- **Type:** Roboto. Big light numbers (300), bold headings (900).
-- **Shapes:** no boxed cards. Thin rules, and a 4 px accent bar on top of each section. Progress rings and spark bars carried over.
-- **Behaviour:** symmetric layouts, a sidebar, a back-to-top button, works at 390 px and 1280 px.
-- **Later:**
-  - Per-account themes (family members pick a skin; Dad would like "Reading room", board 4).
-  - Seasonal colour rotation.
-- Section background pictures (books, records) are replaced by the shared base. Any texture is the same in every section.
+- **Snug base:** dark main area, lighter left menu, Roboto (big light numbers, bold headings), no boxed cards (an invisible grid, spacing and thin lines), progress rings, symmetric. Works at 390 px and 1280 px.
+- **Feel:** a bit glitzy compared with the Life Hub: cover art, colour, themes and small motion on the same base.
+- **Section colours:** Books green, Films blue, TV magenta, Music purple, Games yellow. Each shows in the left menu and lightly tints its section. Home and the phone screen are neutral (links light grey with an underline). Charts use deeper shades that pass contrast and colour-blind checks: Books `#45a866`, Games `#b8962e`, Films `#4a92d6`, TV `#d9508f`, Music `#9a6fe0`; comparison lines are a light grey `#c3c8d1`, dashed or hollow.
+- **Emblems:** a small drawing at the top right of each section (book, film camera, TV, record, controller).
+- **Themes:** ready-made looks to pick from, each setting text, background, buttons and highlights. **No seasonal or monthly accent.** A custom theme is on the Shiny list.
+- **Buttons:** dark grey with light writing, all one size. Hooked is an outline tag.
+- **Low pressure:** no failure colours anywhere. A day with nothing done stays plain.
 
-## 7. Sources
-- **Open Library:** search, details and covers. No key needed.
-- **Calibre:** about 1,700 Kobo books, with hand-made covers.
-  - The library is on the old PC. The **Calibre Library folder** (it holds `metadata.db` and each book's `cover.jpg`) needs copying to the Mac.
-  - A one-off script reads that folder, matches books to works **by title + author**, and uploads covers to Supabase Storage. It also fills pages, series and publisher where they're missing.
-  - ISBNs were cleared in Calibre because they were mixed with Amazon codes, so matching relies on title and author. The script lists anything it couldn't match, for me to check.
-  - Re-run it now and then for new books. The app can't reach Calibre on my computer directly.
-- **Upload or photo:** any book's cover, from a file or the phone camera. Stored in Supabase Storage.
-- **Later:** TMDB (films, TV), IGDB (games), MusicBrainz or Discogs (music). Store their ids on `works`.
+## 7. Sources and the weekly refresh
+| Section | Source | Key | Fills in |
+|---|---|---|---|
+| Books | Open Library, then Google Books; Calibre for covers | No | title, author, year, pages, cover, series |
+| Films | TMDB | Free | synopsis, poster, runtime, genres, credits, budget, Australian release dates, IMDb id |
+| TV | TMDB | Same key | seasons, episodes per season, episode length, next air date, returning or ended, network |
+| Games | IGDB | Free (Twitch) | platforms, dates per platform, studio, state, hours to beat |
+| Music | MusicBrainz, Cover Art Archive | No | album, artist, year, tracks, cover, vinyl edition |
+| Vinyl | Discogs | Free token | pressings, catalogue numbers, value, barcode lookup |
+| Gigs | setlist.fm | Free | venue, tour, setlist |
 
-## 8. Backup
-- A JSON snapshot of every `hub` table (plus a CSV per table if wanted), written automatically **to my Google Drive** once a week when I open the app, using the existing Google sign-in.
-- One file, overwritten each time, plus the previous one kept. **Never in GitHub:** the repos are public.
+- **One front door:** the app asks one Supabase function, `lookup`, which answers in the same shape for every section. The app never talks to the sources itself.
+- **Keys stay in Supabase function secrets,** typed in by me. Never the repo, a chat or the browser.
+- **The Wednesday job:** a `refresh` function on Supabase's scheduler checks only what can still change (shows not ended, films not out in Australia, games without a full date, announced albums, followed artists) and keeps a list of what changed for Thursday morning. My edits win.
+- **IMDb:** a one-tap link on every film and show, and the ratings export for the audit.
+- **Calibre:** about 1,700 Kobo books with hand-made covers. A one-off script reads the Calibre Library folder (once copied to the Mac), matches by title and author, and uploads covers to Supabase Storage.
+- TMDB's terms ask for a line on an About screen: "This product uses the TMDB API but is not endorsed or certified by TMDB."
+
+## 8. Download
+- A Download button in Settings gives one spreadsheet: a tab per section in the archive's columns, plus the extra tables. It downloads to the device; nothing is sent anywhere.
+- Home shows "Last download: X ago" small in a corner, in plain text. Tapping it opens the button.
+- On Supabase's free plan there is no backup to download from Supabase itself, so this is the copy. Every few months is enough.
+- **Never in GitHub:** the repos are public.
 
 ## 9. Infrastructure and switch-over
-- **Supabase:** same project and sign-in, so nothing changes for me. Steps:
-  - Add schema `hub` (numbered SQL files in `supabase/`, pasted into the SQL Editor).
-  - Add `hub` to Exposed schemas.
-  - Add the build address `https://jcm-book-library.github.io/entertainment-hub/**` to the Auth redirect URLs.
-  - Put `hub` on the owner-only list until family returns.
-- **Migration:** a SQL file copies `books.*` into `hub.*` and reshapes it (section 5). It leaves `books` as it is and prints a check summary (works, reads, tags, log rows). It's re-runnable until the switch.
-- **Domain `ourlibrary.au`:** stays on GitHub Pages, so the DNS at VentraIP doesn't change. On switch day:
-  - Remove `CNAME` from `my-book-library`.
-  - Add it to this repo and set the custom domain in this repo's Pages settings.
-  - Expect a few minutes' gap while the certificate is reissued.
-  - Supabase's redirect URL and the Resend sender `hello@ourlibrary.au` keep working.
-- **Old app:** stays at its github.io address, read-only, for a month, then it's archived.
+- **Supabase:** same project and sign-in. Steps (HANDOVER has the detail):
+  - Run `01-schema.sql`, then `02-migrate.sql`; compare the summary; lock it.
+  - Add `hub` to Exposed schemas, and to the owner-only list in `control-room`.
+  - Add `https://jcm-book-library.github.io/entertainment-hub/**` to the Auth redirect URLs.
+- **`shared.activity`** keeps reading `books.reading_log` until switch day, then is rebuilt over `hub.log`, so The Brain keeps getting pages.
+- **Domain `ourlibrary.au`:** stays on GitHub Pages, so DNS at VentraIP doesn't change. On switch day: remove `CNAME` from `my-book-library`, add it here and set the custom domain in this repo's Pages settings. Expect a few minutes' gap while the certificate is reissued.
+- **Old app:** stays at its github.io address, read only, for a month, then it's archived.
 
 ## 10. Build order
-1. **Schema and migration:** SQL files, and check the summary against today's counts.
-2. **Shell:** sidebar, sign-in, the look, the Now screen with logging.
-3. **Library:** List, Authors, Series, the preview, and the book page.
-4. **Add flow** with Open Library, and manual entry.
-5. **Calibre script and covers.**
-6. **Backup to Drive**, then use both apps side by side for a week, then **switch the domain**.
-7. **Family:** StoryGraph and Goodreads import, the sister trial, the rest of the family.
-8. **Film** (Film Vault retires), then TV, Music, Games.
+1. **Schema and Books migration:** written for all five sections and tested (`tests/sql/migrate.sh`, 59 checks). Run it, check the summary, lock it.
+2. **Import the other four** from the archive sheets (section 5), with the TMDB and IGDB keys set up and a fresh IMDb export.
+3. **Shell:** left menu, sign-in, themes, Home, Settings with Download.
+4. **Section pages and title pages** for all five, with Reading now and logging for books.
+5. **`lookup` and Add**, then the Wednesday `refresh`.
+6. **Calibre covers.**
+7. **Insights and Goals.**
+8. Use both apps side by side for a week, then **switch the domain**.
+9. **After the move:** the disc and vinyl stocktake with barcode scanning, the gigs back catalogue from setlist.fm, Lego.
+10. **Family**, no sooner than six months.
 
 ## 11. Open questions
-- Tags: start the shared list from my current `theme1–3` values, then tidy it?
-- `setting`: worth an automatic source, or drop it?
-- Name on the domain: keep `ourlibrary.au` when it holds more than books?
-- The Brain: its Home, Fitness and Paper stay. Its other tabs (Upcoming, Family & Friends, Notes, Setup) need homes. That's a separate plan.
+- **Lego as a sixth section:** sets owned with a state (boxed, built, on display, taken apart), a rebuild queue, set details from Rebrickable or Brickset, value from BrickLink. Not in the step 1 schema yet; adding it needs a new `kind` and its statuses.
+- **Shared kit with the Life Hub:** build the sidebar, sign-in and colours once, or each hub its own? Waiting on the Life Hub's next mockup.
+- **Feed into the Life Hub:** pages read, upcoming gigs and release dates; exactly what and how is open.
+- **Goals:** the colours for the day tiers (shades of green suggested).
+- **Works for the family:** a shared catalogue or per person? Decide with family.
+- **The Brain:** its other tabs (Upcoming, Family & Friends, Notes, Setup) need homes. A separate plan.
