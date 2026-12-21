@@ -5,7 +5,7 @@ Updated 21 Dec 2026.
 ## Where we are
 - **ON HOLD for planning (9 Dec 2026).** No building and nothing run in Supabase until the planning walkthrough is done. Decisions, open questions and parked ideas live in the claude.ai doc "Entertainment Hub: design decisions" (the Life Hub has its own doc, "Life Hub: design decisions").
 - **Step 1 redone for all five sections (21 Dec).** `01-schema.sql` now holds the field lists agreed in the design doc (Plan tab, "Field lists"): 28 tables covering books, films, TV, albums and games. Still not run in Supabase. The migration (`02`) still brings across books only; films, TV, music and games come later from the clean archive sheets, so `02` must run first (it clears the whole hub).
-- SPEC is behind the design doc; update it (by PR) before step 2.
+- SPEC 2.0 (21 Dec) matches the design doc.
 - SPEC is version 1.1: the accent is seasonal (section 6), and sections 3 and 5 describe the data model as built.
 
 ## When the hold lifts: run step 1 in Supabase
