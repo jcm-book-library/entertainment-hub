@@ -266,6 +266,19 @@ def films(path, imdb, people, report):
                       'credits': credit_list(people, [('Director', names(r['Director'])),
                                                       ('Star', names(r['Stars'])),
                                                       ('Cinematographer', names(r['Cinematographer']))])})
+    # Films rated on IMDb that the archive never had: Watched, with the IMDb rating and date.
+    extra = sorted(imdb.unmatched(FILM_TYPES), key=lambda x: (x['Date Rated'], x['Title']))
+    for x in extra:
+        iw, ie = from_imdb(x)
+        items.append({'work': clean({'kind': 'film', 'title': x['Title'], 'year': num(x['Year']),
+                                     'creators': x['Directors'] or None, 'release_state': 'Out', **iw}),
+                      'entry': clean({'status': 'Watched', 'rating': num(x['Your Rating']),
+                                      'notes': 'Added from the IMDb ratings export (not in the archive).', **ie}),
+                      'reads': [{'status': 'Finished', 'rating': num(x['Your Rating'])}],
+                      'copies': [], 'credits': credit_list(people, [('Director', names(x['Directors']))])})
+    imdb.taken |= {x['Const'] for x in extra}
+    report.append(f'Added from the IMDb export (rated there, not in the archive): {len(extra)}')
+    report += [f"  {x['Title']} ({x['Year']}) rated {x['Your Rating']} on {x['Date Rated']}" for x in extra]
     return items
 
 
@@ -424,10 +437,6 @@ def main():
     people, links, report = People(), [], []
     items = films(a.films, imdb, people, report) + tv(a.tv, imdb, people, report) + \
         games(a.games, people, report) + music(a.music, people, links, report)
-    left = imdb.unmatched(FILM_TYPES)
-    report.append(f'Rated on IMDb but not matched to a film in the archive: {len(left)}')
-    for x in sorted(left, key=lambda x: x['Title']):
-        report.append(f"  {x['Title']} ({x['Year']}) — rated {x['Your Rating']} on {x['Date Rated']}")
     write_parts(a.out, items, people.all, links, a.part_kb)
     print('\n'.join(report))
 

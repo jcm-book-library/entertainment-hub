@@ -226,9 +226,9 @@ IDS=$($PSQL -t -A -c "select string_agg(id||':'||title, ',' order by id) from hu
 $PSQL -f "$DIR/import-data-1-of-1.sql" > "$DIR/import-summary.txt"   # re-run replaces, doesn't double
 [ "$IDS" = "$($PSQL -t -A -c "select string_agg(id||':'||title, ',' order by id) from hub.works where kind<>'book'")" ] \
   && { echo "PASS import re-run gives the same ids"; pass=$((pass+1)); } || { echo "FAIL import re-run changed ids"; fail=$((fail+1)); }
-eq "import: report names the IMDb rating not in the archive" "select $(grep -c 'Missing Special' "$DIR/import-report.txt")" "1"
+eq "import: report names the film added from IMDb" "select $(grep -c 'Missing Special' "$DIR/import-report.txt")" "1"
 eq "import: books untouched" "select count(*) from hub.works where kind='book'" "$BOOKS"
-eq "import: titles per section" "select string_agg(kind||'='||n, ',' order by kind) from (select kind, count(*) n from hub.works where kind<>'book' group by kind) x" "album=2,film=7,game=3,tv=3"
+eq "import: titles per section" "select string_agg(kind||'='||n, ',' order by kind) from (select kind, count(*) n from hub.works where kind<>'book' group by kind) x" "album=2,film=8,game=3,tv=3"
 eq "import: test titles from before are replaced" "select count(*) from hub.works where id between 9001 and 9004" "0"
 eq "import: work ids carry on after the books" "select min(id) > (select max(id) from hub.works where kind='book') from hub.works where kind<>'book'" "t"
 eq "import: summary all ✓" "select $(grep -c '⚠' "$DIR/import-summary.txt")" "0"
@@ -257,7 +257,9 @@ eq "import: owned vinyl not also wanted; artist credited as a band" \
 eq "import: band member linked" \
   "select a.name||' '||l.type||' '||b.name||' '||l.note from hub.person_links l join hub.people a on a.row_id=l.person join hub.people b on b.row_id=l.other" "Silverchair Member Daniel Johns Frontman"
 eq "import: a gig's act is kept on re-import" "select count(*) from hub.people where name='Green Day'" "1"
-as_user "import: owner sees the films" "$O" "select count(*) from hub.works where kind='film'" "7"
+as_user "import: owner sees the films" "$O" "select count(*) from hub.works where kind='film'" "8"
+eq "import: IMDb-only film is Watched with its IMDb rating, date and director" \
+  "select e.status||' '||e.rating||' '||e.rated_on||' '||w.imdb||' '||(e.notes like 'Added from the IMDb%') from hub.entries e join hub.works w on w.row_id=e.work where w.title='Missing Special'" "Watched 8 2010-01-01 tt0000006 true"
 as_user "import: another account sees none" "$X" "select count(*) from hub.works where kind='film'" "0"
 got=$($PSQL -t -A -c "begin; set local role authenticated; select set_config('request.jwt.claim.sub','$O',true); select count(*) from hub.import_archive('{}'); commit;" 2>&1 || true)
 case "$got" in *"permission denied"*) echo "PASS app can't run the import"; pass=$((pass+1));; *) echo "FAIL import open -> $got"; fail=$((fail+1));; esac
