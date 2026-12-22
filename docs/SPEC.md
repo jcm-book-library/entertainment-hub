@@ -141,8 +141,8 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 - **Old app:** stays at its github.io address, read only, for a month, then it's archived.
 
 ## 10. Build order
-1. **Schema and Books migration:** written for all five sections and tested (`tests/sql/migrate.sh`, 59 checks). Run it, check the summary, lock it.
-2. **Import the other four** from the archive sheets (section 5), with the TMDB and IGDB keys set up and a fresh IMDb export.
+1. **Schema and Books migration:** done and locked (21 Dec).
+2. **Import the other four** from the archive sheets (section 5), with the film rating audit: done and locked (23 Dec).
 3. **Shell:** left menu, sign-in, themes, Home, Settings with Download.
 4. **Section pages and title pages** for all five, with Reading now and logging for books.
 5. **`lookup` and Add**, then the Wednesday `refresh`.
