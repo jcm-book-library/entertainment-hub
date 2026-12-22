@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests supabase/01-schema.sql and 02-migrate.sql on a throwaway local Postgres 16, with a
+# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql and 05-audit.sql on a throwaway local Postgres 16, with a
 # stand-in for Supabase (auth.users, auth.uid() from the JWT "sub" setting, anon/authenticated
 # roles, the supabase_realtime publication and shared.owners).
 # Loads a copy of Our Library's books schema (books-schema.sql), fills it with awkward rows,
@@ -214,6 +214,97 @@ as_user "another account can't see the gig" "$X" "select count(*) from hub.gigs"
 got=$($PSQL -t -A -c "set role anon; select count(*) from hub.people" 2>&1 || true)
 case "$got" in *"permission denied"*) echo "PASS signed-out gets no people"; pass=$((pass+1));; *) echo "FAIL anon people -> $got"; fail=$((fail+1));; esac
 
+# The archive import (04-import.sql + a data file from tools/import/build_import.py) and the audit (05)
+python3 tests/sql/import_fixture.py "$DIR" 
+python3 tools/import/build_import.py --films "$DIR/Films.xlsx" --tv "$DIR/TV.xlsx" --games "$DIR/Games.xlsx" \
+  --music "$DIR/Music.xlsx" --imdb "$DIR/ratings.csv" --out "$DIR/import-data.sql" > "$DIR/import-report.txt"
+BOOKS=$($PSQL -t -A -c "select count(*) from hub.works where kind='book'")
+$PSQL -f supabase/04-import.sql >/dev/null
+$PSQL -f supabase/04-import.sql >/dev/null     # safe to re-run
+$PSQL -f "$DIR/import-data-1-of-1.sql" >/dev/null
+IDS=$($PSQL -t -A -c "select string_agg(id||':'||title, ',' order by id) from hub.works where kind<>'book'")
+$PSQL -f "$DIR/import-data-1-of-1.sql" > "$DIR/import-summary.txt"   # re-run replaces, doesn't double
+[ "$IDS" = "$($PSQL -t -A -c "select string_agg(id||':'||title, ',' order by id) from hub.works where kind<>'book'")" ] \
+  && { echo "PASS import re-run gives the same ids"; pass=$((pass+1)); } || { echo "FAIL import re-run changed ids"; fail=$((fail+1)); }
+eq "import: report names the IMDb rating not in the archive" "select $(grep -c 'Missing Special' "$DIR/import-report.txt")" "1"
+eq "import: books untouched" "select count(*) from hub.works where kind='book'" "$BOOKS"
+eq "import: titles per section" "select string_agg(kind||'='||n, ',' order by kind) from (select kind, count(*) n from hub.works where kind<>'book' group by kind) x" "album=2,film=7,game=3,tv=3"
+eq "import: test titles from before are replaced" "select count(*) from hub.works where id between 9001 and 9004" "0"
+eq "import: work ids carry on after the books" "select min(id) > (select max(id) from hub.works where kind='book') from hub.works where kind<>'book'" "t"
+eq "import: summary all ✓" "select $(grep -c '⚠' "$DIR/import-summary.txt")" "0"
+eq "import: Babel's two rows are one film, Watched, Next 10, rewatch noted, IMDb id" \
+  "select e.status||' '||e.tier||' '||e.tier_order||' '||(e.notes like '%Rewatch planned%')||' '||w.imdb from hub.entries e join hub.works w on w.row_id=e.work where w.title='Babel'" "Watched Next 10 4 true tt0000002"
+eq "import: close title matched (Dune: Part 2 -> Part Two)" "select imdb||' '||imdb_score from hub.works where title='Dune: Part 2'" "tt0000003 8.5"
+eq "import: IMDb date rated kept" "select e.rated_on from hub.entries e join hub.works w on w.row_id=e.work where w.title='Arrival'" "2017-01-01"
+eq "import: credits and people shared across films" \
+  "select count(*)||' '||count(distinct cr.work) from hub.credits cr join hub.people p on p.row_id=cr.person where p.name='Denis Villeneuve'" "2 2"
+eq "import: Coming soon, can't find it, wanted copy, month kept in notes" \
+  "select w.release_state||' '||e.cant_find||' '||c.wanted||' '||e.notes from hub.works w join hub.entries e on e.work=w.row_id join hub.copies c on c.entry=e.row_id where w.title='Coming Thing'" "Coming soon true true Release (as typed): Nov"
+eq "import: TV season 1 done, season 2 on the go with its episodes" \
+  "select string_agg(r.season||r.status||(select count(*) from hub.log l where l.read=r.row_id), ',' order by r.season) from hub.reads r join hub.entries e on e.row_id=r.entry join hub.works w on w.row_id=e.work where w.title='Slow Burn'" "1Finished0,2Reading2"
+eq "import: a finished show with no seasons has one finished watch" \
+  "select count(*)||' '||min(r.status) from hub.reads r join hub.entries e on e.row_id=r.entry join hub.works w on w.row_id=e.work where w.title='Old Show'" "1 Finished"
+eq "import: game hours as the running total" \
+  "select r.hours||' '||r.platform||' '||l.unit||' '||l.reached||' '||l.amount from hub.reads r join hub.log l on l.read=r.row_id join hub.entries e on e.row_id=r.entry join hub.works w on w.row_id=e.work where w.title='Gran Turismo 7'" "504 PS5 hours 504 0"
+eq "import: from memory, finished year in notes, owned copy" \
+  "select e.from_memory||' '||e.notes||' '||c.platform from hub.entries e join hub.works w on w.row_id=e.work join hub.copies c on c.entry=e.row_id where w.title='Old Game'" "true Finished in 2020 PS2"
+eq "import: subscription and wanted copies" \
+  "select string_agg(coalesce(c.format,'-')||':'||c.wanted, ',' order by c.format) from hub.copies c join hub.entries e on e.row_id=c.entry join hub.works w on w.row_id=e.work where w.title='Wish Game'" "Subscription:false,-:true"
+eq "import: wanted vinyl at Buy with the shop" \
+  "select e.stage||' '||e.buy_shop||' '||c.format||' '||c.wanted from hub.entries e join hub.works w on w.row_id=e.work join hub.copies c on c.entry=e.row_id where w.title='Rumours'" "Buy JB Hi-Fi Vinyl true"
+eq "import: owned vinyl not also wanted; artist credited as a band" \
+  "select count(*)||' '||(select p.kind||' '||p.notes from hub.credits cr join hub.people p on p.row_id=cr.person join hub.works w2 on w2.row_id=cr.work where w2.title='Frogstomp') from hub.copies c join hub.entries e on e.row_id=c.entry join hub.works w on w.row_id=e.work where w.title='Frogstomp'" "1 band Favourite since 2026-01-01"
+eq "import: band member linked" \
+  "select a.name||' '||l.type||' '||b.name||' '||l.note from hub.person_links l join hub.people a on a.row_id=l.person join hub.people b on b.row_id=l.other" "Silverchair Member Daniel Johns Frontman"
+eq "import: a gig's act is kept on re-import" "select count(*) from hub.people where name='Green Day'" "1"
+as_user "import: owner sees the films" "$O" "select count(*) from hub.works where kind='film'" "7"
+as_user "import: another account sees none" "$X" "select count(*) from hub.works where kind='film'" "0"
+got=$($PSQL -t -A -c "begin; set local role authenticated; select set_config('request.jwt.claim.sub','$O',true); select count(*) from hub.import_archive('{}'); commit;" 2>&1 || true)
+case "$got" in *"permission denied"*) echo "PASS app can't run the import"; pass=$((pass+1));; *) echo "FAIL import open -> $got"; fail=$((fail+1));; esac
+got=$($PSQL -t -A -c "select * from hub.import_archive('{\"version\":2}')" 2>&1 || true)
+case "$got" in *"not an archive data file"*) echo "PASS import refuses a wrong file"; pass=$((pass+1));; *) echo "FAIL wrong file -> $got"; fail=$((fail+1));; esac
+
+# Audit: preview changes nothing; apply follows the rule; a second apply is refused.
+$PSQL -f supabase/05-audit.sql > "$DIR/audit-preview.txt"
+eq "audit preview changes nothing" "select count(*) from hub.entries where old_rating is not null" "0"
+$PSQL -c "select * from hub.rating_audit(true)" > "$DIR/audit.txt"
+eq "audit: old 8 with IMDb 7.9 -> 7; old 7 with 7.4 -> 6" \
+  "select string_agg(w.title||'='||e.old_rating||'>'||e.rating, ',' order by w.title) from hub.entries e join hub.works w on w.row_id=e.work where w.title in ('Arrival','Babel')" "Arrival=8>7,Babel=7>6"
+eq "audit: 10s and recent ratings left alone" \
+  "select string_agg(w.title||'='||e.rating||coalesce(e.old_rating::text,'-'), ',' order by w.title) from hub.entries e join hub.works w on w.row_id=e.work where w.title in ('Dune: Part 2','Recent Film')" "Dune: Part 2=10-,Recent Film=6-"
+eq "audit: old 3 -> 2" "select e.rating from hub.entries e join hub.works w on w.row_id=e.work where w.title='Old Clunker'" "2"
+eq "audit: flagged: far from IMDb, or no IMDb score" \
+  "select string_agg(w.title, ',' order by w.title) from hub.work_tags wt join hub.tags t on t.row_id=wt.tag join hub.works w on w.row_id=wt.work where t.name='Check rating'" "Gem,Old Clunker"
+eq "audit: TV and games untouched" "select count(*) from hub.entries e join hub.works w on w.row_id=e.work where w.kind<>'film' and e.old_rating is not null" "0"
+got=$($PSQL -c "select * from hub.rating_audit(true)" 2>&1 || true)
+case "$got" in *"already been run"*) echo "PASS audit runs once"; pass=$((pass+1));; *) echo "FAIL audit twice -> $got"; fail=$((fail+1));; esac
+$PSQL -f "$DIR/import-data-1-of-1.sql" >/dev/null
+eq "re-import puts ratings back and clears the audit" \
+  "select (select rating from hub.entries e join hub.works w on w.row_id=e.work where w.title='Arrival')||' '||(select count(*) from hub.settings where key='ratingAudit')" "8 0"
+$PSQL -c "insert into hub.settings (user_id,key,value) values ('$O','importLocked','true')" >/dev/null
+got=$($PSQL -f "$DIR/import-data-1-of-1.sql" 2>&1 || true)
+case "$got" in *"import is locked"*) echo "PASS import lock stops a re-run"; pass=$((pass+1));; *) echo "FAIL import lock -> $got"; fail=$((fail+1));; esac
+
+# In parts: the same result as one file; parts out of order are refused.
+$PSQL -c "delete from hub.settings where key='importLocked'" >/dev/null
+STATE="select string_agg(w.id||w.title||e.status||coalesce(e.rating::text,'')||(select count(*) from hub.reads r where r.entry=e.row_id)||(select count(*) from hub.copies c where c.entry=e.row_id)||(select string_agg(p.name||cr.role, ';' order by p.name, cr.role) from hub.credits cr join hub.people p on p.row_id=cr.person where cr.work=w.row_id), ',' order by w.id)||(select count(*) from hub.people)||(select count(*) from hub.person_links)||(select count(*) from hub.log where source='archive') from hub.works w join hub.entries e on e.work=w.row_id where w.kind<>'book'"
+ONE=$($PSQL -t -A -c "$STATE")
+mkdir -p "$DIR/parts"
+python3 tools/import/build_import.py --films "$DIR/Films.xlsx" --tv "$DIR/TV.xlsx" --games "$DIR/Games.xlsx" \
+  --music "$DIR/Music.xlsx" --imdb "$DIR/ratings.csv" --out "$DIR/parts/d.sql" --part-kb 1 > /dev/null
+NP=$(ls "$DIR"/parts/d-*-of-*.sql | wc -l)
+eq "parts: split into several" "select $NP > 3" "t"
+$PSQL -f "$DIR/parts/d-1-of-$NP.sql" >/dev/null
+got=$($PSQL -f "$DIR/parts/d-3-of-$NP.sql" 2>&1 || true)
+case "$got" in *"Run part 2 of"*) echo "PASS parts out of order are refused"; pass=$((pass+1));; *) echo "FAIL out of order -> $got"; fail=$((fail+1));; esac
+for k in $(seq 2 $NP); do $PSQL -f "$DIR/parts/d-$k-of-$NP.sql" > "$DIR/parts/last.txt"; done
+[ "$ONE" = "$($PSQL -t -A -c "$STATE")" ] && { echo "PASS parts give the same hub as one file"; pass=$((pass+1)); } || { echo "FAIL parts differ"; echo "$ONE"; $PSQL -t -A -c "$STATE"; fail=$((fail+1)); }
+eq "parts: last part says all in" "select $(grep -c 'All parts are in' "$DIR/parts/last.txt")" "1"
+eq "parts: no ⚠ in the last part" "select $(grep -c '⚠' "$DIR/parts/last.txt")" "0"
+
+echo "--- import report ---"; cat "$DIR/import-report.txt"
+echo "--- import summary ---"; cat "$DIR/import-summary.txt"
+echo "--- audit preview ---"; cat "$DIR/audit-preview.txt"
 echo "--- summary as the owner sees it (first run's re-run) ---"
 cat "$DIR/summary.txt"
 echo "$pass passed, $fail failed"

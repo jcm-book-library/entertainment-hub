@@ -1,0 +1,5 @@
+# Personal data from the archive import: never commit
+import-data*.sql
+*.xlsx
+ratings*.csv
+__pycache__/

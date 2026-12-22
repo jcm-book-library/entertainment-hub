@@ -1,6 +1,6 @@
 # Handover
 
-Updated 21 Dec 2026 (step 1 run).
+Updated 22 Dec 2026 (step 1 run; step 2 built).
 
 ## Where we are
 - **Step 1 is live (21 Dec 2026).** `01-schema.sql`, `owner-only.sql` (with `hub`) and `02-migrate.sql` were run in Supabase. The summary was clean: every ✓ row matched, no ⚠, and the info rows were as expected (Paused 2→3, To read 1,751→1,807, wishlist 272→268, unlinked quotes 288→174). **`migrationLocked = true` is set**, so `02` will refuse to run again.
@@ -41,11 +41,18 @@ Updated 21 Dec 2026 (step 1 run).
 - **Works are per person** for now (SPEC said "shared catalogue"; own-rows RLS made that impossible). Open question for step 7.
 - **Accent:** Proton Seasons month colours, anchored on the 15th, blended daily in OKLCH, never jumping. Per-section accents are an open question.
 
+## Step 2: the other four (built 22 Dec, not yet run)
+1. New query > paste `supabase/04-import.sql` > Run (makes the loader only).
+2. Make the data parts: `python3 tools/import/build_import.py --films ... --tv ... --games ... --music ... --imdb ratings.csv --out import-data.sql` (the archive sheets as .xlsx and the IMDb export; output is personal, never committed). It prints a report: IMDb matches, merged rows, and films rated on IMDb that aren't in the archive.
+3. Paste each part in order (`import-data-1-of-N.sql` ...) > Run. Every row should be ✓; the last part says "All parts are in".
+4. `supabase/05-audit.sql` shows the rating audit preview; `select * from hub.rating_audit(true);` applies it once.
+5. Lock: the `importLocked` insert at the top of `04`.
+- Tested on the real archive (22 Dec) in local Postgres: 2,263 films, 373 shows, 153 games, 132 albums, 2,406 IMDb ids, 1,721 people; audit changes 1,871 ratings and flags 101.
+
 ## Next steps
-1. **Owner, before step 2:** TMDB API key (Read Access Token) and Twitch client id + secret for IGDB, typed into Supabase Edge Function secrets; a fresh IMDb ratings export (CSV) and a downloaded copy of the four archive sheets (xlsx), kept off the repo.
-2. Build step 2: import films, TV, games and music from the archive sheets (SPEC section 5), including the film rating audit.
-3. Then the shell (SPEC section 10, step 3).
-4. Later owners' jobs: Discogs token (vinyl), setlist.fm key (gigs), Calibre Library folder to the Mac (covers); delete the duplicate "tweaks and fixes" doc on claude.ai.
+1. Owner: run step 2 (above). TMDB, Twitch, Discogs and setlist.fm keys are already in Supabase secrets (22 Dec).
+2. Build step 3, the shell (SPEC section 10), then the refresh function that fills in details from TMDB/IGDB.
+3. Later owners' jobs: Calibre Library folder to the Mac (covers; being copied 22 Dec); delete the duplicate "tweaks and fixes" doc on claude.ai.
 
 ## Gotchas
 - `shared.activity` still reads `books.reading_log`. Don't rebuild it over `hub.log` until switch day (SPEC section 9), or The Brain loses new pages.
