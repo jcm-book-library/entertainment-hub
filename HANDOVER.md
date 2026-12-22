@@ -3,8 +3,8 @@
 Updated 22 Dec 2026 (step 1 run; step 2 built).
 
 ## Where we are
-- **Step 1 is live (21 Dec 2026).** `01-schema.sql`, `owner-only.sql` (with `hub`) and `02-migrate.sql` were run in Supabase. The summary was clean: every ✓ row matched, no ⚠, and the info rows were as expected (Paused 2→3, To read 1,751→1,807, wishlist 272→268, unlinked quotes 288→174). **`migrationLocked = true` is set**, so `02` will refuse to run again.
-- All of 2026's pages logged equal the all-time figure (44,208), which fits logging only having started this year.
+- **Step 1 is live (21 Dec 2026).** `01-schema.sql`, `owner-only.sql` (with `hub`) and `02-migrate.sql` were run in Supabase. The summary was clean: every ✓ row matched, no ⚠, and the info rows were as expected. **`migrationLocked = true` is set**, so `02` will refuse to run again.
+- Pages logged in 2026 equal the all-time figure, which fits logging only having started this year.
 - SPEC 2.0 (21 Dec) matches the design doc ("Entertainment Hub: design decisions").
 - The archive sheets for films, TV, games and music are in the owner's Drive folder "Entertainment Hub archive" (SPEC section 2).
 
@@ -47,7 +47,7 @@ Updated 22 Dec 2026 (step 1 run; step 2 built).
 3. Paste each part in order (`import-data-1-of-N.sql` ...) > Run. Every row should be ✓; the last part says "All parts are in".
 4. `supabase/05-audit.sql` shows the rating audit preview; `select * from hub.rating_audit(true);` applies it once.
 5. Lock: the `importLocked` insert at the top of `04`.
-- Tested on the real archive (22 Dec) in local Postgres: 2,263 films, 373 shows, 153 games, 132 albums, 2,406 IMDb ids, 1,721 people; audit changes 1,871 ratings and flags 101.
+- Tested on the real archive (22 Dec) in local Postgres: every check ✓, about 95% of films carry an IMDb id, and the audit flags about 5% of the films it changes.
 
 ## Next steps
 1. Owner: run step 2 (above). TMDB, Twitch, Discogs and setlist.fm keys are already in Supabase secrets (22 Dec).
