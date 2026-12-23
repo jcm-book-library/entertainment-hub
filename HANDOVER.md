@@ -33,7 +33,7 @@ Last rewritten: 23 Dec 2026. **Rewrite this file at the end of each session; don
 - Every write goes through `save()` and `hub.save`; a new column on a page must also be in the select that loads it, or `upd` refuses.
 - Signing out signs out every app in that browser (shared session `jcm-sb-session`).
 - cdnjs and Supabase are blocked in cloud sessions: the tests use the npm copy of SheetJS 0.18.5 and the fake.
-- `02-migrate.sql` clears the whole hub and part 1 of the import clears all non-book works: both are locked now; don't unlock them once the app is in use.
+- `02-migrate.sql` and part 1 of the import clear data: both are locked; don't unlock them.
 - `shared.activity` still reads `books.reading_log`. Don't rebuild it over `hub.log` until switch day.
 - The Drive connector and the Sheets connector are signed in to different Google accounts. To read a Drive sheet back, export it to .xlsx: the text view drops blank cells.
 
