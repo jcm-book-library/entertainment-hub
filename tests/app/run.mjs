@@ -41,10 +41,10 @@ const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursiv
 const jobs = [];
 const scenario = (name, fn) => { if (!only || name.includes(only)) jobs.push(() => run(name, fn)); };
 async function run(name, fn) {
-  let s; try { await fn(async o => (s = await open(o))); } catch (e) { ok(false, name, e.message.split('\n').slice(0, 4).join(' | ') + (s ? '\n   page: ' + (await s.page.locator('body').innerText().catch(() => '')).slice(-500) : '')); }
+  let s; try { await fn(async o => (s = await open(o))); } catch (e) { ok(false, name, e.message.split('\n').slice(0, 14).join(' | ') + (s ? '\n   page: ' + (await s.page.locator('body').innerText().catch(() => '')).slice(-500) : '')); }
   if (s) { eq(s.w.errors, [], name + ': no page errors'); await s.ctx.close(); }
 }
-const ready = page => page.waitForSelector('.now, .counts');
+const ready = page => page.waitForSelector('.now');
 const COUNTS = { Books: '3', Films: '2,303', TV: '2', Music: '2', Games: '2' };   // Removed and list-only titles left out
 
 for (const width of [390, 1280]) {
@@ -68,8 +68,8 @@ for (const width of [390, 1280]) {
     const { page } = await start({ width }); await ready(page);
     for (const [p, label] of [['books', 'Books'], ['films', 'Films'], ['tv', 'TV'], ['music', 'Music'], ['games', 'Games']]) {
       await page.click((width === 390 ? '.tiles' : '.rail') + ` a[href="#/${p}"]`); await page.waitForSelector('.strip');
-      eq(await text(page, 'h1'), [label], label + ' heading'); if (p === 'books') await page.waitForSelector('#results'); else eq((await text(page, '.counts dd'))[0], COUNTS[label], label + ' count'); ok(await sideways(page) <= 0, label + ' sideways');
-      if (p === 'films') { eq(await text(page, '.counts dt'), ['In all', 'Watchlist', 'Watched'], 'film statuses'); await shot(page, `films-${width}`); }
+      eq(await text(page, 'h1'), [label], label + ' heading'); await page.waitForSelector('#results'); eq((await text(page, '#results h2 small'))[0], COUNTS[label], label + ' count'); ok(await sideways(page) <= 0, label + ' sideways');
+      
       await page.click(width === 390 ? '.topbar a' : '.brand'); await page.waitForSelector('.now');
     }
     await page.click(width === 390 ? '.topbar a[href="#/settings"]' : '.foot a'); ok(await sideways(page) <= 0, 'settings sideways'); await shot(page, `settings-${width}`);
@@ -163,7 +163,7 @@ for (const width of [390, 1280]) scenario(`books: the whole job ${width}`, async
   const { page, w } = await start({ width, w: shelf() }); await ready(page);
   await page.click((width === 390 ? '.tiles' : '.rail') + ' a[href="#/books"]'); await page.waitForSelector('#results');
   ok(await sideways(page) <= 0, 'books sideways'); await shot(page, `books-${width}`); eq(w.writes, [], 'opening writes nothing');
-  await page.fill('.search input', 'doomsday carl'); eq(await text(page, '#results .pt'), ['Carl\'s Doomsday Scenario'], 'search finds it, words in any order'); ok(!(await page.locator('#bookTop').isVisible()), 'results come straight under the search'); eq(await page.evaluate(() => document.activeElement.type), 'search', 'still typing in the box');
+  await page.fill('.search input', 'doomsday carl'); eq(await text(page, '#results .pt'), ['Carl\'s Doomsday Scenario'], 'search finds it, words in any order'); ok(!(await page.locator('#secTop').isVisible()), 'results come straight under the search'); eq(await page.evaluate(() => document.activeElement.type), 'search', 'still typing in the box');
   await page.click('#results a'); await page.waitForSelector('.halves'); eq(await text(page, 'h1'), ['Carl\'s Doomsday Scenario'], 'opens the book'); eq(await page.title(), 'Carl\'s Doomsday Scenario · Entertainment Hub', 'tab title'); ok(await sideways(page) <= 0, 'book sideways'); await shot(page, `book-${width}`);
   await tap(page, 'Pages'); await page.fill('.fe input', '370'); await page.press('.fe input', 'Enter'); await said(page, 'Pages saved');
   const wk = rowOf(w, 'works', 'Carl\'s Doomsday Scenario'); eq([wk.pages, wk.locked], [370, ['pages']], 'saved, and marked as mine'); ok((await text(page, '.facts'))[0].includes('370 pages'), 'the page shows it'); eq(await page.evaluate(() => document.activeElement.getAttribute('data-f')), 'works:pages', 'back on the line I tapped');
@@ -179,7 +179,7 @@ scenario('books: reading now numbers', async start => {
   eq(await nums('Masquerade'), ['488', '37', 'Wed 6 Jan'], 'new book: pages over days since started');       // 220 / 6 days; 488 / 36.7 = 14 days
   eq(await nums('Long Haul'), ['300', '10', 'Fri 22 Jan'], 'long read: last 14 days, by page reached, not Kobo\'s totals');   // (300 - 160) / 14
   eq(await nums('Piranesi'), ['204', '5', 'Wed 3 Feb'], 'a third'); eq(await line(page, 'Long Haul').locator('.bars').getAttribute('aria-label'), '570 pages in the last 14 days', 'bars leave out deleted entries');
-  eq((await text(page, '#bookTop section:nth-of-type(3) li a'))[0], '=HYPERLINK("http://x","<b>Tricky</b>")', 'recently finished, newest first');
+  eq((await text(page, '#secTop section:nth-of-type(3) li a'))[0], '=HYPERLINK("http://x","<b>Tricky</b>")', 'recently finished, newest first');
 });
 scenario('books: logging rules', async start => {
   const { page, w } = await inBooks(start); const row = line(page, 'Long Haul'), log = async v => { await row.locator('input').fill(v); await row.locator('input').press('Enter'); }, read = () => rowOf(w, 'reads', 'Long Haul')[0], logs = () => w.db.log.filter(l => l.read === read().row_id);
@@ -229,6 +229,76 @@ scenario('books: opened straight from a link', async start => { const { page } =
 scenario('books: back to the same place', async start => { const { page } = await inBooks(start, { width: 390 }); await page.click('text=Show more'); await page.locator('#results li').nth(40).scrollIntoViewIfNeeded(); await page.waitForTimeout(150); const y = await page.evaluate(() => scrollY); await page.locator('#results li a').nth(40).click(); await page.waitForSelector('.halves'); eq(await page.evaluate(() => scrollY), 0, 'a book opens at the top'); await page.goBack(); await page.waitForSelector('#results'); ok(Math.abs(await page.evaluate(() => scrollY) - y) < 5, 'same place in the list'); });
 scenario('books: missing rows are an error', async start => { const w = shelf(); w.short = 'reads'; const { page } = await start({ w, hash: '#/books' }); await page.waitForSelector('text=rows of reads arrived'); eq(await page.locator('#results').count(), 0, 'no partial list'); w.short = null; await page.click('button:has-text("Try again")'); await page.waitForSelector('#results'); });
 scenario('books: sizes in between', async start => { const { page } = await inBooks(start, { width: 1280 }); for (const width of [320, 768, 900, 1024, 1160]) { await page.setViewportSize({ width, height: 800 }); ok(await sideways(page) <= 0, 'books at ' + width); } await openBook(page, 'Masquerade'); for (const width of [320, 768, 1024]) { await page.setViewportSize({ width, height: 800 }); ok(await sideways(page) <= 0, 'a book at ' + width); } });
+
+
+// Films, TV, Music and Games on the same layout
+const media = () => makeFake({ db: sample({ more: true }) });
+const inSec = async (start, p, o = {}) => { const s = await start({ w: media(), hash: '#/' + p, ...o }); await s.page.waitForSelector('#results'); return s; };
+const openOne = async (page, title) => { await page.fill('.search input', title); await page.click(`#results a:has-text("${title}")`); await page.waitForSelector('.halves'); };
+const undo = async page => { await page.click('#toast button:has-text("Undo")'); await said(page, 'Undone'); };
+const picks = (page, v) => page.click(`.field.on .chip:text-is("${v}")`);
+const WHOLE = [['films', 'Arrakis Nights', 'Genre', 'genre'], ['tv', 'Slow Burn', 'Genre', 'genre'], ['music', 'Frogstomp', 'Label', 'label'], ['games', 'Gran Turismo 7', 'Studio', 'studio']];
+for (const width of [390, 1280]) for (const [p, title, label, k] of WHOLE) scenario(`more: ${p} the whole job ${width}`, async start => {
+  const { page, w } = await start({ width, w: media() }); await ready(page); await page.click((width === 390 ? '.tiles' : '.rail') + ` a[href="#/${p}"]`); await page.waitForSelector('#results');
+  ok(await sideways(page) <= 0, 'section sideways'); await shot(page, `${p}-${width}`); await page.click('.chip:text-is("List")'); ok(await sideways(page) <= 0, 'list sideways'); eq(w.writes, [], 'opening writes nothing');
+  await page.fill('.search input', title.toLowerCase()); eq(await text(page, '#results .bt'), [title], 'search'); await page.click('#results a'); await page.waitForSelector('.halves'); eq(await text(page, 'h1'), [title], 'opens'); eq(await page.title(), title + ' · Entertainment Hub', 'tab title');
+  ok(await sideways(page) <= 0, 'title sideways'); await shot(page, `${p}-title-${width}`);
+  const old = rowOf(w, 'works', title)[k]; await tap(page, label); await page.fill('.fe input', 'New value'); await page.press('.fe input', 'Enter'); await said(page, label + ' saved'); eq([rowOf(w, 'works', title)[k], rowOf(w, 'works', title).locked], ['New value', [k]], 'saved and marked as mine'); await undo(page); eq([rowOf(w, 'works', title)[k], rowOf(w, 'works', title).locked], [old, []], 'undo');
+  await page.click('.strip a'); await page.waitForSelector('#results'); eq([await page.inputValue('.search input'), await page.locator('.blist').count()], [title.toLowerCase(), 1], 'back to the same search and view');
+});
+scenario('more: films, viewings and ratings', async start => {
+  const { page, w } = await inSec(start, 'films'); const t = 'Arrakis Nights', en = () => rowOf(w, 'entries', t), rd = () => rowOf(w, 'reads', t).map(r => [r.finished, r.how, r.rating]);
+  eq((await text(page, '.recent li'))[0], '21 Dec 26 Dune: Part Two Plex 9.5 /10', 'recently watched'); eq(await text(page, '#secTop .pt'), ['Too Far Off', 'Boxing Day Film'], 'Next 10 in order'); eq((await text(page, '#secTop .ps'))[1], 'Can\'t find it', 'can\'t find it shown');
+  await openOne(page, t); ok((await text(page, '.facts'))[0].startsWith('Directed by Ana Énard · 2021 · Drama'), 'facts'); eq(await page.getAttribute('.facts a:has-text("IMDb")', 'href'), 'https://www.imdb.com/title/tt42/', 'IMDb link'); eq(await text(page, '.stats dd'), ['6/10', '7.1/10', '1 time'], 'figures'); eq(await text(page, '[aria-label="Credits"] .field'), ['Starring Zendaya'], 'credits'); ok((await text(page, '.field')).includes('Old rating 8'), 'old rating');
+  await tap(page, 'My rating'); await picks(page, '5'); await said(page, 'Rated 5'); eq([en().rating, rd()[0][2]], [5, 8], 'a reviewed film keeps its viewing\'s own rating'); await undo(page); w.writes.length = 0;
+  await page.click('text=Log a viewing'); await page.fill('.ask input', '2027-01-01'); await page.click('text=Save viewing'); await page.waitForSelector('text=Pick a day up to today'); eq(w.writes, [], 'no future viewing'); await page.fill('.ask input', '2026-12-22'); await page.click('.ask .chip:text-is("Plane")'); await page.click('.ask .chip:text-is("7")'); await shot(page, 'film-viewing'); await page.click('text=Save viewing'); await said(page, 'viewing logged');
+  eq([rd(), en().rating, en().status], [[[null, null, 8], ['2026-12-22', 'Plane', 7]], 7, 'Watched'], 'a rewatch is its own line, and my rating follows it'); await undo(page); eq([rd().length, en().rating], [1, 6], 'undo');
+  await page.click('text=Log a viewing'); await page.fill('.ask input', ''); await page.click('text=Save viewing'); await said(page, 'viewing logged'); eq([rd().at(-1), en().rating], [[null, null, null], 6], 'no date and no rating is fine');
+  await page.click('.strip a'); await openOne(page, 'Too Far Off'); await page.click('text=Log a viewing'); await page.click('text=Save viewing'); await said(page, 'viewing logged'); const e2 = rowOf(w, 'entries', 'Too Far Off'); eq([e2.status, e2.tier, e2.tier_order, rowOf(w, 'reads', 'Too Far Off')[0].finished], ['Watched', null, null, '2026-12-23'], 'watching it takes it off the list');
+  await tap(page, 'IMDb'); await page.fill('.fe input', 'nope'); await page.click('.fe .btn'); await page.waitForSelector('text=Paste the IMDb link'); await page.fill('.fe input', 'https://www.imdb.com/title/tt0816692/?ref_=x'); await page.click('.fe .btn'); await said(page, 'IMDb saved'); eq(rowOf(w, 'works', 'Too Far Off').imdb, 'tt0816692', 'the id from a pasted link');
+  await tap(page, 'Release date'); await page.fill('.fe input', '2027-04-02'); await page.click('.fe .btn'); await said(page, 'Release date saved'); ok((await text(page, '.field')).includes('Release date 2 Apr 2027'), 'date shown in full');
+});
+scenario('more: copies', async start => {
+  const { page, w } = await inSec(start, 'films'); await openOne(page, 'Arrakis Nights'); const cp = () => rowOf(w, 'copies', 'Arrakis Nights').map(c => [c.format, c.wanted]);
+  await tap(page, 'Copies'); await picks(page, 'DVD'); await said(page, 'Your copy is DVD'); eq(cp(), [['DVD', false]], 'naming the copy that came without a format, not adding one'); await picks(page, 'Blu-ray'); await said(page, 'Blu-ray copy added'); await picks(page, 'DVD'); await said(page, 'DVD copy removed'); await undo(page); eq(cp().map(c => c[0]).sort(), ['Blu-ray', 'DVD'], 'undo'); await page.click('.field.on >> text=Close');
+  await tap(page, 'Want to buy'); await picks(page, '4K'); await said(page, 'Want to buy: 4K'); eq(cp().find(c => c[0] === '4K'), ['4K', true], 'wanted'); await page.click('.field.on >> text=Close'); await tap(page, 'Copies'); await picks(page, '4K'); await said(page, '4K copy added'); eq(cp().filter(c => c[0] === '4K'), [['4K', false]], 'bought: the wanted one becomes mine'); await page.click('.field.on >> text=Close');
+  await tap(page, 'Lent to'); await page.fill('.fe input', 'Sam'); await page.click('.fe .btn'); await said(page, 'Lent to Sam'); await page.click('.strip a'); await page.fill('.search input', ''); await page.click('.chip:text-is("Owned")'); eq((await text(page, '#results h2 small'))[0], '2', 'owned');
+});
+scenario('more: tv seasons', async start => {
+  const { page, w } = await inSec(start, 'tv'); const t = 'Slow Burn', en = () => rowOf(w, 'entries', t), rd = () => rowOf(w, 'reads', t).map(r => [r.season, r.status, r.finished, r.close, r.rating]);
+  eq(await text(page, '[aria-label="Coming up"] li'), ['26 Dec 26 Slow Burn Next episode or season 3 days'], 'coming up'); ok((await text(page, '.now .sub'))[0].startsWith('Season 2 · since 1 Dec 26'), 'the season I\'m on');
+  ok((await text(page, '#results .ps')).includes('Finished · 2 seasons'), 'seasons, not times'); await page.click('text=Finish season 2'); await page.click('.ask .chip:text-is("Steady")'); await page.fill('.ask input', '11'); await page.click('text=Pause the show'); await page.waitForSelector('text=Type a score from 0 to 10'); eq(w.writes, [], 'no score over 10'); await page.fill('.ask input', '9.25'); await shot(page, 'tv-finish'); await page.click('.ask >> text=Start season 3'); await said(page, 'season 2 finished');
+  eq([rd(), en().status, en().rating], [[[1, 'Finished', '2026-01-10', 'Binged', 8.4], [2, 'Finished', '2026-12-23', 'Steady', 9.25], [3, 'Reading', null, null, null]], 'Watching', 8], 'on to the next; my score is left alone'); await undo(page); eq(rd().length, 2, 'undo');
+  await openOne(page, t); eq(await text(page, '[aria-label="Old episode log"] li'), ['2 Dec 26 Season 2, episode 3'], 'old episodes'); eq(await page.locator('text=Log episode').count(), 0, 'seasons only'); await page.click('text=Make 8.4 my score'); await said(page, 'Rated 8.4'); eq([en().rating, rd()[0][4]], [8.4, 8.4], 'the average');
+  await tap(page, 'My rating'); await page.fill('.fe input', '7.5'); await page.press('.fe input', 'Enter'); await said(page, 'Rated 7.5'); eq([en().rating, rd().map(r => r[4])], [7.5, [8.4, null]], 'my score never changes a season\'s');
+  await page.click('text=Finish season 2'); await page.click('text=Pause the show'); await said(page, 'season 2 finished'); eq([en().status, rd().length], ['Paused', 2], 'paused between seasons'); await page.click('text=Start season 3'); await said(page, 'Watching'); eq([en().status, rd().at(-1).slice(0, 2)], ['Watching', [3, 'Reading']], 'and on');
+  await page.click('.strip a'); await openOne(page, 'Done Show'); await tap(page, 'Status'); await picks(page, 'Paused'); await said(page, 'Paused'); await tap(page, 'Status'); await picks(page, 'Finished'); await said(page, 'Done Show: Finished'); eq(rowOf(w, 'reads', 'Done Show').length, 2, 'finishing a show adds no made-up season');
+  await page.click('.strip a'); await openOne(page, 'Fresh Show'); await page.click('text=Start season 1'); await said(page, 'Watching'); eq(rowOf(w, 'reads', 'Fresh Show').map(r => [r.season, r.started]), [[1, '2026-12-23']], 'season 1');
+  await page.click('[aria-label="Seasons"] .field:has-text("Season") .val >> nth=0'); await page.fill('.fe input', '4'); await page.click('.fe .btn'); await said(page, 'Season saved'); eq(rowOf(w, 'reads', 'Fresh Show')[0].season, 4, 'a season put right');
+});
+scenario('more: music', async start => {
+  const { page, w } = await inSec(start, 'music'); eq(await text(page, '#secTop .pt'), ['Dune Score'], 'listening queue'); for (const [f, n] of [['Queue', '1'], ['Listened', '1'], ['Want', '2'], ['Owned', '1'], ['Vinyl', '0'], ['Soundtracks', '1']]) { await page.click(`.chip:text-is("${f}")`); eq((await text(page, '#results h2 small'))[0], n, f); } await page.click('.chip:text-is("All")');
+  await openOne(page, 'Dune Score'); await page.click('text=Log a listen'); await page.click('.ask .chip:text-is("Vinyl")'); await page.click('text=Save listen'); await said(page, 'listen logged'); eq([rowOf(w, 'entries', 'Dune Score').status, rowOf(w, 'reads', 'Dune Score').map(r => [r.finished, r.how])], ['Listened', [['2026-12-23', 'Vinyl']]], 'listened');
+  await tap(page, 'My rating'); await picks(page, '9.5'); await said(page, 'Rated 9.5 out of 10'); eq([rowOf(w, 'entries', 'Dune Score').rating, rowOf(w, 'reads', 'Dune Score')[0].rating], [9.5, 9.5], 'half points'); await page.click('.strip a'); await page.fill('.search input', ''); eq(await text(page, '.recent li'), ['23 Dec 26 Dune Score Hans Zimmer · Vinyl 9.5 /10'], 'recently played');
+});
+scenario('more: games and hours', async start => {
+  const { page, w } = await inSec(start, 'games'); const t = 'Gran Turismo 7', rd = () => rowOf(w, 'reads', t)[0], logs = () => w.db.log.filter(l => l.read === rd().row_id).map(l => [l.amount, l.reached]);
+  const hrs = async v => { await page.fill('.logform input', v); await page.press('.logform input', 'Enter'); }; await hrs('lots'); await page.waitForSelector('text=Type the total hours'); eq(w.writes, [], 'not a number'); await hrs('41'); await said(page, 'already at 41 h');
+  await hrs('43.5'); await said(page, '43.5 h'); eq([rd().hours, logs()], [43.5, [[0, 41], [2.5, 43.5]]], 'total and log'); eq(w.db.log.at(-1).unit, 'hours', 'in hours'); await hrs('43'); await said(page, '43 h'); eq([rd().hours, logs().at(-1)], [43, [2, 43]], 'a slip is put right'); await hrs('30'); await said(page, '30 h'); eq([rd().hours, logs().at(-1)], [30, [2, 43]], 'further back only moves the total'); await undo(page);
+  await openOne(page, t); eq(await text(page, '[aria-label="Hours log"] li'), ['23 Dec 26 2 h, 43 h in all', '11 Nov 26 41 h in all'], 'hours log'); await tap(page, 'My rating'); await page.fill('.fe input', '101'); await page.click('.fe .btn'); await page.waitForSelector('text=whole number from 0 to 100'); await page.fill('.fe input', '95'); await page.click('.fe .btn'); await said(page, 'Rated 95 out of 100');
+  await tap(page, 'Hooked'); await picks(page, 'No'); await said(page, 'Hooked saved'); eq(rowOf(w, 'entries', t).hooked, false, 'hooked'); await page.click('text=Finished it'); await said(page, 'Played'); eq([rd().status, rd().finished, rd().hours, rowOf(w, 'entries', t).status], ['Finished', '2026-12-23', 43, 'Played'], 'finished'); await tap(page, 'Completed it all'); await said(page, 'saved'); eq(rd().completionist, true, 'completionist');
+  await page.click('.strip a'); await openOne(page, 'Astro Bot'); await page.click('text=Start playing'); await said(page, 'Playing'); eq([rowOf(w, 'reads', 'Astro Bot').map(r => [r.started, r.platform]), rowOf(w, 'entries', 'Astro Bot').tier], [[['2026-12-23', 'PS5']], null], 'on the console I own it for'); await hrs('2'); await said(page, '2 h'); eq(w.db.log.at(-1).amount, 2, 'first hours');
+  await page.click('.strip a'); await page.fill('.search input', ''); await page.click('.chip:text-is("Owned")'); eq(await text(page, '#results .pt'), ['Astro Bot'], 'a subscription isn\'t owned');
+});
+scenario('more: films filters, sorts and separate searches', async start => {
+  const { page, w } = await inSec(start, 'films'); const n = async () => (await text(page, '#results h2 small'))[0]; await page.click('.chip:text-is("Can\'t find it")'); eq(await n(), '1', 'can\'t find it'); await page.click('.chip:text-is("Watchlist")'); eq((await text(page, '#results .pt')).slice(0, 2), ['Too Far Off', 'Boxing Day Film'], 'my order'); await page.click('.chip:text-is("All")'); await page.selectOption('select', 'year'); eq((await text(page, '#results .pt'))[0], 'Dune: Part Two', 'by year'); await page.fill('.search input', 'enard 2021'); eq(await n(), '1', 'director and year');
+  await page.click('.rail a[href="#/tv"]'); await page.waitForSelector('text=All shows'); eq(await page.inputValue('.search input'), '', 'each section has its own search'); await page.click('.rail a[href="#/films"]'); await page.waitForSelector('#results h2:has-text("Found")'); eq(await page.inputValue('.search input'), 'enard 2021', 'and keeps it');
+  await page.evaluate(() => { location.hash = '#/films/1'; }); await page.waitForSelector('text=That film isn\'t in the hub'); eq(w.writes, [], 'looking writes nothing');
+});
+scenario('more: sizes in between', async start => {
+  const { page } = await inSec(start, 'tv'); await page.click('text=Finish season 2'); for (const p of ['tv', 'games', 'films', 'music']) { await page.evaluate(x => { location.hash = '#/' + x; }, p); await page.waitForTimeout(100); for (const width of [320, 768, 900, 1024, 1160]) { await page.setViewportSize({ width, height: 800 }); ok(await sideways(page) <= 0, p + ' at ' + width); } }
+  for (const [p, t] of [['games', 'Gran Turismo 7'], ['tv', 'Slow Burn'], ['films', 'Arrakis Nights']]) { await page.evaluate(x => { location.hash = '#/' + x; }, p); await page.waitForSelector('#results'); await openOne(page, t); for (const width of [320, 768, 1024]) { await page.setViewportSize({ width, height: 800 }); ok(await sideways(page) <= 0, t + ' at ' + width); } }
+});
 
 await Promise.all([1, 2, 3, 4].map(async () => { while (jobs.length) await jobs.shift()(); }));
 

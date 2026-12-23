@@ -5,17 +5,20 @@ export const TODAY = '2026-12-23';
 export const TABLES = ['works', 'entries', 'reads', 'log', 'copies', 'sets', 'tags', 'work_tags', 'links', 'lists', 'list_items', 'quotes', 'contents', 'rating_details',
   'settings', 'series', 'people', 'credits', 'person_links', 'seasons', 'release_dates', 'awards', 'tracks', 'gigs', 'gig_acts', 'characters', 'goals', 'legacy_books'];
 
+const blankRow = { reads: { started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, completionist: false, hours: null, legacy_id: null },
+  copies: { format: null, edition: null, platform: null, seasons: null, set_id: null, barcode: null, pressing: null, catalogue: null, discogs: null, value: null, value_on: null, wanted: false, to_sell: false, bundle: null, lent: false, lent_to: null, lent_on: null },
+  log: { minutes: null, title: null, logged_at: null }, tags: {}, work_tags: {} };
 const pad2 = n => String(n).padStart(2, '0');
 export function sample(over = {}) {
   const db = Object.fromEntries(TABLES.map(t => [t, []]));
-  const put = (t, row) => { const r = { row_id: db[t].length + 1, user_id: 'u1', ...row }; db[t].push(r); return r.row_id; };
+  const put = (t, row) => { const r = { row_id: db[t].length + 1, user_id: 'u1', ...(t === 'log' ? blankRow.log : {}), ...row }; db[t].push(r); return r.row_id; };
   const item = (work, entry, reads = [], copies = []) => {
     const w = put('works', { id: db.works.length + 1, creators: null, year: null, release_date: null, next_air: null, pages: null, hours_main: null, cover: null, where_to_find: null,
-      legacy_id: null, award: false, locked: [], genre: null, imdb: null, series: null, series_num: null, type: null, form: null, publisher: null, isbn: null, synopsis: null, ...work });
+      legacy_id: null, award: false, locked: [], genre: null, imdb: null, series: null, series_num: null, type: null, form: null, publisher: null, isbn: null, synopsis: null, release_state: null, runtime: null, studio: null, label: null, show_state: null, based_on: null, source_title: null, imdb_score: null, hours_complete: null, ...work });
     if (!entry) return { w };
     const e = put('entries', { work: w, tier: null, tier_order: null, rating: null, hooked: null, cant_find: false, favourite: false, favourite_on: null, from_memory: false, why: null, notes: null, old_rating: null, added: null, stage: null, recommended_by: null, buy_link: null, buy_shop: null, ...entry });
-    const r = reads.map(x => put('reads', { entry: e, status: 'Finished', started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, hours: null, ...x }));
-    copies.forEach(x => put('copies', { entry: e, format: null, platform: null, edition: null, wanted: false, lent: false, lent_to: null, lent_on: null, ...x }));
+    const r = reads.map(x => put('reads', { entry: e, status: 'Finished', started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, completionist: false, hours: null, legacy_id: null, ...x }));
+    copies.forEach(x => put('copies', { entry: e, ...blankRow.copies, ...x }));
     return { w, e, r };
   };
   // Books
@@ -50,6 +53,16 @@ export function sample(over = {}) {
   const dan = put('people', { name: 'Daniel Johns', kind: 'person', origin: null, followed: false, want_live: false, notes: null });
   put('credits', { work: al.w, person: band, role: 'Artist', sort_order: 1 });
   put('person_links', { person: band, other: dan, type: 'Member', note: 'Frontman' });
+  // The other sections' own oddities: SPEC section 3
+  if (over.more) {
+    const st = put('people', { name: 'Zendaya', kind: 'person' });
+    const fa = item({ kind: 'film', title: 'Arrakis Nights', year: 2021, creators: 'Ana Énard', genre: 'Drama', imdb: 'tt42', imdb_score: 7.1 }, { status: 'Watched', rating: 6, old_rating: 8 }, [{ rating: 8 }], [{}]);
+    put('credits', { work: fa.w, person: st, role: 'Star', sort_order: 1 });
+    item({ kind: 'tv', title: 'Done Show', year: 2019, genre: 'Comedy' }, { status: 'Finished' }, [{ season: 1, rating: 8, finished: '2024-02-01' }, { season: 2, rating: 9, finished: '2025-02-01' }], [{}]);
+    item({ kind: 'tv', title: 'Fresh Show' }, { status: 'Watchlist', tier: 'Next 10', tier_order: 1 });
+    item({ kind: 'album', title: 'Dune Score', creators: 'Hans Zimmer', genre: 'Soundtrack' }, { status: 'To listen' });
+    item({ kind: 'game', title: 'Astro Bot', year: 2024, genre: 'Platformer', hours_main: 12 }, { status: 'Playlist', tier: 'Next 10' }, [], [{ platform: 'PS5' }]);
+  }
   // Films: enough to need three pages
   const f = item({ kind: 'film', title: 'Dune: Part Two', year: 2024, legacy_id: 4, creators: 'Denis Villeneuve', imdb: 'tt1' }, { status: 'Watched', rating: 10, old_rating: 9 }, [{ finished: '2024-03-20', how: 'Cinema', rating: 10 }, { finished: '2026-12-21', how: 'Plex', rating: 9.5 }], [{ format: '4K' }]);
   const dv = put('people', { name: 'Denis Villeneuve', kind: 'person', origin: null, followed: false, want_live: false, notes: null });
@@ -134,5 +147,3 @@ function saveInto(db, changes) {
   }
   Object.assign(db, next); return [200, ids];
 }
-const blankRow = { reads: { started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, hours: null }, copies: { format: null, edition: null, platform: null, wanted: false, lent: false, lent_to: null, lent_on: null },
-  log: { minutes: null, title: null }, tags: {}, work_tags: {} };
