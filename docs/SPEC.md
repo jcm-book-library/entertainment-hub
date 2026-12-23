@@ -85,7 +85,9 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 - **Books, Reading now:** every current book on one compact line: ring with %, title, author, series position, page X of Y, pages to go, average a day, approximate finish, 14 days of bars, and an On page box with Log.
 - **Logging pages:** type the page reached and tap Log. A lower page corrects the last entry, or just moves the page when it goes back further; never negative pages. The last page offers Finished with a rating. Average a day and finish date follow Our Library's rule (pages reached over days since started, last 14 days for a longer read).
 - **Saving:** every change goes through `hub.save` (`supabase/07-save.sql`): all or nothing, refused if the value changed on another device, with Undo.
-- **Title page:** left is mine (status, progress, rating, each time through, copies, tags, why, notes); right is about the title (filled in, cover, Refresh details). A film shows its soundtrack album beside it with both ratings.
+- **Quick actions:** films, Log a viewing (date, how, rating); music, Log a listen; TV, Finish season (Binged or Steady, a score, then start the next, pause, or show finished); games, the console's total hours. Each time through is its own line.
+- **My rating and a viewing's rating** move together, except where they already differ (the film rating review), when each is changed on its own. A show's score is separate from its seasons'; their average is offered.
+- **Title page:** left is mine (status, progress, rating, each time through, copies, tags, why, notes); right is about the title (filled in, cover, Refresh details). A film shows its soundtrack album beside it with both ratings (later, with gigs, Want to see live and Wednesday listening).
 - **Add:** search, pick the right match, choose status, tier, copies and tags. Manual entry when nothing matches. Barcode scanning for the stocktake.
 - **Insights:** one page per section, three General and three My library questions each, every chart opening with a question and a takeaway. An insight stays hidden until there's enough data.
 - **Goals:** each section's yearly goal and the worked-out daily or weekly target.
@@ -146,7 +148,7 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 1. **Schema and Books migration:** done and locked (21 Dec).
 2. **Import the other four** from the archive sheets (section 5), with the film rating audit: done and locked (23 Dec).
 3. **Shell:** left menu, sign-in, themes, Home, Settings with Download: built (23 Dec). Buttons that need later steps (Add, Search, Log, Rate, Scan) and the phone quick screen arrive with step 4 or 5; Home's daily shuffle comes later.
-4. **Section pages and title pages** for all five, with Reading now and logging for books. Books first (done and live 23 Dec), then Films, TV, Music and Games. Characters, Sides and story notes on a book's page come later.
+4. **Section pages and title pages** for all five, with Reading now and logging for books. Books first (done and live 23 Dec), then Films, TV, Music and Games (built 23 Dec). Characters, Sides and story notes on a book's page come later.
 5. **`lookup` and Add**, then the Wednesday `refresh`.
 6. **Calibre covers.**
 7. **Insights and Goals.**

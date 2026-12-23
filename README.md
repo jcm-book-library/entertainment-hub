@@ -2,7 +2,7 @@
 
 One app for books, films, TV, music and games: what I own, what I've read, watched or played, and what I want next. It replaces Our Library, Film Vault, TV Tracker, Music Collection and Game Tracker.
 
-Live: https://jcm-book-library.github.io/entertainment-hub/ (owner sign-in only). Status: building. Done: menu, sign-in, themes, Home, Download, and Books (search, a page per book, logging). Films, TV, Music and Games show counts only so far. The plan is `docs/SPEC.md`.
+Live: https://jcm-book-library.github.io/entertainment-hub/ (owner sign-in only). Status: building. Done: menu, sign-in, themes, Home, Download, and all five sections (search, a page per title, tap to change, logging). Next: the phone quick screen, then adding titles. The plan is `docs/SPEC.md`.
 
 ## Files
 | File | What it is |

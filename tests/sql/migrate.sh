@@ -359,6 +359,25 @@ save "settings and other tables are off limits" $O '[{"op":"delete","table":"leg
 save "owner column can't be set" $O '[{"op":"insert","table":"tags","set":{"name":"z","user_id":"'$X'"}}]' "look after themselves"
 save "column names are quoted" $O '[{"op":"insert","table":"tags","set":{"name) select 1; --":"z"}}]' "does not exist"
 save "an empty list" $O '[]' "Nothing to save"
+# The other sections' saves, as the app sends them: a viewing, a season then the next, hours, a wanted copy, a release date; then undo.
+$PSQL <<SQL
+insert into hub.works (user_id,id,kind,title) values ('$O',900001,'film','T film'),('$O',900002,'tv','T show'),('$O',900003,'game','T game'),('$O',900004,'album','T album');
+insert into hub.entries (user_id,work,status) select '$O', row_id, case kind when 'film' then 'Watchlist' when 'tv' then 'Watching' when 'game' then 'Playing' else 'To listen' end from hub.works where id > 900000;
+insert into hub.reads (user_id,entry,status,season,hours) select '$O', e.row_id, 'Reading', case w.kind when 'tv' then 2 end, case w.kind when 'game' then 41 end from hub.entries e join hub.works w on w.row_id = e.work where w.id in (900002, 900003);
+SQL
+one() { $PSQL -t -A -c "$1"; }
+en() { one "select e.row_id from hub.entries e join hub.works w on w.row_id = e.work where w.id = $1"; }
+rd() { one "select max(row_id) from hub.reads where entry = $1"; }
+FE=$(en 900001); TE=$(en 900002); GE=$(en 900003); AE=$(en 900004); TR=$(rd $TE); GR=$(rd $GE); FW=$(one "select row_id from hub.works where id = 900001")
+save "a viewing" "$O" "[{\"op\":\"insert\",\"table\":\"reads\",\"set\":{\"entry\":$FE,\"status\":\"Finished\",\"finished\":\"2026-12-22\",\"how\":\"Plane\",\"rating\":7}},{\"op\":\"update\",\"table\":\"entries\",\"id\":$FE,\"set\":{\"status\":\"Watched\",\"rating\":7},\"was\":{\"status\":\"Watchlist\",\"rating\":null}}]" "ids ["
+FR=$(rd $FE)
+save "undo the viewing" "$O" "[{\"op\":\"update\",\"table\":\"entries\",\"id\":$FE,\"set\":{\"status\":\"Watchlist\",\"rating\":null},\"was\":{\"status\":\"Watched\",\"rating\":7}},{\"op\":\"delete\",\"table\":\"reads\",\"id\":$FR,\"was\":{\"entry\":$FE,\"status\":\"Finished\",\"finished\":\"2026-12-22\",\"how\":\"Plane\",\"rating\":7}}]" "ids ["
+eq "save: the viewing is gone and the status is back" "select e.status || (select count(*) from hub.reads r where r.entry = e.row_id) from hub.entries e where e.row_id = $FE" "Watchlist0"
+save "a season, then the next" "$O" "[{\"op\":\"update\",\"table\":\"reads\",\"id\":$TR,\"set\":{\"status\":\"Finished\",\"finished\":\"2026-12-23\",\"close\":\"Steady\",\"rating\":9.25},\"was\":{\"status\":\"Reading\",\"finished\":null,\"close\":null,\"rating\":null}},{\"op\":\"insert\",\"table\":\"reads\",\"set\":{\"entry\":$TE,\"status\":\"Reading\",\"started\":\"2026-12-23\",\"season\":3}}]" "ids ["
+save "hours" "$O" "[{\"op\":\"update\",\"table\":\"reads\",\"id\":$GR,\"set\":{\"hours\":43.5,\"platform\":\"PS5\",\"completionist\":true},\"was\":{\"hours\":41,\"platform\":null,\"completionist\":false}},{\"op\":\"insert\",\"table\":\"log\",\"set\":{\"date\":\"2026-12-23\",\"amount\":2.5,\"unit\":\"hours\",\"reached\":43.5,\"logged_at\":\"2026-12-23T09:00:00\",\"source\":\"app\",\"read\":$GR}}]" "ids ["
+save "a wanted record, a listen and a status" "$O" "[{\"op\":\"insert\",\"table\":\"copies\",\"set\":{\"entry\":$AE,\"format\":\"Vinyl\",\"wanted\":true}},{\"op\":\"insert\",\"table\":\"reads\",\"set\":{\"entry\":$AE,\"status\":\"Finished\",\"finished\":null,\"how\":null,\"rating\":null}},{\"op\":\"update\",\"table\":\"entries\",\"id\":$AE,\"set\":{\"status\":\"Listened\"},\"was\":{\"status\":\"To listen\"}}]" "ids ["
+save "a film's details" "$O" "[{\"op\":\"update\",\"table\":\"works\",\"id\":$FW,\"set\":{\"release_date\":\"2027-04-02\",\"release_state\":\"Coming soon\",\"locked\":[\"release_date\"]},\"was\":{\"release_date\":null,\"release_state\":null,\"locked\":[]}}]" "ids ["
+eq "save: all of it landed" "select (select string_agg(season || status || coalesce(rating::text,''), ' ' order by season) from hub.reads where entry = $TE) || ' ' || (select hours from hub.reads where row_id = $GR) || ' ' || (select status from hub.entries where row_id = $AE)" "2Finished9.25 3Reading 43.5 Listened"
 got=$($PSQL -t -A -c "set role anon; select hub.save('[]')" 2>&1 || true)
 case "$got" in *"permission denied"*) echo "PASS save: signed out can't"; pass=$((pass+1));; *) echo "FAIL save anon -> $got"; fail=$((fail+1));; esac
 
