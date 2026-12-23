@@ -1,0 +1,105 @@
+// A small stand-in for Supabase (sign-in and the hub tables) with made-up data.
+// Like the real one it hands out at most 1,000 rows at a time and refuses a stale token.
+const T = (over = {}) => ({ ...over });
+const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+export const TODAY = '2026-12-23';
+export const TABLES = ['works', 'entries', 'reads', 'log', 'copies', 'sets', 'tags', 'work_tags', 'links', 'lists', 'list_items', 'quotes', 'contents', 'rating_details',
+  'settings', 'series', 'people', 'credits', 'person_links', 'seasons', 'release_dates', 'awards', 'tracks', 'gigs', 'gig_acts', 'characters', 'goals', 'legacy_books'];
+
+export function sample() {
+  const db = Object.fromEntries(TABLES.map(t => [t, []]));
+  const put = (t, row) => { const r = { row_id: db[t].length + 1, user_id: 'u1', ...row }; db[t].push(r); return r.row_id; };
+  const item = (work, entry, reads = [], copies = []) => {
+    const w = put('works', { id: db.works.length + 1, creators: null, year: null, release_date: null, next_air: null, pages: null, hours_main: null, cover: null, where_to_find: null,
+      legacy_id: null, award: false, locked: [], genre: null, imdb: null, ...work });
+    if (!entry) return { w };
+    const e = put('entries', { work: w, tier: null, tier_order: null, rating: null, hooked: null, cant_find: false, favourite: false, favourite_on: null, from_memory: false, why: null, notes: null, old_rating: null, added: null, ...entry });
+    const r = reads.map(x => put('reads', { entry: e, status: 'Finished', started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, hours: null, ...x }));
+    copies.forEach(x => put('copies', { entry: e, format: null, platform: null, wanted: false, lent: false, lent_to: null, ...x }));
+    return { w, e, r };
+  };
+  // Books
+  const p = item({ kind: 'book', title: 'Piranesi', creators: 'Susanna Clarke', year: 2020, pages: 272, legacy_id: 5, cover: 'ol:123' }, { status: 'Reading', notes: 'x'.repeat(40000) },
+    [{ status: 'Finished', started: '2021-01-02', finished: '2021-01-09', rating: 4 }, { status: 'Reading', started: '2026-12-10', current: 68 }], [{ format: 'Kobo' }, { format: 'Physical', lent: true, lent_to: 'Sam' }]);
+  put('log', { date: '2026-12-10', read: p.r[1], amount: 68, unit: 'pages', reached: 68, minutes: null, source: 'app', title: null });
+  put('log', { date: '2020-05-01', read: null, amount: 12, unit: 'pages', reached: null, minutes: null, source: null, title: 'A lost book' });
+  item({ kind: 'book', title: '=HYPERLINK("http://x","<b>Tricky</b>")', creators: 'Bobby <script>', year: 1890, pages: 100 }, { status: 'Finished', rating: 4.5 }, [{ finished: '2026-12-20', rating: 4.5 }]);
+  item({ kind: 'book', title: 'Next Book' }, { status: 'To read', tier: 'Next 10', tier_order: 1 });
+  item({ kind: 'book', title: 'Gone Book', legacy_id: 9 }, { status: 'Removed', tier: 'Next 10', tier_order: 0 }, [{ finished: '2026-12-22' }]);
+  item({ kind: 'book', title: 'Only on a list' }, null);
+  // TV and games
+  const tv = item({ kind: 'tv', title: 'Slow Burn', year: 2020, next_air: '2026-12-26' }, { status: 'Watching', rating: 8 },
+    [{ season: 1, started: '2026-01-01', finished: '2026-01-10', how: 'Plex', close: 'Binged', rating: 8.4 }, { status: 'Reading', season: 2, started: '2026-12-01' }]);
+  put('log', { date: '2026-12-02', read: tv.r[1], amount: 1, unit: 'episodes', reached: 3, minutes: null, source: null, title: null });
+  item({ kind: 'tv', title: 'Queue Show', where_to_find: 'Stan' }, { status: 'Watchlist', tier: 'Next 10' });
+  const g = item({ kind: 'game', title: 'Gran Turismo 7', hours_main: 49 }, { status: 'Playing', rating: 90, hooked: true }, [{ status: 'Reading', started: '2026-11-11', hours: 41, platform: 'PS5' }], [{ format: 'Subscription', platform: 'PS5' }]);
+  put('log', { date: '2026-11-11', read: g.r[0], amount: 0, unit: 'hours', reached: 41, minutes: null, source: null, title: null });
+  item({ kind: 'game', title: 'The Midnight Walk' }, { status: 'Played', rating: 88, hooked: true }, [{ finished: '2026-12-18', platform: 'PS5', hours: 9 }]);
+  // Albums
+  const al = item({ kind: 'album', title: 'Frogstomp', creators: 'Silverchair', year: 1995, legacy_id: 1002 }, { status: 'Listened', rating: 8, favourite: true, favourite_on: '2026-01-05' }, [{ how: 'Streaming' }], [{ format: 'CD' }, { format: 'Vinyl', wanted: true }]);
+  item({ kind: 'album', title: 'Rumours', creators: 'Fleetwood Mac' }, { status: 'Want', stage: 'Buy' });
+  const band = put('people', { name: 'Silverchair', kind: 'band', origin: 'Newcastle', followed: true, want_live: false, notes: null });
+  const dan = put('people', { name: 'Daniel Johns', kind: 'person', origin: null, followed: false, want_live: false, notes: null });
+  put('credits', { work: al.w, person: band, role: 'Artist', sort_order: 1 });
+  put('person_links', { person: band, other: dan, type: 'Member', note: 'Frontman' });
+  // Films: enough to need three pages
+  const f = item({ kind: 'film', title: 'Dune: Part Two', year: 2024, legacy_id: 4, creators: 'Denis Villeneuve', imdb: 'tt1' }, { status: 'Watched', rating: 10, old_rating: 9 }, [{ finished: '2024-03-20', how: 'Cinema', rating: 10 }, { finished: '2026-12-21', how: 'Plex', rating: 9.5 }], [{ format: '4K' }]);
+  const dv = put('people', { name: 'Denis Villeneuve', kind: 'person', origin: null, followed: false, want_live: false, notes: null });
+  put('credits', { work: f.w, person: dv, role: 'Director', sort_order: 1 });
+  const soon = item({ kind: 'film', title: 'Boxing Day Film', release_date: '2026-12-26' }, { status: 'Watchlist', tier: 'Next 10', tier_order: 2, cant_find: true });
+  put('release_dates', { work: soon.w, kind: 'Cinema', region: 'AU', date: '2026-12-26', year: null });
+  item({ kind: 'film', title: 'Too Far Off', release_date: '2027-03-01' }, { status: 'Watchlist', tier: 'Next 10', tier_order: 1 });
+  for (let i = 1; i <= 2300; i++) item({ kind: 'film', title: 'Sample film ' + i, year: 1950 + i % 70 }, { status: i % 3 ? 'Watched' : 'Watchlist', rating: i % 3 ? i % 10 + 1 : null }, i % 3 ? [{ rating: i % 10 + 1 }] : []);
+  put('settings', { key: 'migrationLocked', value: 'true', note: null });
+  put('settings', { key: 'lastDownload', value: '2026-09-20T02:00:00.000Z', note: null });
+  put('tags', { name: 'Desert' }); put('work_tags', { work: f.w, tag: 1 });
+  put('gig_acts', { gig: 1, person: band, headliner: true, setlist: [{ song: 'Tomorrow' }] });
+  return db;
+}
+
+export function makeFake(opts = {}) {
+  const w = { db: opts.db || sample(), calls: [], writes: [], n: 0, good: new Set(), rt: null, code: '123456', password: 'pw', email: 'me@example.test', exposed: true, short: null, offline: false, delay: 0 };
+  const session = () => { w.n++; const at = `h.${b64({ email: w.email, n: w.n })}.s`; w.good = new Set([at]); w.rt = 'rt' + w.n; return { access_token: at, refresh_token: w.rt, expires_in: 3600 }; };
+  w.session = session;
+  const test = (v, cond) => {
+    const i = cond.indexOf('.'), op = cond.slice(0, i), x = cond.slice(i + 1);
+    if (cond === 'not.is.null') return v != null;
+    if (v == null) return false;
+    if (op === 'eq') return String(v) === x; if (op === 'gte') return String(v) >= x; if (op === 'lte') return String(v) <= x;
+    throw new Error('filter not in the fake: ' + cond);
+  };
+  w.handle = async route => {
+    const q = route.request(), u = new URL(q.url()), cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization, apikey, content-type, prefer, accept-profile, content-profile', 'access-control-allow-methods': '*', 'access-control-expose-headers': 'content-range' };
+    const send = (status, body, headers = {}) => route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json', ...headers }, body: body === undefined ? '' : JSON.stringify(body) });
+    if (q.method() === 'OPTIONS') return send(204);
+    if (w.offline) return route.abort();
+    if (w.delay) await new Promise(r => setTimeout(r, w.delay));
+    const body = q.postData() ? JSON.parse(q.postData()) : null, head = q.headers();
+    w.calls.push(q.method() + ' ' + u.pathname + u.search);
+    if (u.pathname === '/auth/v1/otp') { w.redirect = u.searchParams.get('redirect_to'); w.otp = body; return body.email === w.email ? send(200, {}) : send(422, { error_code: 'otp_disabled' }); }
+    if (u.pathname === '/auth/v1/verify') return body.token === w.code && body.email === w.email ? send(200, session()) : send(403, { error_code: 'otp_expired' });
+    if (u.pathname === '/auth/v1/logout') return send(204);
+    if (u.pathname === '/auth/v1/token') {
+      if (u.searchParams.get('grant_type') === 'password') return body.password === w.password && body.email === w.email ? send(200, session()) : send(400, { error_code: 'invalid_credentials' });
+      return body.refresh_token === w.rt ? send(200, session()) : send(400, { error_code: 'refresh_token_not_found' });
+    }
+    if (!w.good.has((head.authorization || '').slice(7))) return send(401, { message: 'JWT expired' });
+    if (!w.exposed) return send(406, { code: 'PGRST106', message: 'The schema must be one of the following: public' });
+    if ((head['accept-profile'] || head['content-profile']) !== 'hub') throw new Error('not the hub schema');
+    const table = u.pathname.split('/').pop(); let rows = w.db[table];
+    if (!rows) return send(404, { message: 'no table ' + table });
+    if (q.method() !== 'GET') {
+      w.writes.push({ method: q.method(), url: u.pathname + u.search, body, prefer: head.prefer });
+      const old = rows.find(r => r.key === body.key); if (old) old.value = body.value; else rows.push({ row_id: rows.length + 1, user_id: 'u1', note: null, ...body });
+      return send(201);
+    }
+    const P = u.searchParams;
+    for (const [k, v] of P) if (!['select', 'order', 'limit', 'offset'].includes(k)) rows = rows.filter(r => test(r[k], v));
+    for (const o of (P.get('order') || '').split(',').filter(Boolean).reverse()) { const [k, dir] = o.split('.'); rows = [...rows].sort((a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0) * (dir === 'desc' ? -1 : 1)); }
+    const total = rows.length, off = Number(P.get('offset') || 0); rows = rows.slice(off, off + Math.min(1000, Number(P.get('limit') || 1000)));
+    if (w.short === table && off) rows = rows.slice(5);
+    const sel = P.get('select'); if (sel && sel !== '*') rows = rows.map(r => Object.fromEntries(sel.split(',').map(c => { if (!(c in r)) throw new Error(`${table} has no ${c} in the fake`); return [c, r[c]]; })));
+    return send(200, rows, { 'content-range': `${rows.length ? off + '-' + (off + rows.length - 1) : '*'}/${total}` });
+  };
+  return w;
+}

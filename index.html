@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101217">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Hub">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Built from app.html by tools/build-pages.py. Edit app.html, not this file. -->
+<title>Entertainment Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Condensed:wght@700&display=swap">
+<style>
+/* Shared tokens (STANDARDS A3), then the section colours. Each theme sets the same names. */
+:root{
+  color-scheme:dark;
+  --bg:#101217; --surface:#343a47; --raise:#464d5d; --current:#646c80; --line:#2a2f3a; --field:#22262f;
+  --fg:#ecebe6; --muted:#aeb4bf; --soft:#c3c8d1; --railfg:#ffffff; --railmuted:#d7dbe2;
+  --btn:#22262f; --btnfg:#ecebe6; --btnline:#3a4150; --btnhover:#2e333e;
+  --accent:#d9bf8c; --track:#2f3542;
+  --book:#6fcf8e; --film:#6fb3f2; --tv:#d9508f; --album:#b48cf0; --game:#f2cf5b;
+}
+:root[data-theme=ink]{
+  --bg:#000000; --surface:#15181e; --raise:#23272f; --current:#3b414d; --line:#2b2f37; --field:#15181e;
+  --fg:#ffffff; --muted:#b1b6c0; --soft:#d0d4db; --railmuted:#c9ced8;
+  --btn:#6fb3f2; --btnfg:#0a0a0a; --btnline:#6fb3f2; --btnhover:#93c6f6; --accent:#6fb3f2; --track:#2b2f37;
+}
+:root[data-theme=slate]{
+  --bg:#2b313c; --surface:#3d4555; --raise:#4b5466; --current:#667085; --line:#434b5a; --field:#22272f;
+  --fg:#e9edf3; --muted:#bcc3ce; --soft:#ced4dd;
+  --btn:#9fd3b0; --btnfg:#14201a; --btnline:#9fd3b0; --btnhover:#b7dfc4; --accent:#9fd3b0; --track:#485062;
+  --book:#7fd99c; --film:#86c0f5; --tv:#f590bd; --album:#c6a6f5;
+}
+:root[data-theme=ember]{
+  --bg:#22160f; --surface:#3d2a1e; --raise:#523a2b; --current:#74543f; --line:#3f2c20; --field:#17100b;
+  --fg:#f6ead8; --muted:#c7b39d; --soft:#dccbb6; --railmuted:#e6d5c1;
+  --btn:#f0975b; --btnfg:#22160f; --btnline:#f0975b; --btnhover:#f5b083; --accent:#f0c27b; --track:#4a3527;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.45 Roboto,system-ui,sans-serif}
+h1,h2,h3,p,dl,dd,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:var(--fg);text-decoration-color:var(--muted);text-underline-offset:3px}
+button,input{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cond{font-family:'Roboto Condensed',Roboto,sans-serif;font-weight:700}
+.label{font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.quiet{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-width:140px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--btnline);background:var(--btn);color:var(--btnfg);font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--btnhover)}
+.btn:disabled{opacity:.55;cursor:default}
+.textbtn{background:none;border:0;padding:0;min-height:44px;color:var(--fg);text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px;cursor:pointer;font-size:14px}
+.textbtn:disabled{color:var(--muted);text-decoration:none;cursor:default}
+
+/* Shell */
+#app{display:flex;min-height:100vh}
+.rail{flex:0 0 240px;background:var(--surface);color:var(--railfg);padding:28px 18px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;flex-direction:column;gap:2px;padding:0 10px;color:inherit;text-decoration:none}
+.brand b{font-size:22px;letter-spacing:.02em}
+.brand span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--railmuted)}
+.rail ul{display:flex;flex-direction:column;gap:6px}
+.navlink{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;background:var(--raise);color:var(--railfg);text-decoration:none;transition:background .15s}
+.navlink:hover,.navlink[aria-current]{background:var(--current)}
+.navlink[aria-current]{font-weight:700}
+.navlink i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--railfg))}
+.navlink span{flex:1}
+.navlink small{font-size:12px;font-weight:400;color:var(--railmuted);font-variant-numeric:tabular-nums}
+.navlink[aria-current] small{color:var(--railfg)}
+.rail .foot{margin-top:auto}
+.topbar{display:none}
+main{flex:1;min-width:0;max-width:1180px;padding:36px 48px 56px}
+main:focus{outline:none}
+
+/* Home */
+.pagehead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.pagehead h1{font-size:36px;line-height:1.1}
+.pagehead a{font-size:13px;color:var(--muted);text-decoration:none;padding:12px 0;margin:-12px 0}
+.pagehead a:hover{color:var(--fg);text-decoration:underline}
+.block{padding:26px 0 30px;border-bottom:1px solid var(--line)}
+.block:last-child{border-bottom:0}
+.block>h2{margin-bottom:12px}
+.tiles{display:none}
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+.now li{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);min-width:0}
+.cover{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:2/3;background:color-mix(in srgb,var(--c) 34%,#0c0e12);color:#fff;padding:8px;display:flex;align-items:flex-end;font-size:12px;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere;transition:transform .25s ease,box-shadow .25s ease}
+.cover:hover{transform:translateY(-4px) rotate(-1deg);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.cover span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.now .cover{flex:0 0 74px;height:111px}
+.now .txt{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.kind{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.ttl{font-size:16px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.sub{font-size:13px;color:var(--soft)}
+.ring{margin-top:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.ring .t{stroke:var(--track)} .ring .v{stroke:var(--c)}
+.more{margin-top:8px}
+.rows li{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr) 70px 80px;gap:16px;align-items:center;min-height:48px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.rows b{font-weight:500;overflow-wrap:anywhere}
+.rows .d{color:var(--soft)} .rows .a{text-align:right;color:var(--muted)}
+.fin{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.fin li{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fin .cover{font-size:18px;padding:12px}
+.fin .ttl{font-size:14px}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--soft)}
+.score b{font-size:15px;color:var(--fg)}
+.hooked{font-size:11px;font-weight:700;letter-spacing:.08em;border:1px solid var(--soft);border-radius:3px;padding:0 5px;color:var(--fg)}
+.next li{display:flex;align-items:center;gap:14px;min-height:48px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.next i{flex:0 0 6px;height:28px;border-radius:2px;background:var(--c)}
+.next b{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}
+.next span{color:var(--muted);text-align:right}
+
+/* Section pages */
+.strip{display:flex;align-items:center;justify-content:space-between;min-height:108px;padding:0 28px;background:color-mix(in srgb,var(--c) 7%,transparent);border-bottom:2px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.strip p{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.strip h1{font-size:34px;line-height:1.2}
+.strip svg{stroke:var(--c);opacity:.75;transition:transform .4s ease}
+.strip:hover svg{transform:rotate(-6deg) scale(1.05)}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:26px 20px;padding:32px 0;border-bottom:1px solid var(--line)}
+.counts div{display:flex;flex-direction:column-reverse}
+.counts dd{font-size:44px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}
+.counts dt{font-size:14px;color:var(--soft)}
+.soon{padding:26px 0;color:var(--muted)}
+
+/* Settings */
+.set{padding:26px 0 30px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.set:last-child{border-bottom:0}
+.set h2{font-size:20px;font-weight:500}
+.set p{max-width:62ch;color:var(--soft)}
+.themes{border:0;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.themes label{display:flex;flex-direction:column;gap:10px;cursor:pointer;font-weight:500}
+.themes input{position:absolute;opacity:0;pointer-events:none}
+.swatch{height:92px;border-radius:8px;border:1px solid var(--muted);padding:14px;display:flex;flex-direction:column;justify-content:space-between;font-size:14px;font-weight:400}
+.swatch em{font-style:normal}
+.swatch u{text-decoration:none;align-self:flex-start;border-radius:13px;padding:3px 16px;font-size:12px;font-weight:700}
+.themes input:checked+.swatch{outline:3px solid var(--accent);outline-offset:3px}
+.themes input:focus-visible+.swatch{outline:3px solid var(--fg);outline-offset:3px}
+.themes small{font-weight:400;color:var(--muted)}
+
+/* Messages and sign-in */
+.note{padding:14px 0;color:var(--soft);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-bottom:1px solid var(--line)}
+.loading{padding:40px 0;color:var(--muted)}
+#sign{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.signbox{width:100%;max-width:360px;display:flex;flex-direction:column;gap:22px}
+.dots{display:flex;gap:8px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.signbox h1{font-size:34px;line-height:1.1}
+.signbox form{display:flex;flex-direction:column;gap:14px}
+.signbox label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--soft)}
+.signbox input{height:48px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font-size:16px;padding:0 14px;width:100%}
+.signbox .msg{min-height:1.45em;color:var(--soft)}
+.signalt{display:flex;flex-wrap:wrap;gap:0 24px}
+
+@media (max-width:1000px) and (min-width:760px){ main{padding:32px 28px 48px} .now{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:759px){
+  #app{display:block}
+  .rail{display:none}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 20px 0}
+  .topbar a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:14px;font-weight:500}
+  .topbar a:first-child{font-size:18px}
+  main{padding:8px 20px calc(40px + env(safe-area-inset-bottom))}
+  .pagehead{padding-bottom:16px}
+  .pagehead h1{font-size:26px}
+  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:18px 0 24px;border-bottom:1px solid var(--line)}
+  .tiles a{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:88px;padding:12px 14px;border-radius:12px;text-decoration:none;color:#fff;background:color-mix(in srgb,var(--c) 38%,#0c0e12)}
+  .tiles li:first-child{grid-column:1/-1}
+  .tiles b{font-size:20px;text-transform:uppercase;letter-spacing:.02em}
+  .tiles span{font-size:26px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+  .now{grid-template-columns:minmax(0,1fr)}
+  .rows li{grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:10px 0}
+  .rows .d,.rows .n{font-size:13px} .rows b{grid-row:1;grid-column:1} .rows .kind{grid-row:1;grid-column:2;text-align:right}
+  .rows .d{grid-row:2;grid-column:1} .rows .a{grid-row:2;grid-column:2;font-size:13px} .rows .n{grid-row:3;grid-column:1/-1}
+  .fin{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
+  .fin .cover{font-size:14px;padding:8px}
+  .strip{padding:0 18px;min-height:96px}
+  .counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .themes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>
+/* Before anything is drawn, so a theme never flashes the wrong colours. */
+try { const t = localStorage.getItem('hub-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<div id="sign" hidden></div>
+<div id="app" hidden>
+  <nav class="rail" aria-label="Main" id="rail"></nav>
+  <div class="topbar"><a href="#/" class="cond">The Hub</a><a href="#/settings">Settings</a></div>
+  <main id="main" tabindex="-1"></main>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+/* Build an element. Text always goes in as text, never as HTML. */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'c') el.style.setProperty('--c', `var(--${v})`);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.flat().filter(x => x != null && x !== false));
+  return el;
+}
+const svg = (markup) => { const t = document.createElement('template'); t.innerHTML = markup; return t.content.firstChild; };   // fixed drawings only
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+/* ---------- the five sections ---------- */
+const emblem = inner => `<svg width="72" height="72" viewBox="0 0 72 72" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${inner}</svg>`;
+const SECTIONS = [
+  { kind: 'book', path: 'books', label: 'Books', one: 'Book', scale: 5, now: 'Reading', wait: ['Want', 'To read'],
+    statuses: ['Reading', 'To read', 'Want', 'Paused', 'Finished', 'DNF'],
+    emblem: emblem('<path d="M8 18c9-5 19-5 28 0v38c-9-5-19-5-28 0z"/><path d="M36 18c9-5 19-5 28 0v38c-9-5-19-5-28 0z"/><path d="M14 28c5-2 11-2 16 0M14 36c5-2 11-2 16 0M42 28c5-2 11-2 16 0"/>') },
+  { kind: 'film', path: 'films', label: 'Films', one: 'Film', scale: 10, now: null, wait: ['Watchlist'],
+    statuses: ['Watchlist', 'Watched', 'DNF'],
+    emblem: emblem('<circle cx="20" cy="18" r="9"/><circle cx="40" cy="18" r="9"/><circle cx="20" cy="18" r="2"/><circle cx="40" cy="18" r="2"/><rect x="8" y="30" width="42" height="26" rx="3"/><path d="M50 38l14-7v24l-14-7z"/>') },
+  { kind: 'tv', path: 'tv', label: 'TV', one: 'TV', scale: 10, now: 'Watching', wait: ['Watchlist'],
+    statuses: ['Watching', 'Watchlist', 'Paused', 'Finished', 'DNF'],
+    emblem: emblem('<path d="M26 8l10 12 10-12"/><rect x="8" y="20" width="56" height="38" rx="5"/><rect x="14" y="26" width="38" height="26" rx="3"/><circle cx="58" cy="31" r="1.5"/><circle cx="58" cy="39" r="1.5"/><path d="M24 64h24"/>') },
+  { kind: 'album', path: 'music', label: 'Music', one: 'Album', scale: 10, now: null, wait: ['Want', 'To listen'],
+    statuses: ['To listen', 'Want', 'Listened'],
+    emblem: emblem('<circle cx="36" cy="36" r="30"/><circle cx="36" cy="36" r="22" stroke-width="1" opacity=".6"/><circle cx="36" cy="36" r="16" stroke-width="1" opacity=".6"/><circle cx="36" cy="36" r="9"/><circle cx="36" cy="36" r="2"/><path d="M36 6a30 30 0 0 1 22 9" stroke-width="3" opacity=".5"/>') },
+  { kind: 'game', path: 'games', label: 'Games', one: 'Game', scale: 100, now: 'Playing', wait: ['Playlist'],
+    statuses: ['Playing', 'Playlist', 'Played', 'DNF'],
+    emblem: emblem('<path d="M22 22h28c8 0 13 6 14 15l1 9c1 7-7 10-11 5l-6-7H24l-6 7c-4 5-12 2-11-5l1-9c1-9 6-15 14-15z"/><path d="M22 31v10M17 36h10"/><circle cx="48" cy="33" r="2"/><circle cx="54" cy="39" r="2"/>') }
+];
+const SEC = Object.fromEntries(SECTIONS.map(s => [s.kind, s]));
+const THEMES = [
+  { id: 'snug', name: 'Snug', fg: '#ecebe6', bg: '#101217', btn: '#22262f', btnfg: '#ecebe6', hi: '#d9bf8c' },
+  { id: 'ink', name: 'Ink', fg: '#ffffff', bg: '#000000', btn: '#6fb3f2', btnfg: '#0a0a0a', hi: '#6fb3f2' },
+  { id: 'slate', name: 'Slate', fg: '#e9edf3', bg: '#2b313c', btn: '#9fd3b0', btnfg: '#14201a', hi: '#9fd3b0' },
+  { id: 'ember', name: 'Ember', fg: '#f6ead8', bg: '#22160f', btn: '#f0975b', btnfg: '#22160f', hi: '#f0c27b' }
+];
+const theme = () => (THEMES.find(t => t.id === document.documentElement.dataset.theme) || THEMES[0]);
+function setTheme(id) {
+  document.documentElement.dataset.theme = id;
+  store.set('hub-theme', id);
+  paintBar();
+}
+function paintBar() { const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = theme().bg; }
+
+/* ---------- dates and numbers ---------- */
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromIso = s => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+const plusDays = n => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); };
+const longDay = d => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const shortDay = d => `${DAYS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
+const daysAway = s => Math.round((fromIso(s) - plusDays(0)) / 864e5);
+const n0 = n => Number(n).toLocaleString('en-AU');
+function ago(stamp) {
+  const days = Math.round((plusDays(0) - fromIso(iso(new Date(stamp)))) / 864e5);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  const [n, unit] = days < 14 ? [days, 'day'] : days < 61 ? [Math.floor(days / 7), 'week'] : days < 730 ? [Math.floor(days / 30.44), 'month'] : [Math.floor(days / 365.25), 'year'];
+  return `${n} ${unit}${n === 1 ? '' : 's'} ago`;
+}
+
+/* ---------- Supabase sign-in (shared by every jcm-book-library app) ----------
+   The same block as Our Library. The publishable key is meant to be public: Row Level Security only lets the
+   signed-in owner see their own rows. All the apps on jcm-book-library.github.io share one session
+   (jcm-sb-session). Supabase replaces the refresh token on each refresh, so refreshes are serialised across
+   tabs and apps with a Web Lock, and the stored session is re-read inside the lock. */
+const SB = { url: 'https://apeflgdzclpxiktaxyfk.supabase.co', key: 'sb_publishable_AHVRXW-Zi3lLaHilBab1Sg_fPzPvWcg', schema: 'hub', sesKey: 'jcm-sb-session', lock: 'jcm-sb-refresh' };
+const jwtClaims = t => { try { return JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; } };
+const withLock = fn => (navigator.locks && navigator.locks.request) ? navigator.locks.request(SB.lock, fn) : fn();
+const fail = (message, code) => Object.assign(new Error(message), { code });
+const OFFLINE = 'Couldn\'t reach Supabase. Check your connection and try again.';
+const sb = {
+  ses() { try { return JSON.parse(localStorage.getItem(SB.sesKey) || 'null'); } catch (e) { return null; } },
+  keep(b) {
+    const s = { at: b.access_token, rt: b.refresh_token, exp: Date.now() + (Number(b.expires_in || 3600) - 60) * 1000, email: jwtClaims(b.access_token).email || '' };
+    store.set(SB.sesKey, JSON.stringify(s)); return s;
+  },
+  forget() { try { localStorage.removeItem(SB.sesKey); } catch (e) {} },
+  signedIn() { const s = this.ses(); return !!(s && s.rt); },
+  email() { const s = this.ses(); return (s && s.email) || ''; },
+  async post(path, body) {
+    let r;
+    try { r = await fetch(`${SB.url}/auth/v1/${path}`, { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+    catch (e) { throw fail(OFFLINE, 'offline'); }
+    return { r, b: await r.json().catch(() => ({})) };
+  },
+  /* The email holds a code and a link. The link comes back here only if this address is in the Auth redirect URLs. */
+  async sendCode(email) {
+    const { r, b } = await this.post(`otp?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`, { email, create_user: false });
+    if (r.ok) return;
+    const c = String(b.error_code || b.code || '');
+    if (r.status === 429 || /rate_limit/.test(c)) throw fail('Too many codes requested. Wait a minute, then try again.');
+    if (r.status === 422 || r.status === 400) throw fail('That email doesn\'t have an account here.');
+    throw fail(`The sign-in service had a problem (HTTP ${r.status}). Try again shortly.`);
+  },
+  async verifyCode(email, token) {
+    const { r, b } = await this.post('verify', { type: 'email', email, token });
+    if (r.ok && b.access_token) return this.keep(b);
+    throw fail(r.status === 429 ? 'Too many tries. Wait a minute, then ask for a new code.' : r.status >= 500 ? `The sign-in service had a problem (HTTP ${r.status}). Try again shortly.` : 'That code isn\'t right, or it has expired. Check the latest email, or send a new code.');
+  },
+  async signInPassword(email, password) {
+    const { r, b } = await this.post('token?grant_type=password', { email, password });
+    if (r.ok && b.access_token) return this.keep(b);
+    throw fail(r.status === 429 ? 'Too many tries. Wait a few minutes and try again.' : r.status >= 500 ? `The sign-in service had a problem (HTTP ${r.status}). Try again shortly.` : 'That email and password didn\'t match. Try an email code instead.');
+  },
+  async signOut() {
+    const s = this.ses(); this.forget();
+    if (s) try { await fetch(`${SB.url}/auth/v1/logout?scope=local`, { method: 'POST', headers: { apikey: SB.key, Authorization: 'Bearer ' + s.at } }); } catch (e) {}
+  },
+  /* Back from an emailed link: the session (or an error) is in the address after #. */
+  fromRedirect() {
+    const q = new URLSearchParams(location.hash.slice(1));
+    if (!q.has('access_token') && !q.has('error_description')) return '';
+    history.replaceState(null, '', location.pathname + location.search);
+    if (q.get('access_token')) { this.keep(Object.fromEntries(q)); return ''; }
+    return q.get('error_description').replace(/\+/g, ' ');
+  },
+  async token(force) {
+    const s0 = this.ses();
+    if (!s0 || !s0.rt) throw fail('Sign in again.', 'signin');
+    if (!force && s0.exp > Date.now()) return s0.at;
+    if (!this._ref) this._ref = withLock(async () => {
+      const s = this.ses();
+      if (!s || !s.rt) throw fail('Sign in again.', 'signin');
+      if (s.at !== s0.at && s.exp > Date.now()) return s.at;
+      const { r, b } = await this.post('token?grant_type=refresh_token', { refresh_token: s.rt });
+      if (r.ok && b.access_token) return this.keep(b).at;
+      if (r.status === 400 || r.status === 401 || r.status === 403) {
+        const now = this.ses();
+        if (now && now.rt && now.rt !== s.rt && now.exp > Date.now()) return now.at;
+        this.forget(); throw fail('Sign in again.', 'signin');
+      }
+      throw fail(`The sign-in service had a problem (HTTP ${r.status}). Try again shortly.`);
+    }).finally(() => { this._ref = null; });
+    return this._ref;
+  },
+  /* One call to the hub schema. Gives back the rows and, when asked to count, the total. */
+  async api(path, opts = {}, retried) {
+    const t = await this.token();
+    const o = { method: opts.method || 'GET', headers: { apikey: SB.key, Authorization: 'Bearer ' + t, 'Accept-Profile': SB.schema, 'Content-Profile': SB.schema } };
+    if (opts.prefer) o.headers.Prefer = opts.prefer;
+    if (opts.body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(opts.body); }
+    let res;
+    try { res = await fetch(`${SB.url}/rest/v1/${path}`, o); } catch (e) { throw fail(OFFLINE, 'offline'); }
+    if (res.status === 401) {
+      if (retried) throw fail('Supabase didn\'t accept this sign-in. Sign out in Settings, then sign in again.');
+      await this.token(true); return this.api(path, opts, true);
+    }
+    const body = await res.json().catch(() => null);
+    if (!res.ok) {
+      if (body && body.code === 'PGRST106') throw fail('Supabase isn\'t sharing the hub tables yet. In Supabase: Integrations, Data API, Settings, Exposed schemas: add hub, then Save.');
+      throw fail((body && body.message) || `Supabase had a problem (HTTP ${res.status}).`);
+    }
+    const total = Number((res.headers.get('Content-Range') || '').split('/')[1]);
+    return { rows: body || [], total: Number.isFinite(total) ? total : null };
+  },
+  /* Every row of a table. Supabase hands out at most 1,000 at a time, so ask for the total and keep going
+     until it has all arrived; stop with an error rather than show or save part of it. */
+  async all(table, query = 'select=*') {
+    const page = off => this.api(`${table}?${query}&order=row_id&limit=1000&offset=${off}`, { prefer: 'count=exact' });
+    const first = await page(0), size = first.rows.length;
+    if (first.total == null) throw fail(`Couldn't tell how many rows ${table} has.`);
+    let rows = first.rows;
+    if (rows.length < first.total) {
+      if (!size) throw fail(`${table} came back empty.`);
+      const offs = []; for (let o = size; o < first.total; o += size) offs.push(o);
+      rows = rows.concat(...(await pool(offs, 4, page)).map(p => p.rows));
+    }
+    const seen = new Set(rows.map(r => r.row_id));
+    if (seen.size < first.total) throw fail(`Only ${seen.size} of ${first.total} rows of ${table} arrived. Try again.`);
+    return rows;
+  }
+};
+/* Run fn over items, a few at a time, keeping the order. */
+async function pool(items, width, fn) {
+  const out = []; let i = 0;
+  await Promise.all(Array.from({ length: Math.min(width, items.length) }, async () => {
+    while (i < items.length) { const k = i++; try { out[k] = await fn(items[k]); } catch (e) { i = items.length; throw e; } }   // one failure stops the rest
+  }));
+  return out;
+}
+
+/* ---------- what Home and the menu need ---------- */
+const state = { data: null, error: '', loading: null, at: 0, run: 0, saved: null };
+const WORK_COLS = 'row_id,id,kind,title,creators,year,release_date,next_air,pages,hours_main,cover,where_to_find';
+const ENTRY_COLS = 'row_id,work,status,tier,tier_order,rating,hooked,cant_find';
+async function fetchHome() {
+  const from = iso(plusDays(0)), to = iso(plusDays(7));
+  const [works, entries, open, done, dates, last] = await Promise.all([
+    sb.all('works', 'select=' + WORK_COLS),
+    sb.all('entries', 'select=' + ENTRY_COLS),
+    sb.all('reads', 'select=row_id,entry,status,started,current,season,hours&status=eq.Reading'),
+    sb.api('reads?select=row_id,entry,finished,rating,season&status=eq.Finished&finished=not.is.null&order=finished.desc,row_id.desc&limit=40'),
+    sb.all('release_dates', `select=row_id,work,kind,date&date=gte.${from}&date=lte.${to}`),
+    sb.api('settings?select=value&key=eq.lastDownload')
+  ]);
+  return shape({ works, entries, open, done: done.rows, dates, last: last.rows[0] && last.rows[0].value, from, to });
+}
+function shape(d) {
+  const work = new Map(d.works.map(w => [w.row_id, w]));
+  const items = d.entries.filter(e => e.status !== 'Removed' && work.has(e.work)).map(e => ({ ...e, w: work.get(e.work) }));
+  const byEntry = new Map(items.map(e => [e.row_id, e])), byWork = new Map(items.map(e => [e.work, e]));
+  const counts = Object.fromEntries(SECTIONS.map(s => [s.kind, { total: 0, by: {} }]));
+  for (const e of items) { const c = counts[e.w.kind]; c.total++; c.by[e.status] = (c.by[e.status] || 0) + 1; }
+
+  const reading = new Map();                                    // the newest open read of each title
+  for (const r of d.open) { const was = reading.get(r.entry); if (!was || (r.started || '') >= (was.started || '')) reading.set(r.entry, r); }
+  const now = items.filter(e => SEC[e.w.kind].now === e.status).map(e => ({ e, r: reading.get(e.row_id) || {} }))
+    .sort((a, b) => (b.r.started || '').localeCompare(a.r.started || '') || a.e.w.title.localeCompare(b.e.w.title));
+
+  const coming = new Map();
+  const add = (w, date, note) => {
+    if (!date || date < d.from || date > d.to || !byWork.has(w)) return;
+    if (!coming.has(w + date)) coming.set(w + date, { e: byWork.get(w), date, note });
+  };
+  for (const r of d.dates) add(r.work, r.date, r.kind);         // the dated kind (Cinema, PS5 ...) says more, so it goes first
+  for (const w of d.works) { add(w.row_id, w.next_air, 'Next episode or season'); add(w.row_id, w.release_date, 'Release day'); }
+
+  const finished = d.done.filter(r => byEntry.has(r.entry)).slice(0, 5).map(r => ({ r, e: byEntry.get(r.entry) }));
+
+  const order = e => e.tier_order == null ? Infinity : Number(e.tier_order);
+  const queues = SECTIONS.map(s => items.filter(e => e.w.kind === s.kind && e.tier === 'Next 10' && s.wait.includes(e.status))
+    .sort((a, b) => order(a) - order(b) || a.w.title.localeCompare(b.w.title)));
+  const next = [];                                              // one from each section in turn
+  for (let i = 0; next.length < 5 && queues.some(q => q[i]); i++) for (const q of queues) if (q[i] && next.length < 5) next.push(q[i]);
+
+  return { counts, total: items.length, now, coming: [...coming.values()].sort((a, b) => a.date.localeCompare(b.date)), finished, next, lastDownload: d.last || '' };
+}
+function load() {
+  if (state.loading) return state.loading;
+  const run = state.run;
+  return state.loading = (async () => {
+    let data = null, err = null;
+    try { data = await fetchHome(); } catch (e) { err = e; }
+    if (run !== state.run) return;                              // signed out while this was on its way
+    state.loading = null;
+    if (err && err.code === 'signin') { signedOut('You\'ve been signed out. Sign in again to carry on.'); return; }
+    if (err) { state.error = err.message || 'Something went wrong.'; }
+    else { state.data = data; state.error = ''; state.at = Date.now(); }
+    draw();
+  })();
+}
+
+/* ---------- pages ---------- */
+const route = () => { const p = location.hash.replace(/^#\/?/, ''); return p === 'settings' || SECTIONS.some(s => s.path === p) ? p : ''; };
+function drawRail() {
+  const at = route(), d = state.data;
+  const link = (path, label, kind) => h('li', null, h('a', { class: 'navlink', href: '#/' + path, 'aria-current': at === path && 'page', c: kind },
+    h('i'), h('span', null, label), kind && d && h('small', null, n0(d.counts[kind].total))));
+  $('rail').replaceChildren(
+    h('a', { class: 'brand', href: '#/' }, h('b', { class: 'cond' }, 'The Hub'), h('span', null, 'Entertainment')),
+    h('ul', null, link('', 'Home'), SECTIONS.map(s => link(s.path, s.label, s.kind))),
+    h('ul', { class: 'foot' }, link('settings', 'Settings')));
+}
+function draw() {
+  if ($('app').hidden) return;
+  drawRail();
+  const at = route(), sec = SECTIONS.find(s => s.path === at);
+  document.title = (at ? (sec ? sec.label : 'Settings') + ' · ' : '') + 'Entertainment Hub';
+  $('main').replaceChildren(...(at === 'settings' ? settingsPage() : sec ? sectionPage(sec) : homePage()).filter(Boolean));
+}
+function notice() {
+  if (state.error) return h('div', { class: 'note', role: 'alert' }, h('span', null, (state.data ? 'Couldn\'t refresh. ' : 'Couldn\'t load your data. ') + state.error),
+    h('button', { class: 'textbtn', onclick: () => { state.error = ''; load(); draw(); } }, 'Try again'));
+  if (state.data && !state.data.total) return h('div', { class: 'note', role: 'status' }, 'Signed in, but there\'s nothing here for this account. If that\'s wrong, sign out in Settings and sign in again.');
+  return null;
+}
+const waiting = () => !state.data && !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading…');
+function cover(w) {
+  const m = /^ol:(\d+)$/.exec(String(w.cover || '').trim());
+  const src = m ? `https://covers.openlibrary.org/b/id/${m[1]}-M.jpg` : /^https:\/\//.test(w.cover || '') ? w.cover : '';
+  return h('div', { class: 'cover cond', 'aria-hidden': 'true' }, h('span', null, w.title),
+    src && h('img', { src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: e => e.target.remove() }));
+}
+function progressOf({ e, r }) {
+  const w = e.w, num = v => v == null ? null : Number(v);
+  if (w.kind === 'book') {
+    const p = num(r.current), of = num(w.pages);
+    return { text: p != null && of ? `Page ${n0(p)} of ${n0(of)}` : p != null ? `Page ${n0(p)}` : of ? `${n0(of)} pages` : '', part: p != null && of ? p / of : null };
+  }
+  if (w.kind === 'tv') return { text: r.season != null ? `Season ${r.season}` : '', part: null };
+  const hrs = num(r.hours), usual = num(w.hours_main);
+  return { text: hrs != null ? `${n0(hrs)} h` + (usual ? ` · normally ${n0(usual)} h` : '') : '', part: hrs != null && usual ? hrs / usual : null };
+}
+function ring(part) {
+  const p = Math.max(0, Math.min(1, part)), c = 2 * Math.PI * 15;
+  return h('div', { class: 'ring' }, svg(`<svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke-width="4" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 18 18)"/></svg>`), `${Math.round(p * 100)}%`);
+}
+let showAllNow = false;
+function homePage() {
+  const d = state.data, block = (title, body) => h('section', { class: 'block', 'aria-label': title }, h('h2', { class: 'label' }, title), body);
+  const head = h('div', { class: 'pagehead' }, h('h1', { class: 'cond' }, longDay(new Date())),
+    d && h('a', { href: '#/settings' }, 'Last download: ' + (d.lastDownload ? ago(d.lastDownload) : 'never')));
+  if (!d) return [head, notice(), waiting()];
+  const shown = showAllNow ? d.now : d.now.slice(0, 6);
+  return [head, notice(),
+    h('ul', { class: 'tiles', 'aria-label': 'Sections' }, SECTIONS.map(s => h('li', null, h('a', { href: '#/' + s.path, c: s.kind }, h('b', { class: 'cond' }, s.label), h('span', null, n0(d.counts[s.kind].total)))))),
+    block('In progress', !d.now.length ? h('p', { class: 'quiet' }, 'Nothing on the go.') : h('div', null,
+      h('ul', { class: 'now' }, shown.map(x => {
+        const w = x.e.w, p = progressOf(x);
+        return h('li', { c: w.kind }, cover(w), h('div', { class: 'txt' }, h('span', { class: 'kind' }, SEC[w.kind].one), h('span', { class: 'ttl' }, w.title),
+          p.text && h('span', { class: 'sub' }, p.text), p.part != null && ring(p.part)));
+      })),
+      d.now.length > shown.length && h('button', { class: 'textbtn more', onclick: () => { showAllNow = true; draw(); } }, `Show ${d.now.length - shown.length} more`))),
+    block('Coming up this week', !d.coming.length ? h('p', { class: 'quiet' }, 'Nothing with a date in the next seven days.') :
+      h('ul', { class: 'rows' }, d.coming.map(c => { const n = daysAway(c.date); return h('li', { c: c.e.w.kind },
+        h('span', { class: 'd' }, shortDay(fromIso(c.date))), h('b', null, c.e.w.title), h('span', { class: 'd n' }, c.note),
+        h('span', { class: 'kind' }, SEC[c.e.w.kind].one), h('span', { class: 'a' }, n <= 0 ? 'today' : n === 1 ? 'tomorrow' : n + ' days')); }))),
+    block('Last 5 finished', !d.finished.length ? h('p', { class: 'quiet' }, 'Nothing finished with a date yet.') :
+      h('ul', { class: 'fin' }, d.finished.map(({ e, r }) => {
+        const w = e.w, score = r.rating != null ? r.rating : e.rating;
+        return h('li', { c: w.kind }, cover(w), h('span', { class: 'kind' }, SEC[w.kind].one), h('span', { class: 'ttl' }, w.title + (w.kind === 'tv' && r.season != null ? ` · S${r.season}` : '')),
+          h('span', { class: 'score' }, score != null && h('span', null, h('b', null, String(Number(score))), '/' + SEC[w.kind].scale), e.hooked === true && h('span', { class: 'hooked' }, 'HOOKED')));
+      }))),
+    block('Next up', !d.next.length ? h('p', { class: 'quiet' }, 'Nothing in your Next 10 yet.') :
+      h('ol', { class: 'next' }, d.next.map(e => h('li', { c: e.w.kind }, h('i', { 'aria-hidden': 'true' }), h('b', null, e.w.title),
+        h('span', null, SEC[e.w.kind].one + (e.cant_find ? ' · Can\'t find it' : e.w.where_to_find ? ' · ' + e.w.where_to_find : ''))))))
+  ];
+}
+function sectionPage(s) {
+  const d = state.data, c = d && d.counts[s.kind];
+  return [h('div', { class: 'strip', c: s.kind }, h('div', null, h('p', null, shortDay(new Date())), h('h1', { class: 'cond' }, s.label)), svg(s.emblem)),
+    notice(), waiting(),
+    c && h('dl', { class: 'counts' }, h('div', null, h('dt', null, 'In all'), h('dd', null, n0(c.total))),
+      s.statuses.filter(x => c.by[x]).map(x => h('div', null, h('dt', null, x), h('dd', null, n0(c.by[x]))))),
+    h('p', { class: 'soon' }, 'Coming in step 4: the full page, with search, posters and everything in the section.')];
+}
+const dl = { busy: false, msg: '' };
+function settingsPage() {
+  const d = state.data;
+  return [h('div', { class: 'pagehead' }, h('h1', { class: 'cond' }, 'Settings')), notice(),
+    h('section', { class: 'set' }, h('h2', { id: 'thLabel' }, 'Theme'),
+      h('div', { class: 'themes', role: 'radiogroup', 'aria-labelledby': 'thLabel' }, THEMES.map(t => {
+        const on = theme().id === t.id, mark = h('small', { 'data-mark': t.id }, on ? 'In use' : '');
+        const sw = h('span', { class: 'swatch', 'aria-hidden': 'true' }, h('span', null, 'Sample text ', h('em', null, 'highlight')), h('u', null, 'Button'));
+        sw.style.cssText = `background:${t.bg};color:${t.fg}`; sw.querySelector('em').style.color = t.hi; sw.querySelector('u').style.cssText = `background:${t.btn};color:${t.btnfg}`;
+        const input = h('input', { type: 'radio', name: 'theme', value: t.id, onchange: () => { setTheme(t.id); document.querySelectorAll('[data-mark]').forEach(m => { m.textContent = m.dataset.mark === t.id ? 'In use' : ''; }); } });
+        input.checked = on;
+        return h('label', null, input, sw, h('span', null, t.name, ' ', mark));
+      })), h('p', { class: 'quiet' }, 'Saved on this device.')),
+    h('section', { class: 'set' }, h('h2', null, 'Download'),
+      h('p', null, 'One spreadsheet with everything in the hub: a tab per section, then every table. It saves to this device and goes nowhere else. Every few months is enough.'),
+      h('button', { class: 'btn', id: 'dlBtn', disabled: dl.busy, onclick: download }, 'Download'),
+      h('p', { id: 'dlMsg', role: 'status' }, dl.msg || (d ? 'Last download: ' + (d.lastDownload ? ago(d.lastDownload) : 'never') : '')),
+      state.saved && h('a', { href: state.saved.url, download: state.saved.name, id: 'dlAgain' }, 'Didn\'t get the file? Save it again')),
+    h('section', { class: 'set' }, h('h2', null, 'Sign-in'), h('p', null, sb.email() ? 'Signed in as ' + sb.email() + '.' : 'Signed in.'),
+      h('button', { class: 'btn', onclick: async () => { const out = sb.signOut(); signedOut('Signed out.'); await out; } }, 'Sign out'),
+      h('p', { class: 'quiet' }, 'This signs out the other jcm-book-library apps in this browser too.'))];
+}
+
+/* ---------- Download (SPEC section 8) ----------
+   A tab per section in the archive sheets' columns, then every hub table as it is stored, so nothing is left out. */
+const XLSX_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const TABLES = ['works', 'entries', 'reads', 'log', 'copies', 'sets', 'tags', 'work_tags', 'links', 'lists', 'list_items', 'quotes', 'contents', 'rating_details',
+  'settings', 'series', 'people', 'credits', 'person_links', 'seasons', 'release_dates', 'awards', 'tracks', 'gigs', 'gig_acts', 'characters', 'goals', 'legacy_books'];
+let xlsxLoading = null;
+function loadXlsx() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return xlsxLoading = xlsxLoading || new Promise((ok, no) => {
+    const s = h('script', { src: XLSX_SRC, onload: () => ok(window.XLSX), onerror: () => { xlsxLoading = null; s.remove(); no(fail('Couldn\'t load the spreadsheet maker. Check your connection and try again.')); } });
+    document.body.append(s);
+  });
+}
+/* The section tabs: { name, head, rows } from the raw tables. */
+function sectionTabs(t) {
+  const group = (rows, key) => { const m = new Map(); for (const r of rows) { if (!m.has(r[key])) m.set(r[key], []); m.get(r[key]).push(r); } return k => m.get(k) || []; };
+  const entryOf = group(t.entries, 'work'), readsOf = group(t.reads, 'entry'), copiesOf = group(t.copies, 'entry'), creditsOf = group(t.credits, 'work'), logOf = group(t.log, 'read'), tagsOf = group(t.work_tags, 'work');
+  const person = new Map(t.people.map(p => [p.row_id, p])), tag = new Map(t.tags.map(x => [x.row_id, x.name]));
+  const yes = v => v ? 'Yes' : null, uniq = a => [...new Set(a.filter(Boolean))].join(', ') || null;
+  const when = r => r.finished || r.started || '';
+  const items = [...t.works].sort((a, b) => a.id - b.id).map(w => {
+    const e = entryOf(w.row_id)[0] || {}, reads = [...readsOf(e.row_id)].sort((a, b) => when(a).localeCompare(when(b)) || a.row_id - b.row_id);
+    const open = reads.filter(r => r.status === 'Reading' || r.status === 'Paused').pop(), done = reads.filter(r => r.status === 'Finished').pop();
+    const copies = copiesOf(e.row_id), who = role => uniq(creditsOf(w.row_id).filter(c => c.role === role).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).map(c => (person.get(c.person) || {}).name));
+    return { w, e, reads, read: open || done || reads[reads.length - 1] || {}, done: done || {}, have: copies.filter(c => !c.wanted), want: copies.filter(c => c.wanted), who, tags: uniq(tagsOf(w.row_id).map(x => tag.get(x.tag))) };
+  });
+  const of = kind => items.filter(x => x.w.kind === kind);
+  const tab = (name, src, cols) => ({ name, head: cols.map(c => c[0]), rows: src.map(x => cols.map(c => c[1](x))) });
+  const perRead = (kind, fn) => of(kind).flatMap(x => x.reads.filter(r => !fn || fn(r)).map(r => ({ ...x, r })));
+  const perLog = kind => of(kind).flatMap(x => x.reads.flatMap(r => logOf(r.row_id).map(l => ({ ...x, r, l })))).sort((a, b) => a.l.date.localeCompare(b.l.date) || a.l.row_id - b.l.row_id);
+  const oldId = ['Old id', x => x.w.legacy_id], title = ['Title', x => x.w.title], year = ['Year', x => x.w.year], status = ['Status', x => x.e.status], tier = ['Tier', x => x.e.tier], order = ['Tier order', x => x.e.tier_order],
+    fav = ['Favourite on', x => x.e.favourite_on || yes(x.e.favourite)], genre = ['Genre', x => x.w.genre], state_ = ['Release state', x => x.w.release_state], rel = ['Release (as typed)', x => x.w.release_date],
+    why = ['Why', x => x.e.why], notes = ['Notes', x => x.e.notes], owned = ['Owned', x => yes(x.have.length)], buy = ['Want to buy', x => yes(x.want.length)], stars = ['Stars', x => x.who('Star')],
+    hubId = ['Hub id', x => x.w.id];
+  const lib = t.log.filter(l => l.unit === 'pages').sort((a, b) => a.date.localeCompare(b.date) || a.row_id - b.row_id);
+  const readItem = new Map(items.flatMap(x => x.reads.map(r => [r.row_id, x])));
+  return [
+    tab('Books', of('book'), [oldId, title, ['Author', x => x.w.creators], year, status, tier, order, ['Want stage', x => x.e.stage], ['Rating', x => x.e.rating], ['Page', x => x.read.current], ['Pages', x => x.w.pages],
+      ['Started', x => x.read.started], ['Finished', x => x.done.finished], ['Times finished', x => x.reads.filter(r => r.status === 'Finished').length], fav, ['Series', x => x.w.series], ['Series number', x => x.w.series_num],
+      ['Type', x => x.w.type], ['Form', x => x.w.form], genre, ['Themes', x => x.tags], ['Award', x => yes(x.w.award)], ['Publisher', x => x.w.publisher], ['ISBN', x => x.w.isbn], ['Owned as', x => uniq(x.have.map(c => c.format || 'Yes'))],
+      ['Want to buy as', x => uniq(x.want.map(c => c.format || 'Yes'))], ['Lent to', x => uniq(x.have.filter(c => c.lent).map(c => c.lent_to || 'Yes'))], ['Recommended by', x => x.e.recommended_by], ['Buy link', x => x.e.buy_link], ['Shop', x => x.e.buy_shop], ['Added', x => x.e.added], why, notes, ['Synopsis', x => x.w.synopsis], hubId]),
+    tab('Book reads', perRead('book'), [oldId, title, ['Author', x => x.w.creators], ['Status', x => x.r.status], ['Started', x => x.r.started], ['Finished', x => x.r.finished], ['Rating', x => x.r.rating], ['Page', x => x.r.current]]),
+    tab('Reading log', lib.map(l => ({ l, x: readItem.get(l.read) })), [['Date', x => x.l.date], ['Title', x => x.x ? x.x.w.title : x.l.title], ['Pages', x => x.l.amount], ['Page reached', x => x.l.reached], ['Minutes', x => x.l.minutes], ['Source', x => x.l.source]]),
+    tab('Films', of('film'), [['Old id(s)', x => x.w.legacy_id], title, year, status, tier, order, ['Rating', x => x.e.rating], ['Old rating', x => x.e.old_rating], ['Last watched', x => x.done.finished], ['How watched', x => x.done.how], fav,
+      ['Director', x => x.who('Director') || x.w.creators], stars, ['Cinematographer', x => x.who('Cinematographer')], genre, state_, rel, ['Can\'t find it', x => yes(x.e.cant_find)], owned, buy, why, notes, ['Tags', x => x.tags], ['IMDb', x => x.w.imdb], hubId]),
+    tab('Viewings', perRead('film', r => r.status === 'Finished'), [oldId, title, year, ['Watched on', x => x.r.finished], ['How watched', x => x.r.how], ['Rating', x => x.r.rating]]),
+    tab('TV', of('tv'), [oldId, title, year, status, tier, ['Rating', x => x.e.rating], ['Season on', x => x.read.season], ['Started', x => x.read.started], ['Finished', x => x.done.finished], ['How watched', x => x.read.how], fav, genre, stars,
+      ['Based on', x => x.w.based_on], ['Source title', x => x.w.source_title], state_, rel, owned, buy, why, notes, ['Tags', x => x.tags], ['IMDb', x => x.w.imdb], hubId]),
+    tab('Seasons watched', perRead('tv', r => r.season != null), [oldId, title, ['Season', x => x.r.season], ['Started', x => x.r.started], ['Finished', x => x.r.finished], ['How watched', x => x.r.how], ['Close', x => x.r.close], ['Rating', x => x.r.rating]]),
+    tab('Episode log', perLog('tv'), [['Date', x => x.l.date], oldId, title, ['Season', x => x.r.season], ['Episode', x => x.l.reached]]),
+    tab('Games', of('game'), [oldId, title, year, status, tier, order, ['Score', x => x.e.rating], ['Old rating', x => x.e.old_rating], ['Hooked', x => x.e.hooked == null ? null : x.e.hooked ? 'Yes' : 'No'], ['From memory', x => yes(x.e.from_memory)],
+      ['Console', x => x.read.platform || uniq([...x.have, ...x.want].map(c => c.platform))], ['Started', x => x.read.started], ['Finished', x => x.done.finished], ['Hours', x => x.read.hours], genre, state_,
+      ['Owned', x => yes(x.have.some(c => c.format !== 'Subscription'))], buy, ['Subscription', x => yes(x.have.some(c => c.format === 'Subscription'))], why, notes, ['Tags', x => x.tags], hubId]),
+    tab('Hours log', perLog('game'), [['Date', x => x.l.date], oldId, title, ['Running total (hours)', x => x.l.reached]]),
+    tab('Albums', of('album'), [oldId, title, ['Artist', x => x.w.creators], year, ['Release date', x => x.w.release_date], status, ['Rating', x => x.e.rating], genre, ['Owned', x => uniq(x.have.map(c => c.format || 'Yes'))],
+      ['Want on vinyl', x => yes(x.want.some(c => c.format === 'Vinyl'))], ['Want stage', x => x.e.stage], ['Buy link', x => x.e.buy_link], ['Shop', x => x.e.buy_shop], ['Listened on', x => x.read.how], fav, ['Added', x => x.e.added], state_, why, notes, ['Tags', x => x.tags], hubId]),
+    tab('Artists', t.people.filter(p => p.kind === 'band'), [['Name', p => p.name], ['Origin', p => p.origin], ['Followed', p => yes(p.followed)], ['Want to see live', p => yes(p.want_live)], ['Notes', p => p.notes]]),
+    tab('Members', t.person_links, [['Artist', l => (person.get(l.person) || {}).name], ['Other', l => (person.get(l.other) || {}).name], ['Type', l => l.type], ['Note', l => l.note]])
+  ];
+}
+const CELL_MAX = 32767;                                         // Excel's limit for one cell
+function makeWorkbook(X, t) {
+  const wb = X.utils.book_new(), about = [], cut = [];
+  const DATE = /^\d{4}-\d{2}-\d{2}$/;
+  const cell = (v, where) => {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return { t: 'n', v };
+    if (typeof v === 'boolean') return { t: 's', v: v ? 'Yes' : 'No' };
+    if (Array.isArray(v)) v = v.join(', '); else if (typeof v === 'object') v = JSON.stringify(v);
+    if (DATE.test(v)) { const n = Date.parse(v + 'T00:00:00Z') / 864e5 + 25569; if (n >= 61) return { t: 'n', v: n, z: 'd mmm yy' }; }
+    if (v.length > CELL_MAX) { cut.push(where); v = v.slice(0, CELL_MAX - 20) + ' [cut: too long]'; }
+    return { t: 's', v };
+  };
+  const put = (name, head, rows) => {
+    const ws = {}, wide = head.map(x => x.length + 2);
+    head.forEach((x, c) => { ws[X.utils.encode_cell({ r: 0, c })] = { t: 's', v: x }; });
+    rows.forEach((row, r) => row.forEach((v, c) => {
+      const x = cell(v, `${name}, row ${r + 2}, ${head[c]}`); if (!x) return;
+      ws[X.utils.encode_cell({ r: r + 1, c })] = x;
+      wide[c] = Math.min(48, Math.max(wide[c], x.z ? 11 : String(x.v).length + 1));
+    }));
+    ws['!ref'] = X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: Math.max(0, head.length - 1) } });
+    ws['!cols'] = wide.map(wch => ({ wch })); if (head.length) ws['!autofilter'] = { ref: ws['!ref'] };
+    X.utils.book_append_sheet(wb, ws, name);
+    about.push([name, rows.length]);
+  };
+  for (const s of sectionTabs(t)) put(s.name, s.head, s.rows);
+  for (const name of TABLES) {
+    const rows = t[name]; if (!rows.length) { about.push([`hub ${name} (empty, no tab)`, 0]); continue; }
+    const head = Object.keys(rows[0]).filter(k => k !== 'user_id');
+    put('hub ' + name, head, rows.map(r => head.map(k => r[k])));
+  }
+  const ab = X.utils.aoa_to_sheet([['Entertainment Hub download'], [`${n0(new Date().getDate())} ${MONTHS[new Date().getMonth()]} ${new Date().getFullYear()}`],
+    ['The first tabs are your sections, in the archive sheets\' columns. The "hub" tabs are every table exactly as stored.'], [], ['Tab', 'Rows'], ...about,
+    ...(cut.length ? [[], ['Text too long for one spreadsheet cell, so its end is missing here (it is whole in the app):'], ...cut.map(c => [c])] : [])]);
+  ab['!cols'] = [{ wch: 34 }, { wch: 10 }];
+  X.utils.book_append_sheet(wb, ab, 'About');
+  wb.SheetNames.unshift(wb.SheetNames.pop());
+  return { wb, cut: cut.length };
+}
+async function download() {
+  if (dl.busy) return;
+  const run = state.run, say = m => { dl.msg = m; const el = $('dlMsg'); if (el) el.textContent = m; };
+  let live = true;                                             // progress stops once it has failed
+  dl.busy = true; $('dlBtn').disabled = true; say('Getting everything ready…');
+  try {
+    let done = 0;
+    const [X, rows] = await Promise.all([loadXlsx(), pool(TABLES, 4, async name => { const r = await sb.all(name); if (run === state.run && live) say(`Getting everything ready… ${++done} of ${TABLES.length}`); return r; })]);
+    if (run !== state.run) return;
+    const t = Object.fromEntries(TABLES.map((n, i) => [n, rows[i]]));
+    if (!t.works.length) throw fail('There\'s nothing in the hub for this account, so there\'s nothing to download.');
+    const { wb, cut } = makeWorkbook(X, t);
+    const blob = new Blob([X.write(wb, { bookType: 'xlsx', type: 'array', compression: true })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    if (state.saved) URL.revokeObjectURL(state.saved.url);
+    state.saved = { url: URL.createObjectURL(blob), name: `Entertainment Hub ${iso(new Date())}.xlsx` };
+    h('a', { href: state.saved.url, download: state.saved.name }).click();
+    dl.msg = `Downloaded: ${n0(t.works.length)} titles.` + (cut ? ` ${cut} very long ${cut === 1 ? 'note was' : 'notes were'} cut short; the About tab lists ${cut === 1 ? 'it' : 'them'}.` : '');
+    const stamp = new Date().toISOString();
+    try {
+      await sb.api('settings?on_conflict=user_id,key', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { key: 'lastDownload', value: stamp } });
+      if (state.data) state.data.lastDownload = stamp;
+    } catch (e) { dl.msg += ' The "Last download" date couldn\'t be saved.'; }
+  } catch (e) {
+    live = false;
+    if (run !== state.run) return;
+    if (e.code === 'signin') { signedOut('You\'ve been signed out. Sign in again to carry on.'); return; }
+    dl.msg = 'No file was made. ' + (e.message || 'Something went wrong.');
+  } finally { if (run === state.run) dl.busy = false; }
+  if (run === state.run && route() === 'settings') draw();
+}
+
+/* ---------- sign-in ---------- */
+const sign = { step: 'email', email: store.get('hub-email') || '', msg: '', busy: false, until: 0, timer: 0 };
+function drawSign() {
+  const s = sign.step, field = (label, attrs) => h('label', null, label, h('input', { required: true, ...attrs }));
+  const go = (label) => h('button', { class: 'btn', type: 'submit', disabled: sign.busy }, label);
+  const email = () => field('Email', { type: 'email', name: 'email', autocomplete: 'username', value: sign.email });
+  const form = s === 'email' ? h('form', { novalidate: true, onsubmit: e => { e.preventDefault(); sendCode(e.target.email.value); } }, email(), go('Email me a code'))
+    : s === 'code' ? h('form', { novalidate: true, onsubmit: e => { e.preventDefault(); useCode(e.target.code.value); } }, h('p', null, `Type the code sent to ${sign.email}.`), field('Code', { type: 'text', name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 12 }), go('Sign in'))
+    : h('form', { novalidate: true, onsubmit: e => { e.preventDefault(); usePassword(e.target.email.value, e.target.password.value); } }, email(), field('Password', { type: 'password', name: 'password', autocomplete: 'current-password' }), go('Sign in'));
+  const step = (to, label) => h('button', { class: 'textbtn', type: 'button', disabled: sign.busy, onclick: () => { const f = $('sign').querySelector('[name=email]'); if (f) sign.email = f.value.trim(); sign.step = to; sign.msg = ''; drawSign(); } }, label);
+  $('sign').replaceChildren(h('div', { class: 'signbox' }, h('div', { class: 'dots', 'aria-hidden': 'true' }, SECTIONS.map(x => h('i', { c: x.kind }))), h('h1', { class: 'cond' }, 'Entertainment Hub'), form,
+    h('p', { class: 'msg', role: 'status' }, sign.msg),
+    h('div', { class: 'signalt' }, s === 'email' ? step('password', 'Use a password instead') : step('email', s === 'code' ? 'Use a different email' : 'Use an email code instead'), s === 'code' && h('button', { class: 'textbtn', type: 'button', id: 'resend', onclick: () => sendCode(sign.email) }, ''))));
+  tick();
+  const inputs = [...$('sign').querySelectorAll('input')]; const f = inputs.find(i => !i.value) || inputs[0]; if (f && !sign.busy) f.focus();
+}
+function tick() {
+  clearTimeout(sign.timer);
+  const b = $('resend'); if (!b) return;
+  const left = Math.ceil((sign.until - Date.now()) / 1000);
+  b.disabled = sign.busy || left > 0; b.textContent = left > 0 ? `New code in ${left}s` : 'Send a new code';
+  if (left > 0) sign.timer = setTimeout(tick, 1000);
+}
+const okEmail = e => /^\S+@\S+\.\S+$/.test(e);
+async function signTry(fn, busyMsg) {
+  if (sign.busy) return;
+  sign.busy = true; sign.msg = busyMsg; drawSign();
+  let ok = false;
+  try { await fn(); ok = true; } catch (e) { sign.msg = e.message || 'Couldn\'t sign in.'; }
+  sign.busy = false;
+  if (ok && sb.signedIn()) signedIn(); else drawSign();
+}
+function sendCode(email) {
+  sign.email = String(email).trim();
+  if (!okEmail(sign.email)) { sign.msg = 'Type your email address first.'; drawSign(); return; }
+  return signTry(async () => { await sb.sendCode(sign.email); store.set('hub-email', sign.email); sign.step = 'code'; sign.until = Date.now() + 60000; sign.msg = 'Sent. It can take a minute to arrive.'; }, 'Sending…');
+}
+function useCode(code) {
+  code = String(code).replace(/\s+/g, '');
+  if (!/^\d{6,10}$/.test(code)) { sign.msg = 'Type the code from the email.'; drawSign(); return; }
+  return signTry(() => sb.verifyCode(sign.email, code), 'Signing in…');
+}
+function usePassword(email, password) {
+  sign.email = String(email).trim();
+  if (!okEmail(sign.email) || !password) { sign.msg = okEmail(sign.email) ? 'Type your password.' : 'Type your email address first.'; drawSign(); return; }
+  return signTry(async () => { await sb.signInPassword(sign.email, password); store.set('hub-email', sign.email); }, 'Signing in…');
+}
+function signedIn() {
+  clearTimeout(sign.timer); sign.step = 'email'; sign.msg = '';
+  $('sign').replaceChildren(); $('sign').hidden = true; $('app').hidden = false;
+  load(); draw();
+}
+function signedOut(msg) {
+  if (state.saved) URL.revokeObjectURL(state.saved.url);
+  Object.assign(state, { data: null, error: '', loading: null, at: 0, run: state.run + 1, saved: null });
+  Object.assign(dl, { busy: false, msg: '' }); showAllNow = false;
+  $('main').replaceChildren(); $('rail').replaceChildren(); document.title = 'Entertainment Hub';
+  $('app').hidden = true; $('sign').hidden = false;
+  Object.assign(sign, { step: 'email', msg: msg || '', busy: false }); drawSign();
+}
+
+/* ---------- start ---------- */
+window.addEventListener('hashchange', () => { if ($('app').hidden) return; draw(); window.scrollTo(0, 0); $('main').focus({ preventScroll: true }); });
+/* Signed in or out in another tab or app. */
+window.addEventListener('storage', e => {
+  if (e.key === 'hub-theme' && e.newValue) { document.documentElement.dataset.theme = e.newValue; paintBar(); if (route() === 'settings') draw(); }
+  if (e.key !== SB.sesKey && e.key !== null) return;
+  if (sb.signedIn()) { if ($('app').hidden) signedIn(); } else if (!$('app').hidden) signedOut('Signed out.');
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden && Date.now() - state.at > 5 * 60e3) load(); });
+paintBar();
+const linkError = sb.fromRedirect();
+if (sb.signedIn()) signedIn(); else signedOut(linkError);
+</script>

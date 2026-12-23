@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Entertainment Hub: five coloured spines on a shelf">
+  <rect width="512" height="512" fill="#101217"/>
+  <g>
+    <rect x="96" y="150" width="52" height="210" rx="8" fill="#6fcf8e"/>
+    <rect x="163" y="118" width="52" height="242" rx="8" fill="#6fb3f2"/>
+    <rect x="230" y="168" width="52" height="192" rx="8" fill="#d9508f"/>
+    <rect x="297" y="130" width="52" height="230" rx="8" fill="#b48cf0"/>
+    <rect x="364" y="158" width="52" height="202" rx="8" fill="#f2cf5b"/>
+    <rect x="80" y="374" width="352" height="16" rx="8" fill="#646c80"/>
+  </g>
+</svg>

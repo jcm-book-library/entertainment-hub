@@ -2,21 +2,30 @@
 
 One app for books, films, TV, music and games: what I own, what I've read, watched or played, and what I want next. It replaces Our Library, Film Vault, TV Tracker, Music Collection and Game Tracker.
 
-Status: planning (building on hold). No app yet (live link to come). The plan is `docs/SPEC.md`.
+Live: https://jcm-book-library.github.io/entertainment-hub/ (owner sign-in only). Status: building. The shell is done: menu, sign-in, themes, Home and Download. The plan is `docs/SPEC.md`.
 
 ## Files
 | File | What it is |
 |---|---|
+| `app.html` | The app, and the only source. |
+| `index.html` | Built from `app.html` by `python3 tools/build-pages.py`. Never edit it by hand. |
+| `manifest.webmanifest`, `icons/` | Home-screen install. The PNGs are drawn from `icons/app-icon.svg`. |
 | `docs/SPEC.md` | The plan: decisions, data model, screens, build order. |
 | `supabase/01-schema.sql` | The `hub` schema in Supabase (`jcm-apps`): tables, own-rows RLS, live sync. |
 | `supabase/02-migrate.sql` | Copies Our Library (`books.*`) into `hub.*` and prints a check summary. Only reads `books`. |
 | `supabase/03-check.sql` | Shows the check summary again. Reads only. |
+| `tests/app/` | App tests against a fake Supabase with made-up data. |
 | `tests/sql/migrate.sh` | Runs 01 and 02 on a throwaway local Postgres 16 with awkward sample rows. |
 | `tests/sql/books-schema.sql` | Test fixture: a copy of Our Library's books schema. Never run it in Supabase. |
 
 SQL files are pasted into Supabase's SQL Editor by the owner, in number order. Each is safe to re-run.
 
 ## Tests
+```bash
+bash tests/app/run.sh
+```
+Builds `index.html`, then checks the app at 390 and 1280 px (about 20 seconds). Needs Playwright with Chromium; the first run fetches the spreadsheet library from npm. `ONLY=download` runs matching scenarios; `SHOTS=<dir>` saves screenshots.
+
 ```bash
 bash tests/sql/migrate.sh
 ```
