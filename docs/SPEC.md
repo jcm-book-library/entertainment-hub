@@ -92,9 +92,10 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 
 ## 5. Moving the data across
 - **Books:** `supabase/02-migrate.sql` copies the owner's `books.*` rows into `hub.*` and reshapes them (rows with the same title and first author become one work with several reads; themes become tags; copies, loans and the wishlist fold in; setting is dropped). It **clears the whole hub** each run, so it runs first and is locked (`migrationLocked = true`) before anything else comes in. `03-check.sql` shows its check summary again.
-- **Films, TV, games and music:** a one-off import from the archive sheets, after the Books migration is locked. Films and TV match TMDB through the IMDb ratings export (exact, by IMDb id); the rest by title and year, with a "pick the right one" queue. The import script reads a downloaded copy of the archive; its output holds personal data and is never committed.
+- **Films, TV, games and music:** a one-off import from the archive sheets, after the Books migration is locked, plus films rated on IMDb that the archive never had (Watched, with the IMDb rating and date). `tools/import/build_import.py` reads the four archive workbooks and the IMDb ratings export and writes the data in parts of about 250 KB (personal data, never committed); `supabase/04-import.sql` loads them in order (part 1 replaces the last import; books are never touched). Films and shows are given their IMDb id from the export (exact title and year, then a close title in the same year); the first refresh looks them up on TMDB by that id, and the rest by title and year, with a "pick the right one" queue. Two archive rows that match one IMDb title are merged like the other duplicates.
+- **Film rating audit:** `supabase/05-audit.sql` previews, then applies with `hub.rating_audit(true)`, once. Flagged films get the tag "Check rating".
 - **Already done in the archive:** statuses mapped to the new ones, dates turned into real dates, format split from ownership (music), Next Up to the Next 10 tier, Unavailable to Can't find it, Coming Soon to a release state, game ratings × 10, duplicate film rows (2026 rewatches) merged with the older rating kept as Old rating.
-- **Film rating audit:** leave 9s, 10s and ratings from about Dec 2025 on. Older ones: new = old − 2, plus 1 if the IMDb rating is 7.0 or more; an old 3 or less becomes 2. Flag strong disagreements for a one-tap check.
+- **Film rating audit:** leave 9s, 10s and ratings from about Dec 2025 on. Older ones, by the gentler rule (23 Dec; the first rule, old − 2, pushed too many films to 2 and 3 and emptied 8): old 1–3 stay · 4 → 3 · 5 → 4 · 6 → 5 (4 if IMDb under 6) · 7 → 5 (6 if IMDb 7+) · 8 → 6 (7 if IMDb 7+, 8 if IMDb 7.8+). Flag strong disagreements (4+ from IMDb, or no IMDb score) for a one-tap check. `06-reaudit.sql` moved the first run onto this rule.
 - **New ways of logging start after the move.** Old data goes across first.
 
 ## 6. Look
@@ -140,8 +141,8 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 - **Old app:** stays at its github.io address, read only, for a month, then it's archived.
 
 ## 10. Build order
-1. **Schema and Books migration:** written for all five sections and tested (`tests/sql/migrate.sh`, 59 checks). Run it, check the summary, lock it.
-2. **Import the other four** from the archive sheets (section 5), with the TMDB and IGDB keys set up and a fresh IMDb export.
+1. **Schema and Books migration:** done and locked (21 Dec).
+2. **Import the other four** from the archive sheets (section 5), with the film rating audit: done and locked (23 Dec).
 3. **Shell:** left menu, sign-in, themes, Home, Settings with Download.
 4. **Section pages and title pages** for all five, with Reading now and logging for books.
 5. **`lookup` and Add**, then the Wednesday `refresh`.
