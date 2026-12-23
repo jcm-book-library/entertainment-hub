@@ -12,7 +12,7 @@ Last rewritten: 23 Dec 2026. **Rewrite this file at the end of each session; don
 - Films, TV, Music and Games now have the Books layout, with a page per title where a tap changes a value. **Pull request to merge; no SQL to run.** Tested against the fake and a local Postgres, not yet on the real data.
 - Quick actions: Log a viewing, Log a listen, Finish season, Update hours.
 - One set of code draws all five sections: `KIND` in `app.html` holds what differs (words, filters, formats), `ABOUT` the fields, `RATE` the scales.
-- Tests: `tests/app/run.sh` (525 checks) and `tests/sql/migrate.sh` (138), all passing.
+- Tests: `tests/app/run.sh` (525), `tests/sql/migrate.sh` (138), all pass.
 
 ## Decisions the owner has made
 - The old sheets are the baseline; where a decision differs from a sheet, the change is intended (21 Dec).
@@ -24,7 +24,7 @@ Last rewritten: 23 Dec 2026. **Rewrite this file at the end of each session; don
 ## Next steps (in order)
 1. **Owner:** merge, then try one title in each section on the phone and laptop.
 2. **Step 4, last part:** the phone quick screen (artboard Phone).
-3. Step 5: `lookup`/Add and the Wednesday `refresh` (Edge Functions using the keys in Supabase function secrets: `TMDB_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `DISCOGS_TOKEN`, `SETLIST_KEY`; films and shows match TMDB by their IMDb id first).
+3. Step 5: `lookup`/Add and the Wednesday `refresh` (Edge Functions; keys in Supabase function secrets: `TMDB_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `DISCOGS_TOKEN`, `SETLIST_KEY`; films and shows match TMDB by their IMDb id first).
 4. Before the switch: a one-off catch-up of the reading log from Our Library (SPEC section 10, step 8).
 
 ## Gotchas
