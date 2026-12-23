@@ -51,7 +51,7 @@ Updated 23 Dec 2026 (steps 1 and 2 run and locked).
 
 ## Film ratings (23 Dec)
 - The first audit rule was too harsh (22% of films at 2 or 3, almost none at 8). `06-reaudit.sql` moves the hub onto the gentler rule and merges Marie Antoinette, which the IMDb step added twice (archive 2004 vs IMDb 2006; the generator now matches the same title up to 3 years apart).
-- Review sheet "Film rating review" in the Drive archive folder: the owner types new ratings; then build one SQL file that sets them by IMDb id and clears "Check rating" on the rows filled in. Read it back with a Drive export to .xlsx: the text view drops blank cells.
+- Review done 23 Dec: the owner re-rated the 12 flagged films in the sheet "Film rating review" (Drive archive folder); a one-off SQL file (personal, not in the repo) set them and cleared their "Check rating" tags. Further changes happen in the app later. To read a sheet back, export it to .xlsx through Drive: the text view drops blank cells.
 
 ## Next steps
 1. Build step 3, the shell (SPEC section 10), then the refresh function that fills in details from TMDB/IGDB.
