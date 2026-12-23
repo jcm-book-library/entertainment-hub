@@ -1,32 +1,40 @@
 // A small stand-in for Supabase (sign-in and the hub tables) with made-up data.
 // Like the real one it hands out at most 1,000 rows at a time and refuses a stale token.
-const T = (over = {}) => ({ ...over });
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 export const TODAY = '2026-12-23';
 export const TABLES = ['works', 'entries', 'reads', 'log', 'copies', 'sets', 'tags', 'work_tags', 'links', 'lists', 'list_items', 'quotes', 'contents', 'rating_details',
   'settings', 'series', 'people', 'credits', 'person_links', 'seasons', 'release_dates', 'awards', 'tracks', 'gigs', 'gig_acts', 'characters', 'goals', 'legacy_books'];
 
-export function sample() {
+const pad2 = n => String(n).padStart(2, '0');
+export function sample(over = {}) {
   const db = Object.fromEntries(TABLES.map(t => [t, []]));
   const put = (t, row) => { const r = { row_id: db[t].length + 1, user_id: 'u1', ...row }; db[t].push(r); return r.row_id; };
   const item = (work, entry, reads = [], copies = []) => {
     const w = put('works', { id: db.works.length + 1, creators: null, year: null, release_date: null, next_air: null, pages: null, hours_main: null, cover: null, where_to_find: null,
-      legacy_id: null, award: false, locked: [], genre: null, imdb: null, ...work });
+      legacy_id: null, award: false, locked: [], genre: null, imdb: null, series: null, series_num: null, type: null, form: null, publisher: null, isbn: null, synopsis: null, ...work });
     if (!entry) return { w };
-    const e = put('entries', { work: w, tier: null, tier_order: null, rating: null, hooked: null, cant_find: false, favourite: false, favourite_on: null, from_memory: false, why: null, notes: null, old_rating: null, added: null, ...entry });
+    const e = put('entries', { work: w, tier: null, tier_order: null, rating: null, hooked: null, cant_find: false, favourite: false, favourite_on: null, from_memory: false, why: null, notes: null, old_rating: null, added: null, stage: null, recommended_by: null, buy_link: null, buy_shop: null, ...entry });
     const r = reads.map(x => put('reads', { entry: e, status: 'Finished', started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, hours: null, ...x }));
-    copies.forEach(x => put('copies', { entry: e, format: null, platform: null, wanted: false, lent: false, lent_to: null, ...x }));
+    copies.forEach(x => put('copies', { entry: e, format: null, platform: null, edition: null, wanted: false, lent: false, lent_to: null, lent_on: null, ...x }));
     return { w, e, r };
   };
   // Books
   const p = item({ kind: 'book', title: 'Piranesi', creators: 'Susanna Clarke', year: 2020, pages: 272, legacy_id: 5, cover: 'ol:123' }, { status: 'Reading', notes: 'x'.repeat(40000) },
     [{ status: 'Finished', started: '2021-01-02', finished: '2021-01-09', rating: 4 }, { status: 'Reading', started: '2026-12-10', current: 68 }], [{ format: 'Kobo' }, { format: 'Physical', lent: true, lent_to: 'Sam' }]);
-  put('log', { date: '2026-12-10', read: p.r[1], amount: 68, unit: 'pages', reached: 68, minutes: null, source: 'app', title: null });
+  put('log', { date: '2026-12-10', read: p.r[1], amount: 68, unit: 'pages', reached: 68, minutes: null, source: 'app', title: null, logged_at: null });
   put('log', { date: '2020-05-01', read: null, amount: 12, unit: 'pages', reached: null, minutes: null, source: null, title: 'A lost book' });
   item({ kind: 'book', title: '=HYPERLINK("http://x","<b>Tricky</b>")', creators: 'Bobby <script>', year: 1890, pages: 100 }, { status: 'Finished', rating: 4.5 }, [{ finished: '2026-12-20', rating: 4.5 }]);
   item({ kind: 'book', title: 'Next Book' }, { status: 'To read', tier: 'Next 10', tier_order: 1 });
   item({ kind: 'book', title: 'Gone Book', legacy_id: 9 }, { status: 'Removed', tier: 'Next 10', tier_order: 0 }, [{ finished: '2026-12-22' }]);
   item({ kind: 'book', title: 'Only on a list' }, null);
+  if (over.books) {
+    item({ kind: 'book', title: 'The Butcher\'s Masquerade', creators: 'Matt Dinniman', pages: 708, series: 'Dungeon Crawler Carl', series_num: 5 }, { status: 'Reading' }, [{ status: 'Reading', started: '2026-12-18', current: 220 }]);
+    const long = item({ kind: 'book', title: 'Long Haul', creators: 'Ana Énard', pages: 600 }, { status: 'Reading' }, [{ status: 'Reading', started: '2026-10-01', current: 300 }]);
+    for (const [date, amount, reached, source] of [['2026-12-01', 160, 160, 'app'], ['2026-12-12', 500, 230, 'kobo'], ['2026-12-20', 70, 300, 'app'], ['2026-12-21', 99, 399, 'deleted']]) put('log', { date, read: long.r[0], amount, unit: 'pages', reached, minutes: null, source, title: null, logged_at: null });
+    item({ kind: 'book', title: 'Carl\'s Doomsday Scenario', creators: 'Matt Dinniman', pages: 364, series: 'Dungeon Crawler Carl', series_num: 2 }, { status: 'Finished', rating: 5 }, [{ finished: '2024-05-05', rating: 4 }, { started: '2026-11-01', finished: '2026-11-09', rating: 5, current: 364 }], [{ format: 'Kobo' }]);
+    item({ kind: 'book', title: 'Paused Book', creators: 'Someone', pages: 200 }, { status: 'Paused' }, [{ status: 'Paused', started: '2026-06-01', current: 50 }]);
+    for (let i = 1; i <= 40; i++) item({ kind: 'book', title: 'Shelf book ' + pad2(i), creators: 'Writer ' + i % 7 }, { status: i % 4 ? 'Finished' : 'Want', rating: i % 4 ? i % 5 + 1 : null }, i % 4 ? [{ finished: `2025-01-${pad2(i % 28 + 1)}`, rating: i % 5 + 1 }] : []);
+  }
   // TV and games
   const tv = item({ kind: 'tv', title: 'Slow Burn', year: 2020, next_air: '2026-12-26' }, { status: 'Watching', rating: 8 },
     [{ season: 1, started: '2026-01-01', finished: '2026-01-10', how: 'Plex', close: 'Binged', rating: 8.4 }, { status: 'Reading', season: 2, started: '2026-12-01' }]);
@@ -65,6 +73,7 @@ export function makeFake(opts = {}) {
     const i = cond.indexOf('.'), op = cond.slice(0, i), x = cond.slice(i + 1);
     if (cond === 'not.is.null') return v != null;
     if (v == null) return false;
+    if (op === 'in') return x.slice(1, -1).split(',').includes(String(v));
     if (op === 'eq') return String(v) === x; if (op === 'gte') return String(v) >= x; if (op === 'lte') return String(v) <= x;
     throw new Error('filter not in the fake: ' + cond);
   };
@@ -86,6 +95,13 @@ export function makeFake(opts = {}) {
     if (!w.good.has((head.authorization || '').slice(7))) return send(401, { message: 'JWT expired' });
     if (!w.exposed) return send(406, { code: 'PGRST106', message: 'The schema must be one of the following: public' });
     if ((head['accept-profile'] || head['content-profile']) !== 'hub') throw new Error('not the hub schema');
+    if (u.pathname === '/rest/v1/rpc/save') {
+      if (w.noSave) return send(404, { code: 'PGRST202', message: 'Could not find the function hub.save(changes) in the schema cache' });
+      w.writes.push({ save: body.changes });
+      const [status, answer] = saveInto(w.db, body.changes);
+      if (w.dropAnswer) { w.dropAnswer = false; return route.abort(); }      // saved, but the reply never arrives
+      return send(status, answer);
+    }
     const table = u.pathname.split('/').pop(); let rows = w.db[table];
     if (!rows) return send(404, { message: 'no table ' + table });
     if (q.method() !== 'GET') {
@@ -103,3 +119,20 @@ export function makeFake(opts = {}) {
   };
   return w;
 }
+
+/* hub.save (supabase/07-save.sql): all of it or none, and only if what was there is still there. */
+function saveInto(db, changes) {
+  const next = {}, ids = [], rows = t => next[t] = next[t] || structuredClone(db[t]), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const c of changes) {
+    const all = rows(c.table), set = { ...c.set }; for (const [k, n] of Object.entries(c.ref || {})) set[k] = ids[n];
+    if (c.op === 'insert') { const id = Math.max(0, ...all.map(r => r.row_id)) + 1; all.push({ row_id: id, user_id: 'u1', ...blankRow[c.table], ...set }); ids.push(id); continue; }
+    const row = all.find(r => r.row_id === c.id), clash = !row || Object.entries(c.was || {}).some(([k, v]) => !same(row[k], v));
+    if (c.op === 'update' && Object.keys(c.set).some(k => !(k in c.was))) return [400, { code: '22023', message: 'An update has to say what was there.' }];
+    if (clash) return [409, { code: 'PT409', message: 'That has changed since you opened it.' }];
+    if (c.op === 'update') Object.assign(row, set); else all.splice(all.indexOf(row), 1);
+    ids.push(c.id);
+  }
+  Object.assign(db, next); return [200, ids];
+}
+const blankRow = { reads: { started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, hours: null }, copies: { format: null, edition: null, platform: null, wanted: false, lent: false, lent_to: null, lent_on: null },
+  log: { minutes: null, title: null }, tags: {}, work_tags: {} };

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql, 05-audit.sql and 06-reaudit.sql on a throwaway local Postgres 16, with a
+# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql, 05-audit.sql, 06-reaudit.sql and 07-save.sql on a throwaway local Postgres 16, with a
 # stand-in for Supabase (auth.users, auth.uid() from the JWT "sub" setting, anon/authenticated
 # roles, the supabase_realtime publication and shared.owners).
 # Loads a copy of Our Library's books schema (books-schema.sql), fills it with awkward rows,
@@ -324,6 +324,43 @@ for k in $(seq 2 $NP); do $PSQL -f "$DIR/parts/d-$k-of-$NP.sql" > "$DIR/parts/la
 [ "$ONE" = "$($PSQL -t -A -c "$STATE")" ] && { echo "PASS parts give the same hub as one file"; pass=$((pass+1)); } || { echo "FAIL parts differ"; echo "$ONE"; $PSQL -t -A -c "$STATE"; fail=$((fail+1)); }
 eq "parts: last part says all in" "select $(grep -c 'All parts are in' "$DIR/parts/last.txt")" "1"
 eq "parts: no ⚠ in the last part" "select $(grep -c '⚠' "$DIR/parts/last.txt")" "0"
+
+# 07: one save, all or nothing.
+eq "save: not there until 07 is run" "select to_regprocedure('hub.save(jsonb)') is null" "t"
+$PSQL -f supabase/07-save.sql >/dev/null; $PSQL -f supabase/07-save.sql > "$DIR/save.txt"
+eq "save: says Ready" "select $(grep -c Ready "$DIR/save.txt")" "1"
+save() { # name, user, changes, expected text in the answer
+  local got; got=$($PSQL -t -A -c "begin; set local role authenticated; select set_config('request.jwt.claim.sub','$2',true); select 'ids ' || hub.save(\$j\$$3\$j\$)::text; commit;" 2>&1 || true)
+  case "$got" in *"$4"*) echo "PASS save: $1"; pass=$((pass+1));; *) echo "FAIL save: $1 -> got [$got] want [$4]"; fail=$((fail+1));; esac
+}
+RD=$($PSQL -t -A -c "select row_id from hub.reads where legacy_id=1"); EN=$($PSQL -t -A -c "select entry from hub.reads where legacy_id=1"); WK=$($PSQL -t -A -c "select work from hub.entries where row_id=$EN")
+LOGS="select count(*) from hub.log where read=$RD"; N0=$($PSQL -t -A -c "$LOGS")
+C0=$($PSQL -t -A -c "select coalesce(current::text,'null') from hub.reads where row_id=$RD")
+LOGIT='[{"op":"update","table":"reads","id":'$RD',"set":{"current":150},"was":{"current":'$C0'}},{"op":"insert","table":"log","set":{"date":"2026-12-23","read":'$RD',"amount":30,"unit":"pages","reached":150,"logged_at":"2026-12-23T09:05:00","source":"app"}}]'
+save "pages and page together" $O "$LOGIT" "ids ["
+eq "save: page moved, one log row" "select (select current from hub.reads where row_id=$RD)||'/'||(($LOGS)-$N0)" "150/1"
+save "the same save twice is refused" $O "$LOGIT" "has changed since you opened it"
+eq "save: and logs nothing twice" "select ($LOGS)-$N0" "1"
+LG=$($PSQL -t -A -c "select max(row_id) from hub.log where read=$RD")
+save "undoing a log entry" $O '[{"op":"delete","table":"log","id":'$LG',"was":{"date":"2026-12-23","read":'$RD',"amount":30,"unit":"pages","reached":150,"logged_at":"2026-12-23T09:05:00","source":"app"}}]' "ids ["
+eq "save: the entry is gone" "select ($LOGS)-$N0" "0"
+save "a bad second change undoes the first" $O '[{"op":"update","table":"reads","id":'$RD',"set":{"current":160},"was":{"current":150}},{"op":"insert","table":"log","set":{"date":"2026-12-23","unit":"miles"}}]' "violates check"
+eq "save: page unchanged" "select current from hub.reads where row_id=$RD" "150"
+save "someone else can't touch it" $X '[{"op":"update","table":"reads","id":'$RD',"set":{"current":1},"was":{"current":150}}]' "has changed since you opened it"
+save "a new row used by the next one" $O '[{"op":"insert","table":"tags","set":{"name":"Save test"}},{"op":"insert","table":"work_tags","set":{"work":'$WK'},"ref":{"tag":0}}]' "ids ["
+eq "save: linked to the new tag, owned by me" "select count(*) from hub.work_tags wt join hub.tags t on t.row_id=wt.tag where t.name='Save test' and wt.work=$WK and wt.user_id='$O'" "1"
+save "a detail and its lock" $O '[{"op":"update","table":"works","id":'$WK',"set":{"pages":345,"locked":["pages"]},"was":{"pages":340,"locked":[]}}]' "ids ["
+eq "save: number and list stored" "select pages||array_to_string(locked,',') from hub.works where row_id=$WK" "345pages"
+save "dates compare and clear" $O '[{"op":"update","table":"reads","id":'$RD',"set":{"started":null},"was":{"started":"2026-10-20"}}]' "ids ["
+save "delete checks what was there" $O '[{"op":"delete","table":"reads","id":'$RD',"was":{"current":999}}]' "has changed since you opened it"
+save "wrong status refused" $O '[{"op":"update","table":"entries","id":'$EN',"set":{"status":"Watched"},"was":{"status":"Reading"}}]' "is not one of the book statuses"
+save "an update must say what was there" $O '[{"op":"update","table":"entries","id":'$EN',"set":{"why":"x"}}]' "has to say what was there"
+save "settings and other tables are off limits" $O '[{"op":"delete","table":"legacy_books","id":1}]' "Can't save to"
+save "owner column can't be set" $O '[{"op":"insert","table":"tags","set":{"name":"z","user_id":"'$X'"}}]' "look after themselves"
+save "column names are quoted" $O '[{"op":"insert","table":"tags","set":{"name) select 1; --":"z"}}]' "does not exist"
+save "an empty list" $O '[]' "Nothing to save"
+got=$($PSQL -t -A -c "set role anon; select hub.save('[]')" 2>&1 || true)
+case "$got" in *"permission denied"*) echo "PASS save: signed out can't"; pass=$((pass+1));; *) echo "FAIL save anon -> $got"; fail=$((fail+1));; esac
 
 echo "--- import report ---"; cat "$DIR/import-report.txt"
 echo "--- import summary ---"; cat "$DIR/import-summary.txt"
