@@ -3,11 +3,12 @@
 -- It only makes the function, then shows a PREVIEW. Nothing changes until you run:
 --     select * from hub.rating_audit(true);
 --
--- THE RULE (decided 21 Dec)
+-- THE RULE (decided 21 Dec, made gentler 23 Dec)
 --   * Left alone: every 9 and 10, every rating from 1 Dec 2025 on (the latest dated viewing or
 --     the IMDb "date rated", whichever is later), and films that already hold an old rating.
---   * Older ratings: new = old - 2, plus 1 if IMDb's own score is 7.0 or more.
---     An old 3 or lower becomes 2.
+--   * Older ratings (IMDb = IMDb's own score):
+--       old 1-3 stay · old 4 -> 3 · old 5 -> 4 · old 6 -> 5 (4 if IMDb under 6)
+--       old 7 -> 5 (6 if IMDb 7+) · old 8 -> 6 (7 if IMDb 7+, 8 if IMDb 7.8+)
 --   * The rating before the audit is kept as the old rating.
 --   * Strong disagreements get the tag "Check rating": a new rating 4 or more away from IMDb's
 --     score, or no IMDb score to compare with. The cut-off is the second argument:
@@ -19,8 +20,21 @@
 --       from hub.work_tags wt join hub.tags t on t.row_id = wt.tag
 --       join hub.works w on w.row_id = wt.work join hub.entries e on e.work = w.row_id
 --       where t.name = 'Check rating' order by abs(e.rating - w.imdb_score) desc nulls first;
---   * To undo it: run the import's data file again (it puts every rating back as it was).
+--   * To undo it: run the import's data parts again (they put every rating back as it was).
+--   * Already ran the first, harsher rule? 06-reaudit.sql moves those films onto this one.
 --   * It runs once. A second run with true is refused (setting ratingAudit = done).
+
+create or replace function hub.audit_rule(old numeric, score numeric) returns numeric
+language sql immutable set search_path = '' as $$
+  select case
+    when old <= 3 then old
+    when old = 4 then 3
+    when old = 5 then 4
+    when old = 6 then case when coalesce(score, 0) < 6 then 4 else 5 end
+    when old = 7 then case when coalesce(score, 0) >= 7 then 6 else 5 end
+    when old = 8 then case when coalesce(score, 0) >= 7.8 then 8 when coalesce(score, 0) >= 7 then 7 else 6 end
+    else old end
+$$;
 
 create or replace function hub.rating_audit(p_apply boolean default false, p_flag numeric default 4)
 returns table ("What" text, "Films" bigint)
@@ -43,8 +57,7 @@ begin
   where en.user_id = uid and wk.kind = 'film' and en.rating is not null;
 
   alter table aud add column new numeric, add column flag boolean not null default false;
-  update aud set new = case when old <= 3 then 2
-                            else old - 2 + case when score >= 7 then 1 else 0 end end
+  update aud set new = hub.audit_rule(old, score)
   where old < 9 and (rated is null or rated < cut) and not has_old;
   update aud set flag = true where new is not null and (score is null or abs(new - score) >= p_flag);
 
@@ -65,7 +78,9 @@ begin
   end if;
 
   "What" := case when p_apply then 'DONE. Ratings changed' else 'PREVIEW (nothing changed). Ratings that would change' end;
-  select count(*) into "Films" from aud where new is not null; return next;
+  select count(*) into "Films" from aud where new is not null and new <> old; return next;
+  "What" := '  checked, same number under the rule';
+  select count(*) into "Films" from aud where new is not null and new = old; return next;
   "What" := '  left alone: a 9 or 10';
   select count(*) into "Films" from aud where new is null and old >= 9; return next;
   "What" := '  left alone: rated from Dec 2025 on';
@@ -73,7 +88,7 @@ begin
   "What" := '  left alone: already has an old rating';
   select count(*) into "Films" from aud where new is null and old < 9 and (rated is null or rated < cut) and has_old; return next;
   for "What", "Films" in
-    select '  old ' || old || ' → new ' || new, count(*) from aud where new is not null
+    select '  old ' || old || ' → new ' || new, count(*) from aud where new is not null and new <> old
     group by old, new order by old, new
   loop return next; end loop;
   "What" := 'Tagged "Check rating" (' || p_flag || '+ away from IMDb, or no IMDb score)';
@@ -86,6 +101,6 @@ begin
   select count(*) into "Films" from aud where new is not null and abs(new - score) >= 5; return next;
 end $$;
 
-revoke execute on function hub.rating_audit(boolean, numeric) from public, anon, authenticated;
+revoke execute on function hub.rating_audit(boolean, numeric), hub.audit_rule(numeric, numeric) from public, anon, authenticated;
 
 select * from hub.rating_audit();

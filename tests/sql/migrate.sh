@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql and 05-audit.sql on a throwaway local Postgres 16, with a
+# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql, 05-audit.sql and 06-reaudit.sql on a throwaway local Postgres 16, with a
 # stand-in for Supabase (auth.users, auth.uid() from the JWT "sub" setting, anon/authenticated
 # roles, the supabase_realtime publication and shared.owners).
 # Loads a copy of Our Library's books schema (books-schema.sql), fills it with awkward rows,
@@ -270,16 +270,37 @@ case "$got" in *"not an archive data file"*) echo "PASS import refuses a wrong f
 $PSQL -f supabase/05-audit.sql > "$DIR/audit-preview.txt"
 eq "audit preview changes nothing" "select count(*) from hub.entries where old_rating is not null" "0"
 $PSQL -c "select * from hub.rating_audit(true)" > "$DIR/audit.txt"
-eq "audit: old 8 with IMDb 7.9 -> 7; old 7 with 7.4 -> 6" \
-  "select string_agg(w.title||'='||e.old_rating||'>'||e.rating, ',' order by w.title) from hub.entries e join hub.works w on w.row_id=e.work where w.title in ('Arrival','Babel')" "Arrival=8>7,Babel=7>6"
+eq "audit: old 8 with IMDb 7.9 -> 8; old 7 with 7.4 -> 6" \
+  "select string_agg(w.title||'='||e.old_rating||'>'||e.rating, ',' order by w.title) from hub.entries e join hub.works w on w.row_id=e.work where w.title in ('Arrival','Babel')" "Arrival=8>8,Babel=7>6"
 eq "audit: 10s and recent ratings left alone" \
   "select string_agg(w.title||'='||e.rating||coalesce(e.old_rating::text,'-'), ',' order by w.title) from hub.entries e join hub.works w on w.row_id=e.work where w.title in ('Dune: Part 2','Recent Film')" "Dune: Part 2=10-,Recent Film=6-"
-eq "audit: old 3 -> 2" "select e.rating from hub.entries e join hub.works w on w.row_id=e.work where w.title='Old Clunker'" "2"
+eq "audit: old 3 stays 3; old 8 with IMDb 7.0 -> 7" "select string_agg(w.title||'='||e.rating, ',' order by w.title) from hub.entries e join hub.works w on w.row_id=e.work where w.title in ('Old Clunker','Missing Special')" "Missing Special=7,Old Clunker=3"
 eq "audit: flagged: far from IMDb, or no IMDb score" \
   "select string_agg(w.title, ',' order by w.title) from hub.work_tags wt join hub.tags t on t.row_id=wt.tag join hub.works w on w.row_id=wt.work where t.name='Check rating'" "Gem,Old Clunker"
 eq "audit: TV and games untouched" "select count(*) from hub.entries e join hub.works w on w.row_id=e.work where w.kind<>'film' and e.old_rating is not null" "0"
 got=$($PSQL -c "select * from hub.rating_audit(true)" 2>&1 || true)
 case "$got" in *"already been run"*) echo "PASS audit runs once"; pass=$((pass+1));; *) echo "FAIL audit twice -> $got"; fail=$((fail+1));; esac
+# Re-audit (06): moves first-rule ratings onto the gentler rule and merges an IMDb copy.
+$PSQL >/dev/null <<SQL
+update hub.entries e set rating = 2 from hub.works w where w.row_id = e.work and w.title = 'Babel';
+with w as (insert into hub.works (user_id,id,kind,title,year,imdb,imdb_score) values ('$O',99999,'film','Old Clunker',2001,'tt0000099',4.0) returning row_id)
+insert into hub.entries (user_id,work,status,rating,old_rating,rated_on,notes)
+select '$O', row_id, 'Watched', 2, 3, '2015-05-05', 'Added from the IMDb ratings export (not in the archive).' from w;
+SQL
+$PSQL -f supabase/06-reaudit.sql > "$DIR/reaudit-preview.txt"
+eq "re-audit preview changes nothing" "select e.rating from hub.entries e join hub.works w on w.row_id=e.work where w.title='Babel'" "2"
+eq "re-audit preview names the copy" "select $(grep -c 'Old Clunker (2001)' "$DIR/reaudit-preview.txt")" "1"
+$PSQL -c "select * from hub.rating_reaudit(true)" >/dev/null
+eq "re-audit: first-rule rating worked out again (old 7, IMDb 7.4 -> 6)" "select e.rating from hub.entries e join hub.works w on w.row_id=e.work where w.title='Babel'" "6"
+eq "re-audit: copy merged into the archive film, which gains the IMDb id, year and date" \
+  "select count(*)||' '||min(w.imdb)||' '||min(w.year)||' '||min(e.rated_on) from hub.works w join hub.entries e on e.work=w.row_id where w.title='Old Clunker'" "1 tt0000099 2001 2015-05-05"
+eq "re-audit: flags redone (Old Clunker now has an IMDb score)" \
+  "select string_agg(w.title, ',' order by w.title) from hub.work_tags wt join hub.tags t on t.row_id=wt.tag join hub.works w on w.row_id=wt.work where t.name='Check rating'" "Gem"
+got=$($PSQL -c "select * from hub.rating_reaudit(true)" 2>&1 || true)
+case "$got" in *"already in place"*) echo "PASS re-audit runs once"; pass=$((pass+1));; *) echo "FAIL re-audit twice -> $got"; fail=$((fail+1));; esac
+got=$($PSQL -t -A -c "begin; set local role authenticated; select set_config('request.jwt.claim.sub','$O',true); select count(*) from hub.rating_reaudit(); commit;" 2>&1 || true)
+case "$got" in *"permission denied"*) echo "PASS app can't run the re-audit"; pass=$((pass+1));; *) echo "FAIL re-audit open -> $got"; fail=$((fail+1));; esac
+
 $PSQL -f "$DIR/import-data-1-of-1.sql" >/dev/null
 eq "re-import puts ratings back and clears the audit" \
   "select (select rating from hub.entries e join hub.works w on w.row_id=e.work where w.title='Arrival')||' '||(select count(*) from hub.settings where key='ratingAudit')" "8 0"

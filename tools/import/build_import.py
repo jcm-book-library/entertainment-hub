@@ -116,7 +116,8 @@ class Imdb:
                 self.shared[x['Const']].append(i)
         self.taken |= set(self.shared)
         found = {i: x for i, x in found.items() if count[x['Const']] == 1}
-        # Second pass: close titles (or one inside the other) in the same year, both sides unique.
+        # Second pass: the same title up to 3 years apart, else close titles (or one inside the other)
+        # within a year; both sides unique.
         used = {y['Const'] for y in found.values()} | set(self.shared)
         left = [x for x in self.rows if x['Title Type'] in types and x['Const'] not in used]
         in_shared = {i for v in self.shared.values() for i in v}
@@ -126,7 +127,8 @@ class Imdb:
             if i in found or i in in_shared or not y:
                 continue
             a = norm(r[title])
-            c = [x for x in left if x['Year'] and abs(int(x['Year']) - y) <= 1 and
+            c = [x for x in left if x['Year'] and abs(int(x['Year']) - y) <= 3 and norm(x['Title']) == a] or \
+                [x for x in left if x['Year'] and abs(int(x['Year']) - y) <= 1 and
                  (difflib.SequenceMatcher(None, a, norm(x['Title'])).ratio() >= 0.8 or
                   (len(a) >= 4 and (a in norm(x['Title']) or norm(x['Title']) in a)))]
             if len(c) == 1:
