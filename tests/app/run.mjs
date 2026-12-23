@@ -68,7 +68,7 @@ for (const width of [390, 1280]) {
     const { page } = await start({ width }); await ready(page);
     for (const [p, label] of [['books', 'Books'], ['films', 'Films'], ['tv', 'TV'], ['music', 'Music'], ['games', 'Games']]) {
       await page.click((width === 390 ? '.tiles' : '.rail') + ` a[href="#/${p}"]`); await page.waitForSelector('.strip');
-      eq(await text(page, 'h1'), [label], label + ' heading'); eq((await text(page, '.counts dd'))[0], COUNTS[label], label + ' count'); ok(await sideways(page) <= 0, label + ' sideways');
+      eq(await text(page, 'h1'), [label], label + ' heading'); if (p === 'books') await page.waitForSelector('#results'); else eq((await text(page, '.counts dd'))[0], COUNTS[label], label + ' count'); ok(await sideways(page) <= 0, label + ' sideways');
       if (p === 'films') { eq(await text(page, '.counts dt'), ['In all', 'Watchlist', 'Watched'], 'film statuses'); await shot(page, `films-${width}`); }
       await page.click(width === 390 ? '.topbar a' : '.brand'); await page.waitForSelector('.now');
     }
@@ -150,6 +150,85 @@ for (const width of [390, 1280]) scenario(`download ${width}`, async start => {
 });
 scenario('download fails cleanly', async start => { const { page, w } = await start({ hash: '#/settings', noXlsx: true }); await page.click('#dlBtn'); await page.waitForSelector('text=No file was made'); eq(w.writes, [], 'and the date isn\'t touched'); ok(await page.locator('#dlBtn').isEnabled(), 'can try again'); });
 scenario('download refuses missing rows', async start => { const w = makeFake(); const { page } = await start({ w, hash: '#/settings' }); await page.waitForSelector('text=3 months ago'); w.short = 'entries'; await page.click('#dlBtn'); await page.waitForSelector('text=rows of entries arrived'); eq(w.writes, [], 'date not touched'); });
+
+// Books: the section page, a book's page and logging, on a bigger made-up shelf
+const shelf = () => makeFake({ db: sample({ books: true }) });
+const rowOf = (w, t, title) => { const wk = w.db.works.find(x => x.title === title), en = w.db.entries.find(x => x.work === wk.row_id); return t === 'works' ? wk : t === 'entries' ? en : w.db[t].filter(x => x.entry === en.row_id); };
+const inBooks = async (start, o = {}) => { const s = await start({ w: shelf(), hash: '#/books', ...o }); await s.page.waitForSelector(o.at || '#results'); return s; };
+const line = (page, title) => page.locator('.rn', { hasText: title });
+const said = (page, t) => page.waitForSelector(`#toast :text("${t}")`);
+const openBook = async (page, title) => { await page.fill('.search input', title); await page.click(`#results a:has-text("${title}")`); await page.waitForSelector('.halves'); };
+const tap = (page, label) => page.click(`.field:has(.fl:text-is("${label}")) .val`);
+for (const width of [390, 1280]) scenario(`books: the whole job ${width}`, async start => {
+  const { page, w } = await start({ width, w: shelf() }); await ready(page);
+  await page.click((width === 390 ? '.tiles' : '.rail') + ' a[href="#/books"]'); await page.waitForSelector('#results');
+  ok(await sideways(page) <= 0, 'books sideways'); await shot(page, `books-${width}`); eq(w.writes, [], 'opening writes nothing');
+  await page.fill('.search input', 'doomsday carl'); eq(await text(page, '#results .pt'), ['Carl\'s Doomsday Scenario'], 'search finds it, words in any order'); ok(!(await page.locator('#bookTop').isVisible()), 'results come straight under the search'); eq(await page.evaluate(() => document.activeElement.type), 'search', 'still typing in the box');
+  await page.click('#results a'); await page.waitForSelector('.halves'); eq(await text(page, 'h1'), ['Carl\'s Doomsday Scenario'], 'opens the book'); eq(await page.title(), 'Carl\'s Doomsday Scenario · Entertainment Hub', 'tab title'); ok(await sideways(page) <= 0, 'book sideways'); await shot(page, `book-${width}`);
+  await tap(page, 'Pages'); await page.fill('.fe input', '370'); await page.press('.fe input', 'Enter'); await said(page, 'Pages saved');
+  const wk = rowOf(w, 'works', 'Carl\'s Doomsday Scenario'); eq([wk.pages, wk.locked], [370, ['pages']], 'saved, and marked as mine'); ok((await text(page, '.facts'))[0].includes('370 pages'), 'the page shows it'); eq(await page.evaluate(() => document.activeElement.getAttribute('data-f')), 'works:pages', 'back on the line I tapped');
+  await page.click('#toast button:has-text("Undo")'); await said(page, 'Undone'); eq([rowOf(w, 'works', 'Carl\'s Doomsday Scenario').pages, rowOf(w, 'works', 'Carl\'s Doomsday Scenario').locked], [364, []], 'undo puts both back');
+  await page.click('.strip a'); await page.waitForSelector('#results'); eq(await page.inputValue('.search input'), 'doomsday carl', 'back to the same search'); await page.fill('.search input', '');
+  const row = line(page, 'Masquerade'); await row.locator('input').fill('244'); await row.locator('button').click(); await said(page, 'Logged 24 pages');
+  const rd = rowOf(w, 'reads', 'The Butcher\'s Masquerade')[0]; eq(rd.current, 244, 'page moved'); const l = w.db.log[w.db.log.length - 1]; eq([l.date, l.read, l.amount, l.unit, l.reached, l.logged_at, l.source], ['2026-12-23', rd.row_id, 24, 'pages', 244, '2026-12-23T09:00:00', 'app'], 'the log row');
+  eq(w.writes[w.writes.length - 1].save.length, 2, 'page and log in one save'); ok((await row.innerText()).includes('page 244 of 708'), 'the line shows it'); eq(await row.locator('input').inputValue(), '', 'box cleared'); ok(await sideways(page) <= 0, 'still no sideways'); await page.click(width === 390 ? '.topbar a' : '.brand'); await page.waitForSelector('.now'); ok((await text(page, '.now')).join().includes('Page 244 of 708'), 'Home agrees');
+});
+scenario('books: reading now numbers', async start => {
+  const { page } = await inBooks(start);
+  const nums = async t => { const r = line(page, t); return (await r.locator('.fig').allInnerTexts()).map(x => x.trim()); };
+  eq(await nums('Masquerade'), ['488', '37', 'Wed 6 Jan'], 'new book: pages over days since started');       // 220 / 6 days; 488 / 36.7 = 14 days
+  eq(await nums('Long Haul'), ['300', '10', 'Fri 22 Jan'], 'long read: last 14 days, by page reached, not Kobo\'s totals');   // (300 - 160) / 14
+  eq(await nums('Piranesi'), ['204', '5', 'Wed 3 Feb'], 'a third'); eq(await line(page, 'Long Haul').locator('.bars').getAttribute('aria-label'), '570 pages in the last 14 days', 'bars leave out deleted entries');
+  eq((await text(page, '#bookTop section:nth-of-type(3) li a'))[0], '=HYPERLINK("http://x","<b>Tricky</b>")', 'recently finished, newest first');
+});
+scenario('books: logging rules', async start => {
+  const { page, w } = await inBooks(start); const row = line(page, 'Long Haul'), log = async v => { await row.locator('input').fill(v); await row.locator('input').press('Enter'); }, read = () => rowOf(w, 'reads', 'Long Haul')[0], logs = () => w.db.log.filter(l => l.read === read().row_id);
+  await log('abc'); await page.waitForSelector('text=Type the page you\'re on.'); await log('601'); await page.waitForSelector('text=This book has 600 pages'); eq(w.writes, [], 'nothing saved for a wrong page'); eq(await row.locator('input').inputValue(), '601', 'what I typed is kept');
+  await log('300'); await said(page, 'already on page 300'); eq(w.writes, [], 'the same page logs nothing');
+  await log('340'); await said(page, 'Logged 40 pages'); await log('330'); await said(page, 'back to page 330'); eq([read().current, logs().at(-1).amount, logs().at(-1).reached], [330, 30, 330], 'a slip is put right in the last entry');
+  const before = JSON.stringify(logs()); await log('200'); await said(page, 'back to page 200'); eq([read().current, JSON.stringify(logs()) === before], [200, true], 'going back further leaves the log alone'); await page.click('#toast button:has-text("Undo")'); await said(page, 'Undone'); eq(read().current, 330, 'undo');
+  ok(logs().every(l => l.amount >= 0), 'never negative pages');
+  await log('600'); await page.waitForSelector('text=That\'s the last page'); await page.click('.ask .chip:text-is("4.5")'); await shot(page, 'books-finish'); await page.click('.ask button:text-is("Finished")'); await said(page, 'Long Haul: Finished');
+  eq([read().status, read().finished, read().rating, rowOf(w, 'entries', 'Long Haul').status, rowOf(w, 'entries', 'Long Haul').rating], ['Finished', '2026-12-23', 4.5, 'Finished', 4.5], 'finished and rated together'); eq(await line(page, 'Long Haul').count(), 0, 'leaves Reading now'); eq((await text(page, '.recent a'))[0], 'Long Haul', 'joins recently finished');
+  await page.click('#toast button:has-text("Undo")'); await said(page, 'Undone'); eq([read().status, read().finished, read().rating, rowOf(w, 'entries', 'Long Haul').rating], ['Reading', null, null, null], 'undo finish');
+});
+scenario('books: two devices and a lost answer', async start => {
+  const { page, w } = await inBooks(start), row = line(page, 'Masquerade'), read = () => rowOf(w, 'reads', 'The Butcher\'s Masquerade')[0], n = w.db.log.length;
+  read().current = 260; await row.locator('input').fill('250'); await row.locator('button').click(); await said(page, 'changed since you opened it'); eq([read().current, w.db.log.length], [260, n], 'the other device\'s page is safe'); await page.waitForSelector('text=page 260 of 708'); eq(await row.locator('input').inputValue(), '250', 'my number is kept');
+  w.dropAnswer = true; await row.locator('input').fill('270'); await row.locator('button').click(); await said(page, 'may not have saved'); await page.waitForSelector('text=page 270 of 708'); await row.locator('button').click(); await said(page, 'already on page 270'); eq(w.db.log.length, n + 1, 'trying again never logs twice');
+  w.delay = 200; await row.locator('input').fill('280'); await row.locator('button').dblclick(); await said(page, 'Logged 10 pages').catch(() => {}); await page.waitForTimeout(900); eq(w.db.log.length, n + 2, 'a double tap logs once');
+});
+scenario('books: 07 not run yet', async start => { const w = shelf(); w.noSave = true; const { page } = await inBooks(start, { w }); await line(page, 'Masquerade').locator('input').fill('230'); await line(page, 'Masquerade').locator('button').click(); await said(page, 'run 07-save.sql'); eq(rowOf(w, 'reads', 'The Butcher\'s Masquerade')[0].current, 220, 'nothing changed'); });
+scenario('books: filters, sorts and list', async start => {
+  const { page, w } = await inBooks(start); const count = async () => (await text(page, '#results h2 small'))[0];
+  eq(await count(), '47', 'everything but Removed'); eq(await page.locator('.posters:not(.five) li').count(), 24, 'about 24'); await page.click('text=Show more'); eq(await page.locator('.posters:not(.five) li').count(), 47, 'show more');
+  await page.click('.chip:text-is("Read")'); eq(await count(), '33', 'Read includes a book being re-read'); await page.selectOption('select', 'title'); eq((await text(page, '#results .pt'))[0], 'Carl\'s Doomsday Scenario', 'by title'); ok((await text(page, '#results .ps')).some(x => x.includes('2×')), 're-reads marked');
+  await page.click('.chip:text-is("Reading list")'); eq(await count(), '11', 'reading list'); eq((await text(page, '#results .pt'))[0], 'Next Book', 'in my order'); await page.click('.chip:text-is("Owned")'); eq(await count(), '2', 'owned');
+  await page.click('.chip:text-is("Series")'); eq(await text(page, '.group h3'), ['Dungeon Crawler Carl'], 'series heading'); eq(await text(page, '#results .pt'), ['Carl\'s Doomsday Scenario', 'The Butcher\'s Masquerade'], 'in series order');
+  await page.click('.chip:text-is("All")'); await page.click('.chip:text-is("List")'); eq(await page.locator('.blist li').count(), 24, 'list'); ok(await sideways(page) <= 0, 'list sideways'); await page.fill('.search input', 'ENARD'); eq(await text(page, '.blist .bt'), ['Long Haul'], 'accents don\'t matter'); await page.fill('.search input', 'zzz'); await page.waitForSelector('text=Nothing here matches'); eq(w.writes, [], 'looking writes nothing');
+});
+scenario('books: status, rating and re-reads', async start => {
+  const { page, w } = await inBooks(start); await openBook(page, 'Next Book'); const st = async v => { await tap(page, 'Status'); await page.click(`.field.on .chip:text-is("${v}")`); await said(page, 'Next Book: ' + v); }, en = () => rowOf(w, 'entries', 'Next Book'), rd = () => rowOf(w, 'reads', 'Next Book').map(r => [r.status, r.started, r.finished]);
+  await st('Reading'); eq([en().status, en().tier, en().tier_order, rd()], ['Reading', null, null, [['Reading', '2026-12-23', null]]], 'starting a book starts a read and leaves the plan'); await page.click('#toast button:has-text("Undo")'); await said(page, 'Undone'); eq([en().status, en().tier, en().tier_order, rd()], ['To read', 'Next 10', 1, []], 'undo');
+  await st('Reading'); await page.fill('.logform input', '12'); await page.press('.logform input', 'Enter'); await said(page, 'Logged 12 pages'); eq(await text(page, '.loglist li'), ['23 Dec 26 12 pages, to page 12'], 'log on the page');
+  await st('Paused'); await st('Reading'); eq(rd().length, 1, 'pausing keeps the same read'); await st('DNF'); eq(rd(), [['DNF', '2026-12-23', '2026-12-23']], 'DNF closes it'); await st('Reading'); eq(rd().length, 2, 'going again is a new read');
+  await page.click('.strip a'); await openBook(page, 'Doomsday'); await tap(page, 'My rating'); await page.click('.field.on .chip:text-is("3.5")'); await said(page, 'Rated 3.5'); eq([rowOf(w, 'entries', 'Carl\'s Doomsday Scenario').rating, rowOf(w, 'reads', 'Carl\'s Doomsday Scenario').map(r => r.rating)], [3.5, [4, 3.5]], 'my rating is the last read\'s');
+  await page.click('[aria-label="Each read"] li:nth-child(2) .field:has-text("Rating") .val'); await page.click('.field.on .chip:text-is("2")'); await said(page, 'Rated 2'); eq([rowOf(w, 'entries', 'Carl\'s Doomsday Scenario').rating, rowOf(w, 'reads', 'Carl\'s Doomsday Scenario').map(r => r.rating)], [3.5, [2, 3.5]], 'an older read keeps its own');
+});
+scenario('books: the other details', async start => {
+  const { page, w } = await inBooks(start); await openBook(page, 'Piranesi'); const en = () => rowOf(w, 'entries', 'Piranesi'), cp = () => rowOf(w, 'copies', 'Piranesi').map(c => [c.format, c.lent, c.lent_to]);
+  await tap(page, 'Favourite'); await said(page, 'Favourite saved'); eq([en().favourite, en().favourite_on], [true, '2026-12-23'], 'favourite and its date');
+  await tap(page, 'Why'); await page.fill('.fe textarea', '<img src=x onerror=alert(1)>'); await page.click('.fe .btn'); await said(page, 'Why saved'); eq(en().why, '<img src=x onerror=alert(1)>', 'text is text'); eq(await page.locator('.field img').count(), 0, 'never HTML');
+  await tap(page, 'Copies'); await page.click('.field.on .chip:text-is("PDF")'); await said(page, 'PDF copy added'); await page.click('.field.on .chip:text-is("Physical")'); await said(page, 'Physical copy removed'); await page.click('#toast button:has-text("Undo")'); await said(page, 'Undone'); eq(cp(), [['Kobo', false, null], ['PDF', false, null], ['Physical', true, 'Sam']], 'undo brings the loan back too'); await page.click('.field.on >> text=Close');
+  await tap(page, 'Lent to'); await page.fill('.fe input', ''); await page.click('.fe .btn'); await said(page, 'back home'); eq(cp()[2], ['Physical', false, null], 'returned');
+  await tap(page, 'Tags'); await page.fill('.fe input', 'desert'); await page.press('.fe input', 'Enter'); await said(page, 'Tagged Desert'); eq(w.db.tags.length, 1, 'uses the tag I have'); await page.fill('.fe input', 'Houses'); await page.press('.fe input', 'Enter'); await said(page, 'Tagged Houses'); eq([w.db.tags.length, w.db.work_tags.filter(x => x.work === rowOf(w, 'works', 'Piranesi').row_id).length], [2, 2], 'a new tag'); await page.click('.field.on >> text=Cancel'); eq((await text(page, '.field:has(.fl:text-is("Tags")) .val'))[0], 'Desert, Houses', 'shown');
+  await tap(page, 'Title'); await page.fill('.fe input', ' '); await page.click('.fe .btn'); await page.waitForSelector('text=Title can\'t be empty'); await page.press('.fe input', 'Escape'); eq(await page.locator('.fe').count(), 0, 'Escape cancels'); await tap(page, 'Year'); await page.fill('.fe input', 'soon'); await page.click('.fe .btn'); await page.waitForSelector('text=Type a number'); await page.fill('.fe input', '2020'); await page.click('.fe .btn'); eq(await page.locator('.fe').count(), 0, 'the same value just closes');
+  await page.click('[aria-label="Each read"] li:nth-child(2) .field:has-text("Finished") .val'); await page.fill('.fe input', '2020-01-01'); await page.click('.fe .btn'); await page.waitForSelector('text=can\'t finish before it started'); await page.fill('.fe input', '2021-01-12'); await page.click('.fe .btn'); await said(page, 'Finished saved'); eq(rowOf(w, 'reads', 'Piranesi')[0].finished, '2021-01-12', 'a date put right');
+});
+scenario('books: opened straight from a link', async start => { const { page } = await start({ w: shelf(), hash: '#/books/1' }); await page.waitForSelector('.halves'); eq(await text(page, 'h1'), ['Piranesi'], 'the book'); await page.evaluate(() => { location.hash = '#/books/99999'; }); await page.waitForSelector('text=isn\'t in the hub'); });
+scenario('books: back to the same place', async start => { const { page } = await inBooks(start, { width: 390 }); await page.click('text=Show more'); await page.locator('#results li').nth(40).scrollIntoViewIfNeeded(); await page.waitForTimeout(150); const y = await page.evaluate(() => scrollY); await page.locator('#results li a').nth(40).click(); await page.waitForSelector('.halves'); eq(await page.evaluate(() => scrollY), 0, 'a book opens at the top'); await page.goBack(); await page.waitForSelector('#results'); ok(Math.abs(await page.evaluate(() => scrollY) - y) < 5, 'same place in the list'); });
+scenario('books: missing rows are an error', async start => { const w = shelf(); w.short = 'reads'; const { page } = await start({ w, hash: '#/books' }); await page.waitForSelector('text=rows of reads arrived'); eq(await page.locator('#results').count(), 0, 'no partial list'); w.short = null; await page.click('button:has-text("Try again")'); await page.waitForSelector('#results'); });
+scenario('books: sizes in between', async start => { const { page } = await inBooks(start, { width: 1280 }); for (const width of [320, 768, 900, 1024, 1160]) { await page.setViewportSize({ width, height: 800 }); ok(await sideways(page) <= 0, 'books at ' + width); } await openBook(page, 'Masquerade'); for (const width of [320, 768, 1024]) { await page.setViewportSize({ width, height: 800 }); ok(await sideways(page) <= 0, 'a book at ' + width); } });
 
 await Promise.all([1, 2, 3, 4].map(async () => { while (jobs.length) await jobs.shift()(); }));
 

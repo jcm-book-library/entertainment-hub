@@ -83,6 +83,8 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 - **Home:** a summary across all five. A fixed top (what I'm in the middle of, what's coming up this week), then three modules picked fresh each day from a pool (last finished, next up, on this day, a gem from the collection, a soundtrack pairing and more).
 - **Section pages:** one flat layout for all five, no tab menu inside. Header (colour, date, emblem), one toolbar (search, filters, Add), the watchlist or next up, recently finished, then everything (about 24, Show more). Posters by default, List for reading through words.
 - **Books, Reading now:** every current book on one compact line: ring with %, title, author, series position, page X of Y, pages to go, average a day, approximate finish, 14 days of bars, and an On page box with Log.
+- **Logging pages:** type the page reached and tap Log. A lower page corrects the last entry, or just moves the page when it goes back further; never negative pages. The last page offers Finished with a rating. Average a day and finish date follow Our Library's rule (pages reached over days since started, last 14 days for a longer read).
+- **Saving:** every change goes through `hub.save` (`supabase/07-save.sql`): all or nothing, refused if the value changed on another device, with Undo.
 - **Title page:** left is mine (status, progress, rating, each time through, copies, tags, why, notes); right is about the title (filled in, cover, Refresh details). A film shows its soundtrack album beside it with both ratings.
 - **Add:** search, pick the right match, choose status, tier, copies and tags. Manual entry when nothing matches. Barcode scanning for the stocktake.
 - **Insights:** one page per section, three General and three My library questions each, every chart opening with a question and a takeaway. An insight stays hidden until there's enough data.
@@ -144,11 +146,11 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 1. **Schema and Books migration:** done and locked (21 Dec).
 2. **Import the other four** from the archive sheets (section 5), with the film rating audit: done and locked (23 Dec).
 3. **Shell:** left menu, sign-in, themes, Home, Settings with Download: built (23 Dec). Buttons that need later steps (Add, Search, Log, Rate, Scan) and the phone quick screen arrive with step 4 or 5; Home's daily shuffle comes later.
-4. **Section pages and title pages** for all five, with Reading now and logging for books.
+4. **Section pages and title pages** for all five, with Reading now and logging for books. Books first (built 23 Dec), then Films, TV, Music and Games. Characters, Sides and story notes on a book's page come later.
 5. **`lookup` and Add**, then the Wednesday `refresh`.
 6. **Calibre covers.**
 7. **Insights and Goals.**
-8. Use both apps side by side for a week, then **switch the domain**.
+8. **Catch up the reading log:** a one-off copy of what Our Library has gained since the 21 Dec migration (real logging stays there until then; pages tried out in the hub are cleared first). Use both apps side by side for a week, then **switch the domain**.
 9. **After the move:** the disc and vinyl stocktake with barcode scanning, the gigs back catalogue from setlist.fm, Lego.
 10. **Family**, no sooner than six months.
 

@@ -30,7 +30,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-bottom:104px}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.45 Roboto,system-ui,sans-serif}
 h1,h2,h3,p,dl,dd,ul,ol{margin:0;padding:0}
 ul,ol{list-style:none}
@@ -62,7 +62,7 @@ button,input{font:inherit}
 .navlink[aria-current] small{color:var(--railfg)}
 .rail .foot{margin-top:auto}
 .topbar{display:none}
-main{flex:1;min-width:0;max-width:1180px;padding:36px 48px 56px}
+main{flex:1;min-width:0;max-width:1180px;padding:36px 48px 104px}
 main:focus{outline:none}
 
 /* Home */
@@ -115,6 +115,82 @@ main:focus{outline:none}
 .counts dt{font-size:14px;color:var(--soft)}
 .soon{padding:26px 0;color:var(--muted)}
 
+/* Section and title pages. --c on main is the section's colour. */
+.tint{color:var(--c)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:20px 0;border-bottom:1px solid var(--line)}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--field);border-radius:8px;padding:0 12px;min-height:44px;color:var(--soft)}
+.search:focus-within{outline:2px solid var(--accent)}
+.search input{flex:1;min-width:0;height:44px;background:none;border:0;color:var(--fg);font-size:16px;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;min-width:52px;padding:0 16px;border-radius:22px;border:1px solid var(--btnline);background:none;color:var(--fg);font-size:14px;font-weight:500;cursor:pointer}
+.chip:hover{background:var(--field)}
+.chip[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.headrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:12px}
+.headrow h2,#bookTop h2,.halves h2{font-size:20px;font-weight:500;margin:0}
+#bookTop .block>h2{margin-bottom:12px}
+.headrow small{font-size:14px;font-weight:400;color:var(--muted)}
+.viewby{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px;color:var(--soft)}
+.viewby select{height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font:inherit;padding:0 10px}
+.rn{display:grid;grid-template-columns:46px minmax(0,1fr) 56px 66px 88px 108px 216px;gap:6px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line);font-size:14px}
+.rnhead{border:0;padding:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rnhead span:last-child{padding-left:4px}
+.rnring .ring{position:relative;margin:0;width:46px;height:46px;justify-content:center;font-size:11px;font-weight:700;color:var(--fg)}
+.rnring svg{position:absolute;inset:0;width:46px;height:46px}
+.rnbook{display:flex;flex-direction:column;gap:3px;min-width:0}
+a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
+a.ttl:hover,.recent a:hover,.blist a:hover,.next a:hover{text-decoration:underline}
+.bars{display:flex;align-items:flex-end;gap:2px;height:22px}
+.bars i{width:6px;border-radius:1px;background:var(--btnline)} .bars i.on{background:var(--c)}
+.logform{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.logform label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.logform input{width:76px;height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font-size:16px;text-align:center}
+.logform .btn{flex:1;min-width:110px}
+.bad{flex:1 0 100%;font-size:13px;color:var(--fg)}
+.ask{grid-column:2/-1;display:flex;flex-direction:column;gap:12px;padding:8px 0 6px}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 14px}
+.posters.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 18px}
+.posters li{min-width:0}
+.posters a{display:flex;flex-direction:column;gap:5px;text-decoration:none;color:var(--fg)}
+.posters.five .cover{font-size:16px;padding:12px}
+.pw{position:relative}.pw .n{position:absolute;left:8px;top:8px;min-width:28px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.72);color:#fff;text-align:center;font-size:16px;pointer-events:none}
+.pt{font-size:13px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.ps{font-size:12px;color:var(--soft)}
+.recent li,.blist li{display:grid;grid-template-columns:100px minmax(0,2fr) minmax(0,1fr) 70px;gap:4px 16px;align-items:center;min-height:46px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.recent a,.blist a{font-weight:500;overflow-wrap:anywhere}
+.recent .d,.recent .who,.ba,.bf,.loglist .d{color:var(--soft)}
+.recent .score,.recent li>:last-child{justify-content:flex-end}
+.blist li{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 80px 90px}
+.blist small{color:var(--muted)}
+.group{padding-bottom:22px}.group h3{font-size:15px;font-weight:500;color:var(--c);margin-bottom:10px}
+.showmore{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:24px;font-size:13px}
+.strip.slim{min-height:72px}.strip.slim a{display:flex;align-items:center;min-height:44px;color:var(--c);text-decoration:none;font-size:14px;font-weight:500}
+.hero{display:flex;gap:36px;padding:32px 0;border-bottom:1px solid var(--line)}
+.hero>.cover{flex:0 0 200px;align-self:flex-start;font-size:24px;padding:16px;border-radius:6px}
+.htext{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.htext h1{font-size:40px;line-height:1.05;overflow-wrap:anywhere}
+.facts{color:var(--soft)}.facts a{color:var(--c)}
+.stats{display:flex;flex-wrap:wrap;gap:12px 32px}
+.stats dt{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stats dd{font-size:30px;font-weight:700;line-height:1.2}.stats small{font-size:16px;font-weight:400;color:var(--muted)}
+.now1{display:flex;flex-direction:column;gap:12px}.now1 .logform{max-width:280px}
+.halves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
+.halves section{padding:26px 0 14px}.halves h2{margin-bottom:8px}
+.field{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 14px;border-top:1px solid var(--line);font-size:14px}
+.fl{color:var(--muted);padding:12px 0}
+.fv{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.val{width:100%;min-height:44px;padding:11px 8px;margin:0 -8px;border:0;border-radius:6px;background:none;color:var(--fg);text-align:left;cursor:pointer;white-space:pre-line;overflow-wrap:anywhere}
+.val:hover{background:var(--field)}.val.none{color:var(--muted)}
+.fe{padding:8px 0 12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.fe .bad{flex:none}
+.fe form{width:100%;display:flex;flex-direction:column;gap:10px}
+.fe input,.fe textarea{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font:inherit;font-size:16px;padding:9px 12px;color-scheme:dark}
+.times h3{font-size:14px;font-weight:500;color:var(--c);padding:12px 0 8px}
+.loglist li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+#toast{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 16px;pointer-events:none;z-index:5}
+.toastin{pointer-events:auto;display:flex;align-items:center;gap:18px;max-width:560px;padding:4px 18px;border-radius:12px;background:var(--surface);color:var(--railfg);border:1px solid var(--current);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14px}
+.toastin span{padding:8px 0;overflow-wrap:anywhere;min-width:0}.toastin .textbtn{color:var(--railfg);font-weight:700;min-width:44px}.toastin .x{text-decoration:none;font-weight:400}
+
 /* Settings */
 .set{padding:26px 0 30px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .set:last-child{border-bottom:0}
@@ -143,14 +219,15 @@ main:focus{outline:none}
 .signbox .msg{min-height:1.45em;color:var(--soft)}
 .signalt{display:flex;flex-wrap:wrap;gap:0 24px}
 
-@media (max-width:1000px) and (min-width:760px){ main{padding:32px 28px 48px} .now{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:1150px) and (min-width:760px){ .rnhead{display:none} .rn{grid-template-columns:46px repeat(3,minmax(0,1fr)) 108px 216px} .rnbook{grid-column:2/-1} .rn .fig:nth-of-type(2){grid-column:2} .rn .fig::after{content:' ' attr(data-l);color:var(--muted)} .halves{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:1000px) and (min-width:760px){ main{padding:32px 28px 104px} .now{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:759px){
   #app{display:block}
   .rail{display:none}
   .topbar{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 20px 0}
   .topbar a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:14px;font-weight:500}
   .topbar a:first-child{font-size:18px}
-  main{padding:8px 20px calc(40px + env(safe-area-inset-bottom))}
+  main{padding:8px 20px calc(104px + env(safe-area-inset-bottom))}
   .pagehead{padding-bottom:16px}
   .pagehead h1{font-size:26px}
   .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:18px 0 24px;border-bottom:1px solid var(--line)}
@@ -165,6 +242,21 @@ main:focus{outline:none}
   .fin{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
   .fin .cover{font-size:14px;padding:8px}
   .strip{padding:0 18px;min-height:96px}
+  .chip{padding:0 14px}
+  .rnhead{display:none}
+  .rn{grid-template-columns:46px repeat(3,minmax(0,1fr));gap:12px}
+  .rnbook,.rn .ask{grid-column:2/-1} .rn .ask{grid-column:1/-1}
+  .rn .fig{display:flex;flex-direction:column;font-size:15px} .rn .fig::after{content:attr(data-l);font-size:12px;color:var(--muted)}
+  .rn .fig:nth-of-type(2){grid-column:2}
+  .rn .bars{grid-column:1/-1} .rn .bars i{flex:1;width:auto}
+  .rn .logform{grid-column:1/-1} .rn .logform input{flex:1}
+  .posters{grid-template-columns:repeat(3,minmax(0,1fr))} .posters.five{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px} .posters.five .cover{font-size:13px;padding:8px}
+  .recent li,.blist li{grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:10px 0}
+  .recent .d{grid-row:2;grid-column:1;font-size:13px} .recent a{grid-row:1;grid-column:1} .recent .who{grid-row:3;grid-column:1/-1;font-size:13px} .recent li>:last-child{grid-row:1;grid-column:2}
+  .ba{grid-row:2;grid-column:1;font-size:13px} .bt{grid-row:1;grid-column:1} .br{grid-row:1;grid-column:2;text-align:right} .bf{grid-row:2;grid-column:2;font-size:13px}
+  .hero{gap:18px;padding:20px 0;flex-wrap:wrap} .hero>.cover{flex:0 0 96px;font-size:13px;padding:8px} .htext{flex:1 1 200px;gap:10px}
+  .htext h1{font-size:28px} .stats{gap:8px 22px} .stats dd{font-size:24px} .now1 .logform{max-width:none} .now1 .logform input{flex:1}
+  .halves{grid-template-columns:minmax(0,1fr)} .field,.loglist li{grid-template-columns:104px minmax(0,1fr)}
   .counts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .themes{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -179,6 +271,7 @@ try { const t = localStorage.getItem('hub-theme'); if (t) document.documentEleme
   <nav class="rail" aria-label="Main" id="rail"></nav>
   <div class="topbar"><a href="#/" class="cond">The Hub</a><a href="#/settings">Settings</a></div>
   <main id="main" tabindex="-1"></main>
+  <div id="toast" role="status"></div>
 </div>
 <script>
 'use strict';
@@ -341,7 +434,7 @@ const sb = {
     const body = await res.json().catch(() => null);
     if (!res.ok) {
       if (body && body.code === 'PGRST106') throw fail('Supabase isn\'t sharing the hub tables yet. In Supabase: Integrations, Data API, Settings, Exposed schemas: add hub, then Save.');
-      throw fail((body && body.message) || `Supabase had a problem (HTTP ${res.status}).`);
+      throw fail((body && body.message) || `Supabase had a problem (HTTP ${res.status}).`, body && body.code);
     }
     const total = Number((res.headers.get('Content-Range') || '').split('/')[1]);
     return { rows: body || [], total: Number.isFinite(total) ? total : null };
@@ -373,9 +466,9 @@ async function pool(items, width, fn) {
 }
 
 /* ---------- what Home and the menu need ---------- */
-const state = { data: null, error: '', loading: null, at: 0, run: 0, saved: null };
-const WORK_COLS = 'row_id,id,kind,title,creators,year,release_date,next_air,pages,hours_main,cover,where_to_find';
-const ENTRY_COLS = 'row_id,work,status,tier,tier_order,rating,hooked,cant_find';
+const state = { data: null, raw: null, lib: null, libLoading: null, fullLoading: null, saves: 0, error: '', loading: null, at: 0, run: 0, saved: null };
+const WORK_COLS = 'row_id,id,kind,title,creators,year,release_date,next_air,pages,hours_main,cover,where_to_find,series,series_num';
+const ENTRY_COLS = 'row_id,work,status,tier,tier_order,stage,rating,hooked,cant_find,added';
 async function fetchHome() {
   const from = iso(plusDays(0)), to = iso(plusDays(7));
   const [works, entries, open, done, dates, last] = await Promise.all([
@@ -386,9 +479,13 @@ async function fetchHome() {
     sb.all('release_dates', `select=row_id,work,kind,date&date=gte.${from}&date=lte.${to}`),
     sb.api('settings?select=value&key=eq.lastDownload')
   ]);
-  return shape({ works, entries, open, done: done.rows, dates, last: last.rows[0] && last.rows[0].value, from, to });
+  return { works, entries, open, done: done.rows, dates, last: last.rows[0] && last.rows[0].value, from, to };
 }
 function shape(d) {
+  if (state.lib) {                                              // every read is here, with anything just saved
+    const reads = state.lib.reads;
+    d = { ...d, open: reads.filter(r => r.status === 'Reading'), done: reads.filter(r => r.status === 'Finished' && r.finished).sort((a, b) => b.finished.localeCompare(a.finished) || b.row_id - a.row_id) };
+  }
   const work = new Map(d.works.map(w => [w.row_id, w]));
   const items = d.entries.filter(e => e.status !== 'Removed' && work.has(e.work)).map(e => ({ ...e, w: work.get(e.work) }));
   const byEntry = new Map(items.map(e => [e.row_id, e])), byWork = new Map(items.map(e => [e.work, e]));
@@ -416,25 +513,31 @@ function shape(d) {
   const next = [];                                              // one from each section in turn
   for (let i = 0; next.length < 5 && queues.some(q => q[i]); i++) for (const q of queues) if (q[i] && next.length < 5) next.push(q[i]);
 
-  return { counts, total: items.length, now, coming: [...coming.values()].sort((a, b) => a.date.localeCompare(b.date)), finished, next, lastDownload: d.last || '' };
+  return { items, counts, total: items.length, now, coming: [...coming.values()].sort((a, b) => a.date.localeCompare(b.date)), finished, next, lastDownload: d.last || '' };
 }
 function load() {
   if (state.loading) return state.loading;
   const run = state.run;
   return state.loading = (async () => {
-    let data = null, err = null;
-    try { data = await fetchHome(); } catch (e) { err = e; }
+    let raw = null, lib = null, err = null;
+    try {
+      for (let at = -1; at !== state.saves;) {                  // something saved while this was on its way: ask again
+        at = state.saves; [raw, lib] = await Promise.all([fetchHome(), state.lib || route() === 'books' ? fetchLib() : null]);
+        if (run !== state.run) return;
+      }
+    } catch (e) { err = e; }
     if (run !== state.run) return;                              // signed out while this was on its way
     state.loading = null;
     if (err && err.code === 'signin') { signedOut('You\'ve been signed out. Sign in again to carry on.'); return; }
     if (err) { state.error = err.message || 'Something went wrong.'; }
-    else { state.data = data; state.error = ''; state.at = Date.now(); }
+    else { state.raw = raw; if (lib) { state.lib = lib; state.libLoading = null; } state.data = shape(raw); state.error = ''; state.at = Date.now(); }
     draw();
   })();
 }
 
 /* ---------- pages ---------- */
-const route = () => { const p = location.hash.replace(/^#\/?/, ''); return p === 'settings' || SECTIONS.some(s => s.path === p) ? p : ''; };
+const titleId = () => { const m = /^#\/books\/(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
+const route = () => { const p = titleId() ? 'books' : location.hash.replace(/^#\/?/, ''); return p === 'settings' || SECTIONS.some(s => s.path === p) ? p : ''; };
 function drawRail() {
   const at = route(), d = state.data;
   const link = (path, label, kind) => h('li', null, h('a', { class: 'navlink', href: '#/' + path, 'aria-current': at === path && 'page', c: kind },
@@ -447,9 +550,19 @@ function drawRail() {
 function draw() {
   if ($('app').hidden) return;
   drawRail();
-  const at = route(), sec = SECTIONS.find(s => s.path === at);
-  document.title = (at ? (sec ? sec.label : 'Settings') + ' · ' : '') + 'Entertainment Hub';
-  $('main').replaceChildren(...(at === 'settings' ? settingsPage() : sec ? sectionPage(sec) : homePage()).filter(Boolean));
+  const at = route(), sec = SECTIONS.find(s => s.path === at), id = titleId(), book = id && state.data && bookAt(id);
+  document.title = (at ? (book ? book.w.title : sec ? sec.label : 'Settings') + ' · ' : '') + 'Entertainment Hub';
+  $('main').style.setProperty('--c', sec ? `var(--${sec.kind})` : 'var(--fg)');
+  keepFocus(() => $('main').replaceChildren(...(at === 'settings' ? settingsPage() : id ? titlePage(sec, id) : at === 'books' ? booksPage(sec) : sec ? sectionPage(sec) : homePage()).filter(Boolean)));
+}
+/* Redraw without losing the cursor: whatever has data-f and was in use is found again afterwards. */
+function keepFocus(redraw) {
+  const a = document.activeElement, key = a && a.getAttribute && a.getAttribute('data-f'); let sel = null;
+  try { if (key && a.selectionStart != null) sel = [a.selectionStart, a.selectionEnd]; } catch (e) {}
+  redraw();
+  if (!key || document.activeElement === a) return;
+  const b = [...$('main').querySelectorAll('[data-f]')].find(x => x.getAttribute('data-f') === key);
+  if (b) { b.focus({ preventScroll: true }); try { if (sel) b.setSelectionRange(...sel); } catch (e) {} }
 }
 function notice() {
   if (state.error) return h('div', { class: 'note', role: 'alert' }, h('span', null, (state.data ? 'Couldn\'t refresh. ' : 'Couldn\'t load your data. ') + state.error),
@@ -490,7 +603,7 @@ function homePage() {
     block('In progress', !d.now.length ? h('p', { class: 'quiet' }, 'Nothing on the go.') : h('div', null,
       h('ul', { class: 'now' }, shown.map(x => {
         const w = x.e.w, p = progressOf(x);
-        return h('li', { c: w.kind }, cover(w), h('div', { class: 'txt' }, h('span', { class: 'kind' }, SEC[w.kind].one), h('span', { class: 'ttl' }, w.title),
+        return h('li', { c: w.kind }, cover(w), h('div', { class: 'txt' }, h('span', { class: 'kind' }, SEC[w.kind].one), w.kind === 'book' ? bookLink(w, 'ttl') : h('span', { class: 'ttl' }, w.title),
           p.text && h('span', { class: 'sub' }, p.text), p.part != null && ring(p.part)));
       })),
       d.now.length > shown.length && h('button', { class: 'textbtn more', onclick: () => { showAllNow = true; draw(); } }, `Show ${d.now.length - shown.length} more`))),
@@ -501,22 +614,418 @@ function homePage() {
     block('Last 5 finished', !d.finished.length ? h('p', { class: 'quiet' }, 'Nothing finished with a date yet.') :
       h('ul', { class: 'fin' }, d.finished.map(({ e, r }) => {
         const w = e.w, score = r.rating != null ? r.rating : e.rating;
-        return h('li', { c: w.kind }, cover(w), h('span', { class: 'kind' }, SEC[w.kind].one), h('span', { class: 'ttl' }, w.title + (w.kind === 'tv' && r.season != null ? ` · S${r.season}` : '')),
+        return h('li', { c: w.kind }, cover(w), h('span', { class: 'kind' }, SEC[w.kind].one), w.kind === 'book' ? bookLink(w, 'ttl') : h('span', { class: 'ttl' }, w.title + (w.kind === 'tv' && r.season != null ? ` · S${r.season}` : '')),
           h('span', { class: 'score' }, score != null && h('span', null, h('b', null, String(Number(score))), '/' + SEC[w.kind].scale), e.hooked === true && h('span', { class: 'hooked' }, 'HOOKED')));
       }))),
     block('Next up', !d.next.length ? h('p', { class: 'quiet' }, 'Nothing in your Next 10 yet.') :
-      h('ol', { class: 'next' }, d.next.map(e => h('li', { c: e.w.kind }, h('i', { 'aria-hidden': 'true' }), h('b', null, e.w.title),
+      h('ol', { class: 'next' }, d.next.map(e => h('li', { c: e.w.kind }, h('i', { 'aria-hidden': 'true' }), h('b', null, e.w.kind === 'book' ? bookLink(e.w) : e.w.title),
         h('span', null, SEC[e.w.kind].one + (e.cant_find ? ' · Can\'t find it' : e.w.where_to_find ? ' · ' + e.w.where_to_find : ''))))))
   ];
 }
+const sectionHead = s => h('div', { class: 'strip', c: s.kind }, h('div', null, h('p', null, shortDay(new Date())), h('h1', { class: 'cond' }, s.label)), svg(s.emblem));
 function sectionPage(s) {
   const d = state.data, c = d && d.counts[s.kind];
-  return [h('div', { class: 'strip', c: s.kind }, h('div', null, h('p', null, shortDay(new Date())), h('h1', { class: 'cond' }, s.label)), svg(s.emblem)),
+  return [sectionHead(s),
     notice(), waiting(),
     c && h('dl', { class: 'counts' }, h('div', null, h('dt', null, 'In all'), h('dd', null, n0(c.total))),
       s.statuses.filter(x => c.by[x]).map(x => h('div', null, h('dt', null, x), h('dd', null, n0(c.by[x]))))),
-    h('p', { class: 'soon' }, 'Coming in step 4: the full page, with search, posters and everything in the section.')];
+    h('p', { class: 'soon' }, 'Coming next: the full page, with search, posters and everything in the section.')];
 }
+/* ---------- saving ----------
+   Every change goes through hub.save (supabase/07-save.sql): all of it or none, and only if what was there is still there.
+   A change is { op, table, id, set, was, ref }. Undo sends the opposite. */
+const rowsOf = name => (state.lib && state.lib[name]) || (state.raw && state.raw[name]) || [];
+const rowById = (name, id) => rowsOf(name).find(r => r.row_id === id);
+function upd(table, row, set) {
+  const was = {};
+  for (const k of Object.keys(set)) { if (row[k] === undefined) throw fail(`Couldn't read ${k} yet. Try again in a moment.`); was[k] = row[k]; }
+  return { op: 'update', table, id: row.row_id, set, was };
+}
+const ins = (table, set, ref) => ({ op: 'insert', table, set, ...(ref ? { ref } : {}) });
+const bare = row => Object.fromEntries(Object.entries(row).filter(([k]) => !['row_id', 'user_id', 'updated_at'].includes(k)));
+const del = (table, row) => ({ op: 'delete', table, id: row.row_id, was: bare(row) });
+const filled = (op, ids) => ({ ...op.set, ...Object.fromEntries(Object.entries(op.ref || {}).map(([k, n]) => [k, ids[n]])) });
+const opposite = (ops, ids) => ops.map((o, i) => o.op === 'update' ? { ...o, set: o.was, was: o.set } : o.op === 'insert' ? { op: 'delete', table: o.table, id: ids[i], was: filled(o, ids) } : { op: 'insert', table: o.table, set: o.was }).reverse();
+/* The same change on the copy in memory, so the page is right without loading everything again. */
+function applyOps(ops, ids) {
+  ops.forEach((o, i) => {
+    const rows = rowsOf(o.table);
+    if (o.op === 'update') { const r = rows.find(x => x.row_id === o.id); if (r) Object.assign(r, o.set); }
+    else if (o.op === 'insert') rows.push({ row_id: ids[i], ...(BLANK[o.table] || {}), ...filled(o, ids) });
+    else { const k = rows.findIndex(x => x.row_id === o.id); if (k >= 0) rows.splice(k, 1); }
+  });
+  state.saves++;
+  state.data = shape(state.raw);
+}
+const BLANK = { reads: { started: null, finished: null, rating: null, current: null, season: null, hours: null }, copies: { edition: null, wanted: false, lent: false, lent_to: null, lent_on: null } };
+let saveQueue = Promise.resolve();
+/* build() gives the changes, worked out at the moment they are sent, or null for nothing to do. */
+function save(build, said, after, isUndo) {
+  const run = state.run, key = ui.edit && ui.edit.key;
+  return saveQueue = saveQueue.then(async () => {
+    if (run !== state.run) return;
+    try {
+      const ops = build(); if (!ops || !ops.length) { draw(); return; }
+      const ids = (await sb.api('rpc/save', { method: 'POST', body: { changes: ops } })).rows;
+      if (run !== state.run) return;
+      if (!Array.isArray(ids) || ids.length !== ops.length) throw fail('Supabase gave an odd answer, so check this saved.');
+      applyOps(ops, ids);
+      if (after) after();
+      toast(typeof said === 'function' ? said() : said, isUndo ? null : () => save(() => opposite(ops, ids), 'Undone.', null, true));
+    } catch (e) {
+      if (run !== state.run) return;
+      if (e.code === 'signin') { signedOut('You\'ve been signed out. Sign in again to carry on.'); return; }
+      toast(e.code === 'PT409' ? 'That has changed since you opened it, so nothing was saved. Here\'s the latest.'
+        : e.code === 'PGRST202' ? 'Saving isn\'t switched on yet. In Supabase, open the SQL Editor and run 07-save.sql.'
+        : e.code === 'offline' ? 'Couldn\'t reach Supabase, so that may not have saved. Check the page below before trying again.'
+        : 'Not saved. ' + (e.message || 'Something went wrong.'));
+      if (e.code !== 'PGRST202') load();
+    }
+    draw();
+    if (key && !ui.edit && (!document.activeElement || document.activeElement === document.body)) { const b = $('main').querySelector(`[data-f="${key}"]`); if (b) b.focus({ preventScroll: true }); }
+  });
+}
+let toastTimer = 0;
+function toast(msg, undo) {
+  clearTimeout(toastTimer);
+  const t = $('toast'); if (!msg) { t.replaceChildren(); return; }
+  t.replaceChildren(h('div', { class: 'toastin' }, h('span', null, msg), undo && h('button', { class: 'textbtn', onclick: () => { t.replaceChildren(); undo(); } }, 'Undo'),
+    h('button', { class: 'textbtn x', 'aria-label': 'Close message', onclick: () => toast('') }, '✕')));
+  toastTimer = setTimeout(() => toast(''), undo ? 20000 : 12000);
+}
+
+/* ---------- Books: the numbers ---------- */
+const RATINGS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+const today = () => iso(new Date());
+const num = v => v == null || v === '' ? null : Number(v);
+const cleanText = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const niceDate = s => { const d = fromIso(s); return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${pad(d.getFullYear() % 100)}`; };
+const books = () => state.data.items.filter(e => e.w.kind === 'book');
+const bookAt = id => state.data.items.find(e => e.w.kind === 'book' && e.w.id === id);
+const when = r => r.finished || r.started || '';
+const readsOf = e => rowsOf('reads').filter(r => r.entry === e.row_id).sort((a, b) => when(b).localeCompare(when(a)) || b.row_id - a.row_id);
+const openRead = (e, st = ['Reading']) => readsOf(e).filter(r => st.includes(r.status)).sort((a, b) => (b.started || '').localeCompare(a.started || '') || b.row_id - a.row_id)[0];
+const lastDone = e => readsOf(e).find(r => r.status === 'Finished');
+/* Log rows that count, newest first. Deleted entries from Our Library stay in the table marked "deleted". */
+const logOf = ids => rowsOf('log').filter(l => ids.includes(l.read) && l.unit === 'pages' && l.source !== 'deleted' && Number(l.amount) > 0).sort((a, b) => b.date.localeCompare(a.date) || b.row_id - a.row_id);
+function pageOn(r) {
+  if (!r) return 0;
+  return num(r.current) != null ? num(r.current) : Math.max(0, ...logOf([r.row_id]).map(l => num(l.reached) || 0));
+}
+/* Our Library's pace: pages of this book over the days since it was started, days off included; only the last 14 days
+   of a longer read. It goes by page numbers reached, because Kobo's day totals run high. */
+function pace(e, r) {
+  const page = pageOn(r), of = num(e.w.pages), win = iso(plusDays(-13)), log = r ? logOf([r.row_id]) : [], t = today();
+  let from = win, base = 0;
+  if (r && r.started && r.started >= win && r.started <= t) from = r.started;
+  else {
+    const before = log.filter(l => l.date < win).map(l => num(l.reached) || 0);
+    base = Math.max(0, ...before) || Math.max(0, page - log.filter(l => l.date >= win).reduce((a, l) => a + Number(l.amount), 0));
+  }
+  const days = Math.round((plusDays(0) - fromIso(from)) / 864e5) + 1, rate = Math.max(0, page - base) / days, left = of ? Math.max(0, of - page) : null;
+  const byDay = new Map(); for (const l of log) byDay.set(l.date, (byDay.get(l.date) || 0) + Number(l.amount));
+  return { page, of, left, rate, finish: left != null && left > 0 && rate > 0 ? plusDays(Math.ceil(left / rate)) : null, bars: Array.from({ length: 14 }, (_, i) => byDay.get(iso(plusDays(i - 13))) || 0) };
+}
+const avgText = rate => rate <= 0 ? '–' : rate < 1 ? '<1' : n0(Math.round(rate));
+const finishText = d => !d ? '–' : (d - plusDays(0)) / 864e5 > 300 ? `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}` : shortDay(d);
+
+/* ---------- Books: what each action changes ---------- */
+function logPages(e, typed) {
+  const page = Number(String(typed).trim()), of = num(e.w.pages);
+  const no = m => { ui.logMsg = { entry: e.row_id, msg: m }; draw(); };
+  if (!/^\d+$/.test(String(typed).trim()) || page < 1) return no('Type the page you\'re on.');
+  if (of && page > of) return no(`This book has ${n0(of)} pages. If that's wrong, change it on the book's page.`);
+  if (page > 100000) return no('That\'s more pages than a book can have.');
+  ui.logMsg = null; let said = '';
+  return save(() => {
+    const r = openRead(e), d = new Date(), was = pageOn(r), entry = amount => ({ date: iso(d), amount, unit: 'pages', reached: page, logged_at: `${iso(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`, source: 'app' });
+    const pages = n => `${n0(n)} page${n === 1 ? '' : 's'}`;
+    if (r && page === was) { toast(`You're already on page ${n0(page)}.`); delete ui.page[e.row_id]; return null; }
+    if (!r) { said = `Logged ${pages(page)} of ${e.w.title}.`; return [ins('reads', { entry: e.row_id, status: 'Reading', started: iso(d), current: page }), ins('log', entry(page), { read: 0 })]; }
+    if (page > was) { said = `Logged ${pages(page - was)} of ${e.w.title}.`; return [upd('reads', r, { current: page }), ins('log', { ...entry(page - was), read: r.row_id })]; }
+    /* Lower than before: a slip in the last entry is put right; going further back only moves the page. Never negative pages. */
+    said = `${e.w.title} is back to page ${n0(page)}.`;
+    const last = logOf([r.row_id])[0], ops = [upd('reads', r, { current: page })];
+    if (last && num(last.reached) === was && page >= was - Number(last.amount)) ops.push(upd('log', last, { amount: page - (was - Number(last.amount)), reached: page }));
+    return ops;
+  }, () => said, () => { delete ui.page[e.row_id]; });
+}
+function setStatus(e, status, rating) {
+  return save(() => {
+    const row = rowById('entries', e.row_id), t = today(), of = num(e.w.pages); if (row.status === status) return null;
+    const r = openRead(e, ['Reading']) || openRead(e, ['Paused']), ent = { status }, ops = [];
+    if (!['Want', 'To read'].includes(status) && row.tier) Object.assign(ent, { tier: null, tier_order: null });
+    if (status !== 'Want' && row.stage) ent.stage = null;
+    if (rating != null) ent.rating = rating;
+    ops.push(upd('entries', row, ent));
+    if (status === 'Reading') ops.push(r ? upd('reads', r, { status }) : ins('reads', { entry: e.row_id, status, started: t }));
+    else if (status === 'Finished') {
+      const set = { status, finished: t, ...(of ? { current: of } : {}), ...(rating != null ? { rating } : {}) };
+      ops.push(r ? upd('reads', r, set) : ins('reads', { entry: e.row_id, ...set }));
+    } else if (r) ops.push(upd('reads', r, status === 'DNF' ? { status, finished: t } : { status: 'Paused' }));
+    return ops.filter(o => o.op !== 'update' || Object.keys(o.set).some(k => o.set[k] !== o.was[k]));
+  }, `${e.w.title}: ${status}.`, () => { ui.edit = null; });
+}
+/* My rating is the rating of the last time through, so the two are kept the same. */
+const rate = (e, rating, r) => save(() => {
+  const last = lastDone(e), read = r ? rowById('reads', r.row_id) : last, ops = [];
+  if (read && num(read.rating) !== rating) ops.push(upd('reads', read, { rating }));
+  if ((!r || (last && last.row_id === r.row_id)) && num(rowById('entries', e.row_id).rating) !== rating) ops.push(upd('entries', rowById('entries', e.row_id), { rating }));
+  return ops;
+}, rating == null ? 'Rating cleared.' : `Rated ${rating} out of 5.`, () => { ui.edit = null; });
+/* A detail about the book that I change is marked as mine (locked), so the weekly refresh never overwrites it. */
+const saveField = (e, f, value, was) => save(() => {
+  const row = rowById(f.table, f.table === 'works' ? e.w.row_id : e.row_id), set = { [f.k]: value };
+  if (value === was) return null;
+  if (f.k === 'favourite') set.favourite_on = value ? today() : null;
+  if (f.k === 'tier' && !value) set.tier_order = null;
+  if (f.table === 'works' && !(row.locked || []).includes(f.k)) set.locked = [...(row.locked || []), f.k];
+  const op = upd(f.table, row, set); op.was[f.k] = was;           // what was on the screen, not what has arrived since
+  return [op];
+}, `${f.label} saved.`, () => { ui.edit = null; });
+
+/* ---------- Books: loading ---------- */
+async function fetchLib() {
+  const [reads, copies] = await Promise.all([sb.all('reads', 'select=row_id,entry,status,started,finished,rating,current,season,hours'), sb.all('copies')]);
+  const open = reads.filter(r => r.status === 'Reading' && r.season == null && r.hours == null).map(r => r.row_id), chunks = [];
+  for (let i = 0; i < open.length; i += 100) chunks.push(open.slice(i, i + 100));
+  const log = (await pool(chunks, 3, ids => sb.all('log', `select=${LOG_COLS}&read=in.(${ids})`))).flat();
+  return { reads, copies, log, tags: [], work_tags: [], series: [], full: new Set() };
+}
+const LOG_COLS = 'row_id,read,date,amount,unit,reached,logged_at,source';
+function needLib() {
+  if (state.lib || state.libLoading || !state.data || state.error) return;
+  const run = state.run, mine = state.libLoading = (async () => {
+    let lib = null, err = null; try { lib = await fetchLib(); } catch (e) { err = e; }
+    if (run !== state.run || state.libLoading !== mine) return;
+    state.libLoading = null;
+    if (err && err.code === 'signin') { signedOut('You\'ve been signed out. Sign in again to carry on.'); return; }
+    if (err) state.error = err.message || 'Something went wrong.'; else { state.lib = lib; state.data = shape(state.raw); }
+    draw();
+  })();
+}
+/* Everything about one book, the first time its page is opened. */
+function needFull(e) {
+  const lib = state.lib; if (!lib || lib.full.has(e.w.row_id) || state.fullLoading === e.w.row_id || state.error) return;
+  const run = state.run, work = state.fullLoading = e.w.row_id;
+  (async () => {
+    let err = null;
+    try {
+      for (let again = true; again;) {
+        const at = state.saves, ids = readsOf(e).map(r => r.row_id);
+        const [w, en, log, tags, wt, ser] = await Promise.all([sb.all('works', `select=*&row_id=eq.${work}`), sb.all('entries', `select=*&row_id=eq.${e.row_id}`),
+          ids.length ? sb.all('log', `select=${LOG_COLS}&read=in.(${ids})`) : [], sb.all('tags', 'select=row_id,name'), sb.all('work_tags', `select=row_id,work,tag&work=eq.${work}`),
+          e.w.series ? sb.all('series', `select=row_id,series,wiki&series=eq.${encodeURIComponent(e.w.series)}`) : []]);
+        if (run !== state.run || lib !== state.lib) { if (state.fullLoading === work) state.fullLoading = null; if (run === state.run) draw(); return; }
+        again = at !== state.saves; if (again) continue;          // something was saved meanwhile: ask again
+        if (!w[0] || !en[0]) throw fail('This book is no longer in the hub.');
+        Object.assign(rowById('works', work), w[0]); Object.assign(rowById('entries', e.row_id), en[0]);
+        lib.log = lib.log.filter(l => !ids.includes(l.read)).concat(log); lib.tags = tags;
+        lib.work_tags = lib.work_tags.filter(x => x.work !== work).concat(wt); lib.series = lib.series.filter(s => s.series !== e.w.series).concat(ser);
+        lib.full.add(work); state.data = shape(state.raw);
+      }
+    } catch (x) { err = x; }
+    if (run !== state.run) return;
+    if (state.fullLoading === work) state.fullLoading = null;
+    if (err && err.code === 'signin') { signedOut('You\'ve been signed out. Sign in again to carry on.'); return; }
+    if (err) state.error = err.message || 'Something went wrong.';
+    draw();
+  })();
+}
+
+/* ---------- Books: the section page ---------- */
+const newUi = () => ({ q: '', filter: 'All', sort: {}, list: false, shown: 24, page: {}, notYet: new Set(), rating: {}, logMsg: null, edit: null, logShown: 8, open: {} });
+let ui = newUi();
+const bookHref = w => '#/books/' + w.id;
+const bookLink = (w, cls, text) => h('a', { class: cls, href: bookHref(w) }, text || w.title);
+const scoreText = v => v == null ? null : h('span', { class: 'score' }, h('b', null, String(Number(v))), '/5');
+const magnifier = () => svg('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>');
+const FILTERS = ['All', 'Read', 'Reading list', 'Owned', 'Series'];
+const SORTS = { finished: 'Last finished', rating: 'My rating', title: 'Title', added: 'Recently added', plan: 'My order' };
+const byTitle = (a, b) => a.sortKey.localeCompare(b.sortKey);
+/* One line of facts per book, worked out once per draw. */
+function bookFacts() {
+  const reads = new Map(), owned = new Set(rowsOf('copies').filter(c => !c.wanted).map(c => c.entry));
+  for (const r of rowsOf('reads')) if (r.status === 'Finished') { const x = reads.get(r.entry) || { n: 0, last: '' }; x.n++; if ((r.finished || '') > x.last) x.last = r.finished; reads.set(r.entry, x); }
+  return books().map(e => { const x = reads.get(e.row_id) || { n: 0, last: '' }; return { ...e, times: x.n, last: x.last, owned: owned.has(e.row_id), sortKey: cleanText(e.w.title).replace(/^(the|a|an) /, ''), find: cleanText([e.w.title, e.w.creators, e.w.series].join(' ')) }; });
+}
+const sortNow = () => ui.sort[ui.filter] || (ui.filter === 'Reading list' ? 'plan' : 'finished');
+function pick(all) {
+  const words = cleanText(ui.q).split(' ').filter(Boolean), f = ui.filter;
+  const out = all.filter(e => (f === 'All' || (f === 'Read' && (e.times || e.status === 'Finished')) || (f === 'Reading list' && ['Want', 'To read'].includes(e.status)) || (f === 'Owned' && e.owned) || (f === 'Series' && e.w.series)) && words.every(w => e.find.includes(w)));
+  const tier = e => ({ 'Next 10': 0, 'This year': 1, 'One day': 2 })[e.tier] ?? (e.status === 'To read' ? 3 : 4), ord = v => v == null ? Infinity : Number(v), less = (a, b) => a === b ? 0 : a < b ? -1 : 1;
+  const by = { finished: (a, b) => b.last.localeCompare(a.last), rating: (a, b) => (b.rating ?? -1) - (a.rating ?? -1), title: () => 0, added: (a, b) => (b.added || '').localeCompare(a.added || '') || b.w.id - a.w.id, plan: (a, b) => tier(a) - tier(b) || less(ord(a.tier_order), ord(b.tier_order)) }[sortNow()];
+  return out.sort(f === 'Series' ? (a, b) => cleanText(a.w.series).localeCompare(cleanText(b.w.series)) || less(ord(a.w.series_num), ord(b.w.series_num)) || byTitle(a, b) : (a, b) => by(a, b) || byTitle(a, b));
+}
+function bookBar(n, label) {
+  const p = pace(n.e, n.r), max = Math.max(...p.bars, 1), sum = p.bars.reduce((a, b) => a + b, 0);
+  return h('span', { class: 'bars', role: 'img', 'aria-label': `${n0(sum)} pages in the last 14 days` }, p.bars.map(v => { const b = h('i', { class: v ? 'on' : null }); b.style.height = v ? Math.max(3, Math.round(v / max * 22)) + 'px' : '2px'; return b; }));
+}
+function logForm(e, r) {
+  const bad = ui.logMsg && ui.logMsg.entry === e.row_id ? ui.logMsg.msg : '', id = 'pg' + e.row_id;
+  return h('form', { class: 'logform', novalidate: true, onsubmit: ev => { ev.preventDefault(); logPages(e, ev.target.page.value); } },
+    h('label', { for: id }, 'On page'), h('input', { id, name: 'page', type: 'text', inputmode: 'numeric', autocomplete: 'off', 'data-f': id, 'aria-label': `Page reached in ${e.w.title}`, 'aria-invalid': bad && 'true', 'aria-describedby': bad && id + 'm', placeholder: String(pageOn(r) || ''), value: ui.page[e.row_id] || null, oninput: ev => { ui.page[e.row_id] = ev.target.value; } }),
+    h('button', { class: 'btn', type: 'submit', 'aria-label': `Log ${e.w.title}` }, 'Log'), bad && h('p', { class: 'bad', id: id + 'm', role: 'alert' }, bad));
+}
+function finishAsk(e, r) {
+  if (!r || !num(e.w.pages) || pageOn(r) < num(e.w.pages) || ui.notYet.has(e.row_id)) return null;
+  const now = ui.rating[e.row_id];
+  return h('div', { class: 'ask' }, h('p', null, 'That\'s the last page. Finished it? Give it a rating if you like.'),
+    chips(RATINGS.map(v => [v, String(v)]), now, v => { ui.rating[e.row_id] = now === v ? null : v; draw(); }, 'Rating', 'fin' + e.row_id),
+    h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => setStatus(e, 'Finished', ui.rating[e.row_id] ?? null) }, 'Finished'), h('button', { class: 'textbtn', onclick: () => { ui.notYet.add(e.row_id); draw(); } }, 'Not yet')));
+}
+const chips = (opts, now, pickIt, label, key) => h('div', { class: 'chips', role: 'group', 'aria-label': label }, opts.map(([v, t]) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(v === now), 'data-f': `${key}:${v}`, onclick: () => pickIt(v) }, t)));
+const seriesText = w => w.series ? w.series + (w.series_num != null ? ` #${Number(w.series_num)}` : '') : '';
+function readingNow() {
+  const now = state.data.now.filter(x => x.e.w.kind === 'book').map(x => ({ e: x.e, r: openRead(x.e) }));
+  return h('section', { class: 'block', 'aria-label': 'Reading now' }, h('div', { class: 'headrow' }, h('h2', null, 'Reading now'), h('span', { class: 'quiet' }, `${now.length} book${now.length === 1 ? '' : 's'}`)),
+    !now.length ? h('p', { class: 'quiet' }, 'Nothing on the go. Open a book and set its status to Reading.') : [
+      h('div', { class: 'rn rnhead', 'aria-hidden': 'true' }, ['', 'Book', 'To go', 'Avg a day', 'Finish', 'Last 14 days', 'On page'].map(t => h('span', null, t))),
+      h('ul', null, now.map(n => {
+        const w = n.e.w, p = pace(n.e, n.r), s = seriesText(w);
+        return h('li', { class: 'rn' }, h('span', { class: 'rnring' }, p.of ? ring(p.page / p.of) : null),
+          h('div', { class: 'rnbook' }, bookLink(w, 'ttl'), h('span', { class: 'sub' }, w.creators && w.creators + ' · ', s && h('span', { class: 'tint' }, s), s && ' · ', p.of ? `page ${n0(p.page)} of ${n0(p.of)}` : p.page ? `page ${n0(p.page)}` : 'not started')),
+          h('span', { class: 'fig', 'data-l': 'to go' }, h('b', null, p.left == null ? '–' : n0(p.left))), h('span', { class: 'fig', 'data-l': 'a day' }, h('b', null, avgText(p.rate))), h('span', { class: 'fig', 'data-l': 'finish' }, h('b', null, finishText(p.finish))),
+          bookBar(n), logForm(n.e, n.r), finishAsk(n.e, n.r));
+      }))]);
+}
+function posters(list, numbered) {
+  return h('ul', { class: 'posters' + (numbered ? ' five' : '') }, list.map((e, i) => h('li', null, h('a', { href: bookHref(e.w), 'aria-label': e.w.title + (e.w.creators ? ', ' + e.w.creators : '') + (e.rating != null ? `, rated ${Number(e.rating)} out of 5` : '') }, h('div', { class: 'pw' }, cover(e.w), numbered && h('b', { class: 'n cond' }, i + 1)),
+    h('span', { class: 'pt' }, e.w.title), h('span', { class: 'ps' }, numbered ? e.w.creators || '' : [e.rating != null ? `${Number(e.rating)}/5` : e.status, e.times > 1 && `${e.times}×`].filter(Boolean).join(' · '))))));
+}
+const listRows = list => h('ul', { class: 'blist' }, list.map(e => h('li', null, h('span', { class: 'bt' }, bookLink(e.w), e.times > 1 && h('small', null, ` ${e.times}×`)), h('span', { class: 'ba' }, e.w.creators || ''), h('span', { class: 'br' }, scoreText(e.rating) || e.status), h('span', { class: 'bf' }, e.last ? niceDate(e.last) : ''))));
+/* Search, a filter or a sort redraws only this part, so typing is never interrupted. */
+function results() {
+  const all = pick(bookFacts()), shown = all.slice(0, ui.shown), show = ui.list ? listRows : l => posters(l), groups = [];
+  if (ui.filter === 'Series') for (const e of shown) { const g = groups[groups.length - 1]; if (g && cleanText(g.name) === cleanText(e.w.series)) g.list.push(e); else groups.push({ name: e.w.series, list: [e] }); }
+  const refresh = fn => () => { fn(); drawResults(); };
+  return [h('div', { class: 'headrow' }, h('h2', null, ui.q.trim() ? 'Found' : ui.filter === 'All' ? 'All books' : ui.filter, ' ', h('small', { role: 'status' }, n0(all.length))),
+    h('div', { class: 'viewby' }, ui.filter !== 'Series' && h('label', null, 'Sort ', (() => { const s = h('select', { 'data-f': 'sort', onchange: ev => { ui.sort[ui.filter] = ev.target.value; ui.shown = 24; drawResults(); } }, Object.entries(SORTS).filter(([k]) => k !== 'plan' || ui.filter === 'Reading list').map(([k, t]) => h('option', { value: k }, t))); s.value = sortNow(); return s; })()),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Show as' }, [[false, 'Posters'], [true, 'List']].map(([v, t]) => h('button', { class: 'chip', 'data-f': 'view' + t, 'aria-pressed': String(ui.list === v), onclick: refresh(() => { ui.list = v; }) }, t))))),
+    !all.length ? h('p', { class: 'quiet' }, ui.q.trim() ? `Nothing here matches “${ui.q.trim()}”${ui.filter === 'All' ? '' : ' in ' + ui.filter}.` : 'Nothing here yet.') : groups.length ? groups.map(g => h('div', { class: 'group' }, h('h3', null, g.name), show(g.list))) : show(shown),
+    all.length > shown.length && h('div', { class: 'showmore' }, h('span', { class: 'quiet' }, `Showing ${n0(shown.length)} of ${n0(all.length)}`), h('button', { class: 'btn', 'data-f': 'more', onclick: refresh(() => { ui.shown += 24; }) }, 'Show more'))].flat().filter(Boolean);
+}
+function drawResults() {
+  const plain = !ui.q.trim() && ui.filter === 'All';
+  keepFocus(() => { $('results').replaceChildren(...results()); });
+  $('bookTop').hidden = !plain;
+}
+function booksPage(s) {
+  const head = sectionHead(s);
+  if (!state.data || !state.lib) { needLib(); return [head, notice(), !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading…')]; }
+  const items = books(), wait = items.filter(e => e.tier === 'Next 10' && s.wait.includes(e.status)).sort((a, b) => (a.tier_order ?? 1e9) - (b.tier_order ?? 1e9) || a.w.title.localeCompare(b.w.title)).slice(0, 10);
+  const of = new Map(items.map(e => [e.row_id, e])), done = rowsOf('reads').filter(r => r.status === 'Finished' && r.finished && of.has(r.entry)).sort((a, b) => b.finished.localeCompare(a.finished) || b.row_id - a.row_id).slice(0, 5);
+  const plain = !ui.q.trim() && ui.filter === 'All';
+  return [head, notice(),
+    h('div', { class: 'tools' }, h('label', { class: 'search' }, magnifier(), h('input', { type: 'search', 'data-f': 'q', 'aria-label': 'Search books, authors or series', placeholder: 'Search books, authors or series', value: ui.q, oninput: ev => { ui.q = ev.target.value; ui.shown = 24; drawResults(); } })),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Show' }, FILTERS.map(f => h('button', { class: 'chip', 'data-f': 'filter' + f, 'aria-pressed': String(ui.filter === f), onclick: () => { ui.filter = f; ui.shown = 24; draw(); } }, f)))),
+    h('div', { id: 'bookTop', hidden: !plain }, readingNow(),
+      h('section', { class: 'block', 'aria-label': 'Next 10' }, h('h2', null, 'Next 10'), wait.length ? posters(wait, true) : h('p', { class: 'quiet' }, 'Nothing in your Next 10 yet. Open a book on your reading list and set its plan.')),
+      h('section', { class: 'block', 'aria-label': 'Recently finished' }, h('h2', null, 'Recently finished'), !done.length ? h('p', { class: 'quiet' }, 'Nothing finished with a date yet.') : h('ul', { class: 'recent' }, done.map(r => { const e = of.get(r.entry); return h('li', null, h('span', { class: 'd' }, niceDate(r.finished)), bookLink(e.w), h('span', { class: 'who' }, e.w.creators || ''), scoreText(r.rating ?? e.rating) || h('span')); })))),
+    h('section', { class: 'block', id: 'results', 'aria-label': 'Books' }, results())];
+}
+
+/* ---------- Books: a book's page ---------- */
+const pairs = a => a.map(x => [x, x]), waiting_ = e => ['Want', 'To read'].includes(e.status);
+const MINE = [
+  { k: 'status', label: 'Status', table: 'entries', opts: () => pairs(SEC.book.statuses), go: (e, v) => setStatus(e, v) },
+  { k: 'rating', label: 'My rating', table: 'entries', opts: e => [...RATINGS.map(v => [v, String(v)]), ...(e.rating != null ? [[null, 'Clear']] : [])], go: (e, v) => rate(e, v), show: v => `${Number(v)}/5` },
+  { k: 'tier', label: 'Plan', table: 'entries', when: waiting_, opts: e => [...pairs(['Next 10', 'This year', 'One day']), ...(e.tier ? [[null, 'None']] : [])] },
+  { k: 'stage', label: 'Want stage', table: 'entries', when: e => e.status === 'Want', opts: e => [...pairs(['Inbox', 'Download', 'Buy', 'Borrow']), ...(e.stage ? [[null, 'None']] : [])] },
+  { k: 'favourite', label: 'Favourite', table: 'entries', flag: true },
+  { k: 'copies', label: 'Copies', special: true }, { k: 'tags', label: 'Tags', special: true },
+  { k: 'why', label: 'Why', table: 'entries', long: true }, { k: 'recommended_by', label: 'Recommended by', table: 'entries' },
+  { k: 'buy_link', label: 'Buy link', table: 'entries', when: e => e.status === 'Want', link: true }, { k: 'buy_shop', label: 'Shop', table: 'entries', when: e => e.status === 'Want' },
+  { k: 'notes', label: 'Notes', table: 'entries', long: true }];
+const ABOUT = [
+  { k: 'title', label: 'Title', must: true }, { k: 'creators', label: 'Author' }, { k: 'series', label: 'Series' }, { k: 'series_num', label: 'Number in series', num: 'any' }, { k: 'pages', label: 'Pages', num: 'whole', min: 1 }, { k: 'year', label: 'Year', num: 'whole' },
+  { k: 'type', label: 'Type', opts: () => pairs(['Book', 'Graphic novel', 'Comic']) }, { k: 'form', label: 'Form' }, { k: 'genre', label: 'Genre' }, { k: 'publisher', label: 'Publisher' }, { k: 'isbn', label: 'ISBN' }, { k: 'award', label: 'Award winner', flag: true }, { k: 'synopsis', label: 'Synopsis', long: true }].map(f => ({ ...f, table: 'works' }));
+const editOf = key => ui.edit && ui.edit.key === key ? ui.edit : null;
+const startEdit = (key, was) => { ui.edit = { key, was: was ?? null, draft: was == null ? '' : String(was), msg: '' }; draw(); const f = $('main').querySelector(`[data-f="${key}:in"]`) || $('main').querySelector(`.field.on .chip[aria-pressed=true], .field.on .chip`); if (f) f.focus(); clearOfToast(); };
+/* Keep an open editor, Save button included, above the message bar. */
+const clearOfToast = () => { const f = $('main').querySelector('.field.on'); if (f) f.scrollIntoView({ block: 'nearest' }); };
+const stopEdit = () => { const key = ui.edit && ui.edit.key; ui.edit = null; draw(); const b = key && $('main').querySelector(`[data-f="${key}"]`); if (b) b.focus(); };
+const longText = (key, v) => v.length > 600 && !ui.open[key] ? v.slice(0, 600).trimEnd() + '…' : v;
+/* A line you can tap: the value, or the editor once tapped. */
+function line(key, label, shown, was, editor, extra) {
+  const ed = editOf(key);
+  return h('div', { class: 'field' + (ed ? ' on' : ''), onkeydown: ed && (ev => { if (ev.key === 'Escape') { ev.stopPropagation(); stopEdit(); } }) }, h('span', { class: 'fl' }, label),
+    ed ? h('div', { class: 'fe' }, editor(ed)) : h('div', { class: 'fv' }, h('button', { class: 'val' + (shown == null ? ' none' : ''), 'data-f': key, 'aria-label': `${label}: ${shown == null ? 'not set' : String(shown).slice(0, 200)}. Change`, onclick: () => startEdit(key, was) }, shown == null ? 'Add' : longText(key, String(shown))), extra));
+}
+const doneBtn = () => h('button', { class: 'textbtn', type: 'button', onclick: stopEdit }, 'Close');
+function typed(ed, { type = 'text', long, mode, max, list, onsave }) {
+  const key = ed.key, attrs = { name: 'v', 'data-f': key + ':in', 'aria-label': 'New value', autocomplete: 'off', inputmode: mode, max, list, oninput: ev => { ed.draft = ev.target.value; }, 'aria-invalid': ed.msg && 'true' };
+  const input = long ? h('textarea', { ...attrs, rows: 6 }) : h('input', { type, ...attrs }); input.value = ed.draft;
+  return h('form', { novalidate: true, onsubmit: ev => { ev.preventDefault(); ed.msg = onsave(ed.draft.trim()) || ''; if (ed.msg) { draw(); clearOfToast(); } } }, input, ed.msg && h('p', { class: 'bad', role: 'alert' }, ed.msg), h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'submit' }, 'Save'), h('button', { class: 'textbtn', type: 'button', onclick: stopEdit }, 'Cancel')));
+}
+function field(e, f) {
+  if (f.when && !f.when(e)) return null;
+  if (f.k === 'copies') return copiesLine(e); if (f.k === 'tags') return tagsLine(e);
+  const row = f.table === 'works' ? e.w : e, v = row[f.k] === '' ? null : row[f.k], raw = row[f.k], key = f.table + ':' + f.k;
+  if (f.flag) return h('div', { class: 'field' }, h('span', { class: 'fl' }, f.label), h('div', { class: 'fv' }, h('button', { class: 'val' + (v ? '' : ' none'), 'data-f': key, 'aria-pressed': String(!!v), 'aria-label': f.label, onclick: () => saveField(e, f, !v, raw) }, v ? 'Yes' : 'No')));
+  const shown = v == null ? null : f.show ? f.show(v) : f.num ? String(Number(v)) : v, https = f.link && /^https:\/\//.test(v || '');
+  return line(key, f.label, shown, raw, ed => f.opts ? [chips(f.opts(e), v ?? undefined, x => x === v ? stopEdit() : f.go ? f.go(e, x) : saveField(e, f, x, raw), f.label, key), doneBtn()]
+    : typed(ed, { long: f.long, mode: f.num === 'whole' ? 'numeric' : f.num ? 'decimal' : null, onsave: t => {
+      let x = t || null;
+      if (f.must && !x) return `${f.label} can't be empty.`;
+      if (f.num && x != null) { if (!(f.num === 'whole' ? /^-?\d{1,6}$/ : /^\d{1,5}(\.\d+)?$/).test(x)) return 'Type a number.'; x = Number(x); if (f.min != null && x < f.min) return `That has to be ${f.min} or more.`; }
+      if (f.link && x && !/^https:\/\//.test(x)) return 'Links start with https://';
+      if (x === (ed.was === '' ? null : ed.was)) { stopEdit(); return ''; }
+      saveField(e, f, x, ed.was); } }),
+    [https && h('a', { href: v, target: '_blank', rel: 'noopener noreferrer' }, 'Open ↗'), typeof v === 'string' && v.length > 600 && h('button', { class: 'textbtn', onclick: () => { ui.open[key] = !ui.open[key]; draw(); } }, ui.open[key] ? 'Show less' : 'Show all')]);
+}
+function copiesLine(e) {
+  const mine = rowsOf('copies').filter(c => c.entry === e.row_id), have = mine.filter(c => !c.wanted), name = c => c.format || 'A copy', lent = have.find(c => c.lent), physical = lent || have.find(c => /physical/i.test(c.format || ''));
+  const kinds = [...new Set(['Kobo', 'PDF', 'Physical', ...have.map(c => c.format).filter(Boolean)])], has = k => have.filter(c => (c.format || '').toLowerCase() === k.toLowerCase());
+  const shown = [...have.map(c => name(c) + (c.lent ? ` (lent${c.lent_to ? ' to ' + c.lent_to : ''})` : '')), ...mine.filter(c => c.wanted).map(c => 'want ' + name(c))].join(', ') || null;
+  return [line('copies', 'Copies', shown, null, () => [h('div', { class: 'chips', role: 'group', 'aria-label': 'Copies' }, kinds.map(k => h('button', { class: 'chip', type: 'button', 'data-f': 'copies:' + k, 'aria-pressed': String(!!has(k).length),
+    onclick: () => { const c = has(k)[0]; save(() => [c ? del('copies', c) : ins('copies', { entry: e.row_id, format: k })], c ? `${k} copy removed.` : `${k} copy added.`); } }, k))), doneBtn()]),
+    physical && line('lent', 'Lent to', physical.lent ? physical.lent_to || 'Someone' : null, physical.lent_to, ed => typed(ed, { onsave: t => {
+      if (t === (physical.lent ? physical.lent_to || '' : '') && (t || !physical.lent)) { stopEdit(); return ''; }
+      save(() => [upd('copies', physical, { lent: !!t, lent_to: t || null, lent_on: t ? today() : null })], t ? `Lent to ${t}.` : 'Marked as back home.', () => { ui.edit = null; }); } }))];
+}
+function tagsLine(e) {
+  const all = rowsOf('tags'), mine = rowsOf('work_tags').filter(x => x.work === e.w.row_id).map(x => ({ x, name: (all.find(t => t.row_id === x.tag) || {}).name })).filter(t => t.name).sort((a, b) => a.name.localeCompare(b.name));
+  return line('tags', 'Tags', mine.map(t => t.name).join(', ') || null, null, ed => [mine.length ? h('div', { class: 'chips' }, mine.map(t => h('button', { class: 'chip', type: 'button', 'aria-label': `Remove ${t.name}`, onclick: () => save(() => [del('work_tags', t.x)], `${t.name} removed.`) }, t.name + ' ✕'))) : null,
+    h('datalist', { id: 'tagList' }, all.filter(t => !mine.some(m => m.x.tag === t.row_id)).map(t => h('option', { value: t.name }))),
+    typed(ed, { list: 'tagList', onsave: t => {
+      if (!t) return 'Type a tag, or Cancel.'; if (mine.some(m => m.name.toLowerCase() === t.toLowerCase())) return 'It already has that tag.';
+      const tag = all.find(x => x.name.toLowerCase() === t.toLowerCase());
+      save(() => tag ? [ins('work_tags', { work: e.w.row_id, tag: tag.row_id })] : [ins('tags', { name: t }), ins('work_tags', { work: e.w.row_id }, { tag: 0 })], `Tagged ${tag ? tag.name : t}.`, () => { ed.draft = ''; ed.msg = ''; }); } })]);
+}
+function readLines(e) {
+  const list = readsOf(e); if (!list.length) return h('p', { class: 'quiet' }, 'Not started yet. Set the status to Reading to begin.');
+  return h('ul', { class: 'times' }, list.map(r => {
+    const date = (k, label) => line(`read${r.row_id}:${k}`, label, r[k] ? niceDate(r[k]) : null, r[k], ed => typed(ed, { type: 'date', max: today(), onsave: t => {
+      const v = t || null; if (v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > today())) return 'Pick a day up to today.';
+      const a = k === 'started' ? v : r.started, b = k === 'finished' ? v : r.finished; if (a && b && a > b) return 'It can\'t finish before it started.';
+      if (v === ed.was) { stopEdit(); return ''; }
+      save(() => { const op = upd('reads', r, { [k]: v }); op.was[k] = ed.was; return [op]; }, `${label} saved.`, () => { ui.edit = null; }); } }));
+    const key = `read${r.row_id}:rating`;
+    return h('li', null, h('h3', null, r.status), date('started', 'Started'), ['Finished', 'DNF'].includes(r.status) && date('finished', r.status === 'DNF' ? 'Stopped' : 'Finished'),
+      ['Finished', 'DNF'].includes(r.status) && line(key, 'Rating', r.rating != null ? `${Number(r.rating)}/5` : null, r.rating, () => [chips([...RATINGS.map(v => [v, String(v)]), ...(r.rating != null ? [[null, 'Clear']] : [])], num(r.rating) ?? undefined, v => v === num(r.rating) ? stopEdit() : rate(e, v, r), 'Rating', key), doneBtn()]));
+  }));
+}
+function titlePage(s, id) {
+  const bar = h('div', { class: 'strip slim' }, h('a', { href: '#/' + s.path }, '← ' + s.label), svg(s.emblem.replace('width="72" height="72"', 'width="44" height="44"')));
+  if (!state.data || !state.lib) { needLib(); return [bar, notice(), !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading…')]; }
+  const e = bookAt(id); if (!e) return [bar, notice(), h('p', { class: 'loading' }, 'That book isn\'t in the hub.')];
+  needFull(e);
+  const w = e.w, full = state.lib.full.has(w.row_id), r = openRead(e), reads = readsOf(e), done = reads.filter(x => x.status === 'Finished').length, p = pace(e, r), log = logOf(reads.map(x => x.row_id));
+  const wiki = (rowsOf('series').find(x => x.series === w.series) || {}).wiki, stat = (label, big, small) => h('div', null, h('dt', null, label), h('dd', null, big, h('small', null, small)));
+  return [bar, notice(),
+    h('div', { class: 'hero' }, cover(w), h('div', { class: 'htext' }, h('h1', { class: 'cond' }, w.title),
+      h('p', { class: 'facts' }, [w.creators, w.series && h('span', null, w.series_num != null && `Book ${Number(w.series_num)} of `, h('a', { href: '#/books', onclick: () => { Object.assign(ui, { q: w.series, filter: 'Series', shown: 24 }); scrolls['#/books'] = 0; } }, w.series)), w.pages && `${n0(w.pages)} pages`, w.year && String(w.year), w.award && '🏆 Award winner'].filter(Boolean).flatMap((x, i) => i ? [' · ', x] : [x]), /^https:\/\//.test(wiki || '') && [' · ', h('a', { href: wiki, target: '_blank', rel: 'noopener noreferrer' }, 'Series wiki ↗')]),
+      h('dl', { class: 'stats' }, stat('My rating', e.rating != null ? String(Number(e.rating)) : '–', '/5'), r && stat('Page', n0(p.page), p.of ? ` of ${n0(p.of)}` : ''), stat('Read', String(done), done === 1 ? ' time' : ' times')),
+      e.status === 'Reading' && h('div', { class: 'now1' }, h('p', { class: 'sub' }, [p.left != null && `${n0(p.left)} to go`, p.rate > 0 && `${avgText(p.rate)} a day`, p.finish && `finish about ${finishText(p.finish)}`].filter(Boolean).join(' · ')), logForm(e, r), finishAsk(e, r)))),
+    !full ? !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading the rest…') : h('div', { class: 'halves' },
+      h('div', null, h('section', { 'aria-label': 'Your book' }, h('h2', null, 'Your book'), MINE.map(f => field(e, f)).flat()),
+        h('section', { 'aria-label': 'Each read' }, h('h2', null, 'Each read'), readLines(e)),
+        h('section', { 'aria-label': 'Reading log' }, h('h2', null, 'Reading log'), !log.length ? h('p', { class: 'quiet' }, 'No pages logged.') : h('ul', { class: 'loglist' }, log.slice(0, ui.logShown).map(l => { const to = num(l.reached), n = Number(l.amount); return h('li', null, h('span', { class: 'd' }, niceDate(l.date)), h('span', null, `${n0(n)} page${n === 1 ? '' : 's'}` + (to ? `, to page ${n0(to)}` : ''))); })),
+          log.length > ui.logShown && h('button', { class: 'textbtn', onclick: () => { ui.logShown += 30; draw(); } }, `Show more of ${n0(log.length)}`))),
+      h('div', null, h('section', { 'aria-label': 'About this book' }, h('h2', null, 'About this book'), ABOUT.map(f => field(e, f)))))];
+}
+
 const dl = { busy: false, msg: '' };
 function settingsPage() {
   const d = state.data;
@@ -725,22 +1234,31 @@ function signedIn() {
 }
 function signedOut(msg) {
   if (state.saved) URL.revokeObjectURL(state.saved.url);
-  Object.assign(state, { data: null, error: '', loading: null, at: 0, run: state.run + 1, saved: null });
-  Object.assign(dl, { busy: false, msg: '' }); showAllNow = false;
+  Object.assign(state, { data: null, raw: null, lib: null, libLoading: null, fullLoading: null, error: '', loading: null, at: 0, run: state.run + 1, saved: null });
+  Object.assign(dl, { busy: false, msg: '' }); showAllNow = false; ui = newUi(); scrolls = {}; toast('');
   $('main').replaceChildren(); $('rail').replaceChildren(); document.title = 'Entertainment Hub';
   $('app').hidden = true; $('sign').hidden = false;
   Object.assign(sign, { step: 'email', msg: msg || '', busy: false }); drawSign();
 }
 
 /* ---------- start ---------- */
-window.addEventListener('hashchange', () => { if ($('app').hidden) return; draw(); window.scrollTo(0, 0); $('main').focus({ preventScroll: true }); });
+/* Coming back from a book returns to the same place in the list; anything else starts at the top. */
+let at = location.hash, scrolls = {};
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.addEventListener('scroll', () => { if (at === location.hash) scrolls[at] = window.scrollY; }, { passive: true });
+window.addEventListener('hashchange', () => {
+  const back = /^#\/books\/\d+$/.test(at) && location.hash === '#/books'; at = location.hash;
+  if ($('app').hidden) return;
+  Object.assign(ui, { edit: null, logMsg: null, logShown: 8, open: {} });
+  draw(); window.scrollTo(0, back ? scrolls[at] || 0 : 0); $('main').focus({ preventScroll: true });
+});
 /* Signed in or out in another tab or app. */
 window.addEventListener('storage', e => {
   if (e.key === 'hub-theme' && e.newValue) { document.documentElement.dataset.theme = e.newValue; paintBar(); if (route() === 'settings') draw(); }
   if (e.key !== SB.sesKey && e.key !== null) return;
   if (sb.signedIn()) { if ($('app').hidden) signedIn(); } else if (!$('app').hidden) signedOut('Signed out.');
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden && Date.now() - state.at > 5 * 60e3) load(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden && !ui.edit && Date.now() - state.at > 5 * 60e3) load(); });
 paintBar();
 const linkError = sb.fromRedirect();
 if (sb.signedIn()) signedIn(); else signedOut(linkError);
