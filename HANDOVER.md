@@ -4,7 +4,8 @@ Last rewritten: 23 Dec 2026. **Rewrite this file at the end of each session; don
 
 ## Where things stand
 - **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`). Our Library is still the live app until the switch (SPEC section 9).
-- **Step 3, the shell, is built** (`app.html`): menu, sign-in, four themes, Home, Settings with Download. Tested only against a fake Supabase: **the first real sign-in, counts and download are still to be checked by the owner.**
+- **Step 3, the shell, is merged and live** (`app.html`): menu, sign-in, four themes, Home, Settings with Download. The owner has checked sign-in, counts, themes and Download on the real data: all good.
+- **Step 4, section and title pages, is next,** starting with Books.
 
 ## Done in the last stretch (23 Dec)
 - Home: In progress, Coming up this week, Last 5 finished, Next up (Next 10, one per section in turn), "Last download". Section pages show the header and counts by status only.
@@ -20,9 +21,8 @@ Last rewritten: 23 Dec 2026. **Rewrite this file at the end of each session; don
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads, to be connected with Remote Control then.
 
 ## Next steps (in order)
-1. **Owner, to go live:** merge the step 3 pull request; turn on GitHub Pages (main, root); add `https://jcm-book-library.github.io/entertainment-hub/**` to the Supabase Auth redirect URLs; check `hub` is under Exposed schemas (the app says so if not). Then sign in, compare the counts and try Download on the phone and laptop.
-2. **Step 4: section and title pages** (SPEC section 4; canvas artboards BooksSection, Films, TVSection, MusicSection, GamesSection, ReadingNow, Title and the title pages), with logging for books, then the phone quick screen (artboard Phone).
-3. Step 5: `lookup`/Add and the Wednesday `refresh` (Edge Functions using the keys in Supabase function secrets: `TMDB_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `DISCOGS_TOKEN`, `SETLIST_KEY`; films and shows match TMDB by their IMDb id first).
+1. **Step 4: section and title pages** (SPEC section 4; canvas artboards BooksSection, Films, TVSection, MusicSection, GamesSection, ReadingNow, Title and the title pages), with logging for books, then the phone quick screen (artboard Phone).
+2. Step 5: `lookup`/Add and the Wednesday `refresh` (Edge Functions using the keys in Supabase function secrets: `TMDB_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `DISCOGS_TOKEN`, `SETLIST_KEY`; films and shows match TMDB by their IMDb id first).
 
 ## Gotchas
 - Supabase returns 1,000 rows at most per call. Always read with `sb.all`, which checks the total and refuses a partial answer.
