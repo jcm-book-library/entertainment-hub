@@ -3,3 +3,4 @@ import-data*.sql
 *.xlsx
 ratings*.csv
 __pycache__/
+tests/out/

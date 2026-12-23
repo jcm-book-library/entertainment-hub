@@ -126,7 +126,7 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 - TMDB's terms ask for a line on an About screen: "This product uses the TMDB API but is not endorsed or certified by TMDB."
 
 ## 8. Download
-- A Download button in Settings gives one spreadsheet: a tab per section in the archive's columns, plus the extra tables. It downloads to the device; nothing is sent anywhere.
+- A Download button in Settings gives one spreadsheet: a tab per section in the archive's columns, then every hub table as stored, so nothing is left out. It downloads to the device; nothing is sent anywhere.
 - Home shows "Last download: X ago" small in a corner, in plain text. Tapping it opens the button.
 - On Supabase's free plan there is no backup to download from Supabase itself, so this is the copy. Every few months is enough.
 - **Never in GitHub:** the repos are public.
@@ -143,7 +143,7 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 ## 10. Build order
 1. **Schema and Books migration:** done and locked (21 Dec).
 2. **Import the other four** from the archive sheets (section 5), with the film rating audit: done and locked (23 Dec).
-3. **Shell:** left menu, sign-in, themes, Home, Settings with Download.
+3. **Shell:** left menu, sign-in, themes, Home, Settings with Download: built (23 Dec). Buttons that need later steps (Add, Search, Log, Rate, Scan) and the phone quick screen arrive with step 4 or 5; Home's daily shuffle comes later.
 4. **Section pages and title pages** for all five, with Reading now and logging for books.
 5. **`lookup` and Add**, then the Wednesday `refresh`.
 6. **Calibre covers.**
