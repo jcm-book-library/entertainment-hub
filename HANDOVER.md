@@ -5,7 +5,7 @@ Last rewritten: 23 Dec 2026. **Rewrite this file at the end of each session; don
 ## Where things stand
 - **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`). Our Library is still the live app until the switch (SPEC section 9).
 - **Step 3, the shell, is merged and live** (`app.html`): menu, sign-in, four themes, Home, Settings with Download. Checked by the owner on the real data: all good.
-- **Step 4, Books, is built** (pull request to merge): section page, a page per book, logging with Undo. Tested only against the fake and a local Postgres. **Before merging, the owner runs `supabase/07-save.sql` in the SQL Editor;** without it, nothing in Books saves (the app says so).
+- **Step 4, Books, is merged and live**: section page, a page per book, logging with Undo. `supabase/07-save.sql` is run. Checked by the owner on the real data: Reading now, opening a book, favourites and logging all work.
 - **Real reading is still logged in Our Library** until the switch. The hub's log is a copy from 21 Dec.
 
 ## Done in the last stretch (23 Dec)
@@ -21,10 +21,9 @@ Last rewritten: 23 Dec 2026. **Rewrite this file at the end of each session; don
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads, to be connected with Remote Control then.
 
 ## Next steps (in order)
-1. **Owner:** run `07-save.sql` (it should say Ready), merge, then try Books on the phone and laptop.
-2. **Step 4, the rest:** Films, TV, Music and Games on the Books layout (canvas: Films, TVSection, MusicSection, GamesSection, Title, Show, Album, Game), then the phone quick screen (artboard Phone).
-3. Step 5: `lookup`/Add and the Wednesday `refresh` (Edge Functions using the keys in Supabase function secrets: `TMDB_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `DISCOGS_TOKEN`, `SETLIST_KEY`; films and shows match TMDB by their IMDb id first).
-4. Before the switch: a one-off catch-up of the reading log from Our Library (SPEC section 10, step 8).
+1. **Step 4, the rest:** Films, TV, Music and Games on the Books layout (canvas: Films, TVSection, MusicSection, GamesSection, Title, Show, Album, Game), then the phone quick screen (artboard Phone).
+2. Step 5: `lookup`/Add and the Wednesday `refresh` (Edge Functions using the keys in Supabase function secrets: `TMDB_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `DISCOGS_TOKEN`, `SETLIST_KEY`; films and shows match TMDB by their IMDb id first).
+3. Before the switch: a one-off catch-up of the reading log from Our Library (SPEC section 10, step 8).
 
 ## Gotchas
 - Supabase returns 1,000 rows at most per call. Always read with `sb.all`, which checks the total and refuses a partial answer.

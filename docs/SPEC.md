@@ -146,7 +146,7 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 1. **Schema and Books migration:** done and locked (21 Dec).
 2. **Import the other four** from the archive sheets (section 5), with the film rating audit: done and locked (23 Dec).
 3. **Shell:** left menu, sign-in, themes, Home, Settings with Download: built (23 Dec). Buttons that need later steps (Add, Search, Log, Rate, Scan) and the phone quick screen arrive with step 4 or 5; Home's daily shuffle comes later.
-4. **Section pages and title pages** for all five, with Reading now and logging for books. Books first (built 23 Dec), then Films, TV, Music and Games. Characters, Sides and story notes on a book's page come later.
+4. **Section pages and title pages** for all five, with Reading now and logging for books. Books first (done and live 23 Dec), then Films, TV, Music and Games. Characters, Sides and story notes on a book's page come later.
 5. **`lookup` and Add**, then the Wednesday `refresh`.
 6. **Calibre covers.**
 7. **Insights and Goals.**
