@@ -7,7 +7,7 @@ export const TABLES = ['works', 'entries', 'reads', 'log', 'copies', 'sets', 'ta
 
 const blankRow = { reads: { started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, completionist: false, hours: null, legacy_id: null },
   copies: { format: null, edition: null, platform: null, seasons: null, set_id: null, barcode: null, pressing: null, catalogue: null, discogs: null, value: null, value_on: null, wanted: false, to_sell: false, bundle: null, lent: false, lent_to: null, lent_on: null },
-  log: { minutes: null, title: null, logged_at: null }, tags: {}, work_tags: {} };
+  log: { minutes: null, title: null, logged_at: null, legacy_book_id: null }, tags: {}, work_tags: {} };
 const pad2 = n => String(n).padStart(2, '0');
 export function sample(over = {}) {
   const db = Object.fromEntries(TABLES.map(t => [t, []]));
