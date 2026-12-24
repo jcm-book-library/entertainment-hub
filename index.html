@@ -208,6 +208,8 @@ a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
 .match .cover{flex:0 0 44px;font-size:8px;padding:4px;border-radius:3px}.mt{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere;font-size:14px}.mt b{font-weight:500}.mt span{color:var(--soft)}.mt small{color:var(--muted);font-size:12px}.mt small.tint{color:var(--c)}
 .covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.covers button{padding:3px;border:2px solid transparent;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.covers button[aria-pressed=true]{border-color:var(--fg)}.covers .cover{font-size:12px;padding:8px}
 .syn{font-size:14px;color:var(--soft)}.part .chips+form,.part .askrow{margin-top:8px}.add .bad{flex:none}.strip+.pagehead{padding-top:20px}.go{width:100%;min-height:52px;margin-top:6px;background:var(--c);border-color:var(--c);color:#0c0e12}.go:hover{background:color-mix(in srgb,var(--c) 85%,#fff)}.go:disabled{opacity:.5}
+.fromweb{display:flex;flex-direction:column;gap:10px}.fromweb input{flex:1;width:100%;min-width:0;min-height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font:inherit;font-size:16px;padding:9px 12px;color-scheme:dark}.fromweb [role=status]:empty{display:none}.fromweb .bad{flex:none}
+.set h3{font-size:16px;font-weight:500;margin-top:8px}.plainlist li{padding:6px 0;overflow-wrap:anywhere}
 .delrow{display:block;padding:4px 0 10px}.delrow .textbtn{min-height:44px}.delrow p{padding:8px 0}
 .loglist li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
 #toast{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 16px;pointer-events:none;z-index:5}
@@ -1000,7 +1002,7 @@ function answers(kind, k) {
 }
 
 /* ---------- a section's page ---------- */
-const newUi = () => ({ q: '', filter: 'All', sort: {}, list: false, shown: 24, page: {}, pct: {}, notYet: new Set(), rating: {}, logMsg: null, edit: null, form: null, logShown: 8, open: {}, nowAll: false, add: null });
+const newUi = () => ({ q: '', filter: 'All', sort: {}, list: false, shown: 24, page: {}, pct: {}, notYet: new Set(), rating: {}, logMsg: null, edit: null, form: null, logShown: 8, open: {}, nowAll: false, add: null, match: null });
 let ui = newUi(), uis = {};                                     // each section keeps its own search, filter and view
 const titleHref = w => `#/${SEC[w.kind].path}/${w.id}`;
 const titleLink = (w, cls, text) => h('a', { class: cls, href: titleHref(w) }, text || w.title);
@@ -1327,7 +1329,59 @@ function titlePage(s, id) {
     !full ? !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading the rest…') : h('div', { class: 'halves' },
       h('div', null, h('section', { 'aria-label': 'Your ' + K.one }, h('h2', null, 'Your ' + K.one), MINE.map(f => field(e, f)).flat()),
         h('section', { 'aria-label': K.times }, h('h2', null, K.times), readLines(e)), logList(e)),
-      h('div', null, h('section', { 'aria-label': 'About this ' + K.one }, h('h2', null, 'About this ' + K.one), ABOUT[w.kind].map(f => field(e, f))), creditLines(e)))];
+      h('div', null, h('section', { 'aria-label': 'About this ' + K.one }, h('h2', null, 'About this ' + K.one), ABOUT[w.kind].map(f => field(e, f))), creditLines(e), detailsLine(e)))];
+}
+
+/* ---------- Refresh details (SPEC section 7) ----------
+   The source's details for one title, now. The database decides what they may change (supabase/08-refresh.sql): never what I've edited. */
+const NO_REFRESH = 'The refresh isn\'t switched on yet. The steps are in docs/SETUP-REFRESH.md.';
+const isOff = e => ['PGRST202', 'PGRST205', '42883', '42P01'].includes(e.code);
+const pickerOf = e => ui.match && ui.match.work === e.w.row_id ? ui.match : null;
+async function useDetails(e, id, replace) {
+  const m = pickerOf(e); if (!m || m.busy) return; m.busy = 'get'; m.msg = ''; draw(); const run = state.run;
+  try {
+    const d = await sb.lookup({ kind: e.w.kind, id }), n = (await sb.api('rpc/fill_in', { method: 'POST', body: { p_work: e.w.row_id, p_details: d, p_replace: !!replace } })).rows;
+    if (run !== state.run) return;
+    ui.match = null; state.refresh = null; state.saves++; if (state.lib) state.lib.full.delete(e.w.row_id);      // draw() fetches the title again
+    toast(Number(n) > 0 ? `${e.w.title}: ${n} ${n === 1 ? 'detail' : 'details'} filled in.` : `${e.w.title} is up to date.`); draw();
+  } catch (x) {
+    if (run !== state.run) return; if (x.code === 'signin') return signedOut('You\'ve been signed out. Sign in again to carry on.');
+    m.busy = ''; m.msg = isOff(x) ? NO_REFRESH : x.message; draw();
+  }
+}
+async function findMatches(e) {
+  const m = pickerOf(e), q = m.q.trim(); if (m.busy) return; if (q.length < 2) { m.msg = 'Type a title first.'; draw(); return; }
+  Object.assign(m, { busy: 'find', msg: '', results: null }); draw(); const run = state.run;
+  try { m.results = (await sb.lookup({ kind: e.w.kind, q })).results || []; if (!m.results.length) m.msg = `Nothing found for “${q}”.`; } catch (x) { if (run !== state.run) return; if (x.code === 'signin') return signedOut('You\'ve been signed out. Sign in again to carry on.'); m.msg = x.message; }
+  m.busy = ''; if (run === state.run) draw();
+}
+function detailsLine(e) {
+  const w = e.w, id = w[ID_COL[w.kind]], m = pickerOf(e), open = list => { ui.match = { work: w.row_id, list, busy: '', msg: '', results: null, q: byEach([w.title, ['book', 'album'].includes(w.kind) && w.creators], ' ') }; };
+  return h('section', { 'aria-label': 'Details from the web', class: 'fromweb' }, h('h2', null, 'Details from the web'),
+    m && m.list ? [h('form', { novalidate: true, onsubmit: ev => { ev.preventDefault(); findMatches(e); } }, h('div', { class: 'askrow' }, h('input', { type: 'search', 'data-f': 'matchq', 'aria-label': 'Search for this title', autocomplete: 'off', enterkeyhint: 'search', value: m.q || null, oninput: ev => { m.q = ev.target.value; } }), h('button', { class: 'btn', type: 'submit', disabled: !!m.busy }, 'Search'))),
+      m.results && m.results.length > 0 && h('p', { class: 'quiet' }, id ? 'Pick the right one. Its details replace the wrong ones, except what you\'ve changed yourself.' : 'Pick the right one. It fills in what\'s empty.'),
+      m.results && m.results.length > 0 && h('ul', { class: 'matches' }, m.results.map(r => h('li', null, h('button', { class: 'match', type: 'button', 'data-f': 'm' + r.id, disabled: !!m.busy, onclick: () => useDetails(e, r.id, !!id) }, cover({ kind: w.kind, title: r.title, cover: r.cover }), h('span', { class: 'mt' }, h('b', null, r.title), h('span', null, byEach([r.creators, r.year])), r.note && h('small', null, r.note))))))]
+    : h('p', { class: 'quiet' }, id ? 'Fills in anything empty and updates dates. What you\'ve changed yourself stays.' : 'Not matched yet, so there may be no cover or details.'),
+    h('p', { role: 'status', class: m && m.msg ? 'bad' : 'quiet' }, m ? m.msg || { find: 'Searching…', get: 'Getting the details…' }[m.busy] || '' : ''),
+    h('div', { class: 'acts' }, !(m && m.list) && (id ? h('button', { class: 'btn', type: 'button', 'data-f': 'refreshIt', disabled: !!(m && m.busy), onclick: () => { open(false); useDetails(e, id, false); } }, 'Refresh details') : h('button', { class: 'btn', type: 'button', 'data-f': 'findMatch', onclick: () => { open(true); findMatches(e); } }, 'Find its details')),
+      m && m.list ? h('button', { class: 'textbtn', type: 'button', 'data-f': 'matchClose', onclick: () => { ui.match = null; draw(); } }, 'Close') : id && h('button', { class: 'textbtn', type: 'button', 'data-f': 'wrongMatch', disabled: !!(m && m.busy), onclick: () => { open(true); findMatches(e); } }, 'Wrong one? Pick another')));
+}
+/* How the weekly refresh is going, for Settings. */
+function needRefresh() {
+  if ((state.refresh && Date.now() - state.refreshAt < 60e3) || state.refreshLoading) return; const run = state.run; state.refreshLoading = true;
+  sb.api('rpc/refresh_status', { method: 'POST', body: {} }).then(r => r.rows, x => ({ err: isOff(x) ? NO_REFRESH : x.message, code: x.code })).then(r => { state.refreshLoading = false; if (run !== state.run) return; if (r.code === 'signin') return signedOut('You\'ve been signed out. Sign in again to carry on.'); state.refresh = r; state.refreshAt = Date.now(); if (route() === 'settings') draw(); });
+}
+const CHANGED = { release_date: 'Release date', release_state: 'Now', show_state: 'Show', next_air: 'Next on', season: 'New season' };
+const changeText = c => { const v = x => /^\d{4}-\d{2}-\d{2}$/.test(x || '') ? niceDate(x) : x; const now = c.what === 'season' ? String(c.now).split(', ').map(v).join(', ') : v(c.now); return `${CHANGED[c.what] || c.what}: ${now || 'no longer set'}` + (c.was && c.what !== 'next_air' ? ` (was ${v(c.was)})` : ''); };
+function refreshSection() {
+  needRefresh(); const r = state.refresh, link = x => h('a', { href: titleHref(x) }, x.title), few = (list, key, make) => [h('ul', { class: 'plainlist' }, list.slice(0, ui.open[key] ? 500 : 8).map(x => h('li', null, make(x)))), list.length > 8 && !ui.open[key] && h('button', { class: 'textbtn', type: 'button', 'data-f': key, onclick: () => { ui.open[key] = true; draw(); } }, `Show all ${n0(list.length)}`)];
+  return h('section', { class: 'set', 'aria-label': 'Weekly refresh' }, h('h2', null, 'Weekly refresh'), !r ? h('p', { class: 'quiet' }, 'Loading…') : r.err ? h('p', { class: 'quiet' }, r.err) : [
+    h('p', null, r.checked < r.total ? `Filling in covers and details: ${n0(r.checked)} of ${n0(r.total)} done. It carries on by itself, even with the app closed.` : `All ${n0(r.total)} films, shows, albums and games are checked. Every Wednesday it looks again at what can still change.`),
+    r.last && h('p', { class: 'quiet' }, `Last check: ${ago(r.last)}. What you've changed yourself is never touched.`),
+    r.failed > 0 && h('p', { class: 'bad' }, `${n0(r.failed)} couldn't be checked and will be tried again. The latest reason: ${r.why}`),
+    r.changes.length > 0 && [h('h3', null, 'Changed lately'), few(r.changes, 'changed', x => [link(x), h('span', { class: 'quiet' }, ' ' + changeText(x))])],
+    r.unsure.length > 0 && [h('h3', null, `Needs you: ${n0(r.unsure.length)} without a certain match`), h('p', { class: 'quiet' }, 'Open one and tap Find its details to pick the right one.'), few(r.unsure, 'unsure', x => [link(x), h('span', { class: 'quiet' }, ' ' + byEach([SEC[x.kind].label, x.year]))])]
+  ].flat(3));
 }
 
 /* ---------- Add: find, check, place (SPEC section 4) ----------
@@ -1519,6 +1573,7 @@ function settingsPage() {
       h('button', { class: 'btn', id: 'dlBtn', disabled: dl.busy, onclick: download }, 'Download'),
       h('p', { id: 'dlMsg', role: 'status' }, dl.msg || (d ? 'Last download: ' + (d.lastDownload ? ago(d.lastDownload) : 'never') : '')),
       state.saved && h('a', { href: state.saved.url, download: state.saved.name, id: 'dlAgain' }, 'Didn\'t get the file? Save it again')),
+    refreshSection(),
     h('section', { class: 'set' }, h('h2', null, 'Where details come from'),
       h('p', null, 'Films and TV: TMDB. Games: IGDB. Music: MusicBrainz and the Cover Art Archive. Books: Open Library and Google Books.'),
       h('p', { class: 'quiet' }, 'This product uses the TMDB API but is not endorsed or certified by TMDB.')),
@@ -1531,7 +1586,8 @@ function settingsPage() {
    A tab per section in the archive sheets' columns, then every hub table as it is stored, so nothing is left out. */
 const XLSX_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const TABLES = ['works', 'entries', 'reads', 'log', 'copies', 'sets', 'tags', 'work_tags', 'links', 'lists', 'list_items', 'quotes', 'contents', 'rating_details',
-  'settings', 'series', 'people', 'credits', 'person_links', 'seasons', 'release_dates', 'awards', 'tracks', 'gigs', 'gig_acts', 'characters', 'goals', 'legacy_books'];
+  'settings', 'series', 'people', 'credits', 'person_links', 'seasons', 'release_dates', 'awards', 'tracks', 'gigs', 'gig_acts', 'characters', 'goals', 'legacy_books', 'checks', 'changes'];
+const LATER = ['checks', 'changes'];                             // there once 08-refresh.sql has run; the download works without them
 let xlsxLoading = null;
 function loadXlsx() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
@@ -1634,7 +1690,7 @@ async function download() {
   dl.busy = true; $('dlBtn').disabled = true; say('Getting everything ready…');
   try {
     let done = 0;
-    const [X, rows] = await Promise.all([loadXlsx(), pool(TABLES, 4, async name => { const r = await sb.all(name); if (run === state.run && live) say(`Getting everything ready… ${++done} of ${TABLES.length}`); return r; })]);
+    const [X, rows] = await Promise.all([loadXlsx(), pool(TABLES, 4, async name => { const r = await sb.all(name).catch(e => { if (LATER.includes(name) && isOff(e)) return []; throw e; }); if (run === state.run && live) say(`Getting everything ready… ${++done} of ${TABLES.length}`); return r; })]);
     if (run !== state.run) return;
     const t = Object.fromEntries(TABLES.map((n, i) => [n, rows[i]]));
     if (!t.works.length) throw fail('There\'s nothing in the hub for this account, so there\'s nothing to download.');
@@ -1712,7 +1768,7 @@ function signedIn() {
 }
 function signedOut(msg) {
   if (state.saved) URL.revokeObjectURL(state.saved.url);
-  Object.assign(state, { data: null, raw: null, lib: null, libLoading: null, fullLoading: null, error: '', loading: null, at: 0, run: state.run + 1, saved: null });
+  Object.assign(state, { data: null, raw: null, lib: null, libLoading: null, fullLoading: null, error: '', loading: null, at: 0, run: state.run + 1, saved: null, refresh: null });
   Object.assign(dl, { busy: false, msg: '' }); showAllNow = false; ui = newUi(); uis = {}; scrolls = {}; toast('');
   $('main').replaceChildren(); $('rail').replaceChildren(); document.title = 'Entertainment Hub';
   $('app').hidden = true; $('sign').hidden = false;

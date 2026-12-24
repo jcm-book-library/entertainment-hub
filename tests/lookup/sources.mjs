@@ -14,11 +14,13 @@ const later = { id: 901, name: 'Some Day Game', first_release_date: stamp('2098-
 const J = b => [200, b];
 function answer(u, init) {
   const p = u.searchParams, at = u.host + u.pathname;
+  if (u.host === 'db.test' && u.pathname.includes('/rpc/')) { const b = JSON.parse(init.body); if (b.p_key !== 'k'.repeat(64)) return [401, {}];
+    if (u.pathname.endsWith('due')) return J(say.due.splice(0, b.p_n)); say.saved.push(b); return J(b.p_result); }
   if (u.host === 'db.test') return say.owner ? J([{ row_id: 1 }]) : J([]);
   if (at.startsWith('api.themoviedb.org/3/')) {
     if ((init.headers || {}).Authorization !== 'Bearer long.tmdb.token' && p.get('api_key') !== 'a'.repeat(32)) return [401, {}];
     const path = u.pathname.slice(2), q = (p.get('query') || '').toLowerCase();
-    if (path === '/search/movie') return J({ results: q === 'signal bay' ? [film, { id: 701, title: 'Signal Bay', release_date: '1961-01-01', original_title: 'La Baie', poster_path: null }].filter(f => !p.get('year') || f.release_date.startsWith(p.get('year'))) : q === 'arrakis nights' ? [{ id: 702, title: 'Arrakis Nights', release_date: '2021-10-10' }] : [] });
+    if (path === '/search/movie') return J({ results: q === 'signal bay' ? [film, { id: 701, title: 'Signal Bay', release_date: '1961-01-01', original_title: 'La Baie', poster_path: null }].filter(f => !p.get('year') || f.release_date.startsWith(p.get('year'))) : q === 'la baie' ? [{ id: 701, title: 'Signal Bay', release_date: '1961-01-01', original_title: 'La Baie' }] : q === 'arrakis nights' ? [{ id: 702, title: 'Arrakis Nights', release_date: '2021-10-10' }] : [] });
     if (path === '/find/tt7000001') return J({ movie_results: [film], tv_results: [] });
     if (path === '/search/tv') return J({ results: q === 'night ferry' ? [show] : [] });
     if (path === '/movie/700') return J(film); if (path === '/tv/800') return J(show);

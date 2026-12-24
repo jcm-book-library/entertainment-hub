@@ -398,6 +398,68 @@ eq "save: an undone add leaves nothing" "select (select count(*) from hub.entrie
 got=$($PSQL -t -A -c "set role anon; select hub.save('[]')" 2>&1 || true)
 case "$got" in *"permission denied"*) echo "PASS save: signed out can't"; pass=$((pass+1));; *) echo "FAIL save anon -> $got"; fail=$((fail+1));; esac
 
+# 08-refresh.sql: the clock and the web calls are stand-ins; what a source may change is the real thing.
+$PSQL <<SQL
+create schema cron; create schema net;
+create table cron.job (jobid serial, jobname text unique, schedule text, command text, active boolean default true);
+create table cron.job_run_details (jobid int, end_time timestamptz);
+create function cron.schedule(n text, s text, c text) returns bigint language sql as 'insert into cron.job (jobname, schedule, command) values (n, s, c) on conflict (jobname) do update set schedule = excluded.schedule returning jobid::bigint';
+create table net.sent (url text, headers jsonb);
+create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000) returns bigint language sql as 'insert into net.sent values (url, headers); select 1::bigint';
+SQL
+$PSQL -f supabase/08-refresh.sql > "$DIR/refresh.txt"; KEY1=$(one "select key from hub_private.refresh_key")
+$PSQL -f supabase/08-refresh.sql > "$DIR/refresh2.txt"; $PSQL -f supabase/01-schema.sql >/dev/null
+case "$(cat "$DIR/refresh2.txt")" in *Ready*) echo "PASS refresh: ready, twice over"; pass=$((pass+1));; *) echo "FAIL refresh"; cat "$DIR/refresh2.txt"; fail=$((fail+1));; esac
+eq "refresh: running it again keeps the key" "select key = '$KEY1' and length(key) = 64 from hub_private.refresh_key" "t"
+denied() { got=$($PSQL -t -A -c "$2" 2>&1 || true); case "$got" in *"permission denied"*|*"This is private"*) echo "PASS $1"; pass=$((pass+1));; *) echo "FAIL $1 -> $got"; fail=$((fail+1));; esac; }
+denied "refresh: signed out sees nothing in the hub" "set role anon; select * from hub.checks"
+denied "refresh: a signed-in user can't see the key" "set role authenticated; select * from hub_private.refresh_key"
+denied "refresh: the door needs the key" "set role anon; select public.hub_refresh_due('wrong', 5)"
+denied "refresh: and to hand anything in" "set role anon; select public.hub_refresh_save('wrong', 1, 'ok', null, '{}')"
+denied "refresh: no key at all is no key" "set role anon; select public.hub_refresh_due(null, 5)"
+denied "refresh: nobody signed in uses the door" "set role authenticated; select public.hub_refresh_due('$KEY1', 5)"
+denied "refresh: signed out can't use the app's own" "set role anon; select hub.fill_in(1, '{}')"
+eq "refresh: books and removed titles are left alone" "select count(*) from hub_private.due(100000) d join hub.works w on w.row_id = d left join hub.entries e on e.work = w.row_id where w.kind = 'book' or e.status = 'Removed'" "0"
+eq "refresh: everything else is due once" "select (select count(*) from hub_private.due(100000)) = (select count(*) from hub.works w left join hub.entries e on e.work = w.row_id where w.kind <> 'book' and coalesce(e.status, '') <> 'Removed')" "t"
+$PSQL -c "select hub_private.tick()" >/dev/null; eq "refresh: the clock calls lookup with the key" "select count(*) from net.sent where url like '%/functions/v1/lookup' and headers ->> 'x-refresh-key' = '$KEY1'" "1"
+$PSQL -c "insert into hub.checks (user_id, work, result, filled_at) select w.user_id, w.row_id, 'ok', now() from hub.works w where w.kind <> 'book'; truncate net.sent" >/dev/null
+$PSQL -c "select hub_private.tick()" >/dev/null; eq "refresh: with nothing due it calls nobody" "select count(*) from net.sent" "0"
+$PSQL <<SQL
+insert into hub.works (user_id,id,kind,title,creators,year,release_date,release_state,locked,cover,next_air,show_state) values
+ ('$O',910001,'film','R old','My Director',1999,null,null,'{}',null,null,null), ('$O',910002,'film','R soon',null,2099,'2099-01-01','Coming soon','{}',null,null,null),
+ ('$O',910003,'film','R mine',null,2099,'2099-01-01','Coming soon','{release_date,cover}',null,null,null), ('$O',910004,'tv','R show',null,null,null,'Out','{}',null,'2020-01-01','Returning'),
+ ('$O',910005,'game','R game',null,2099,'2099-06-01','Announced','{}',null,null,null), ('$O',910006,'album','R album',null,null,null,null,'{}',null,null,null), ('$O',910007,'film','R clash',null,null,null,null,'{}',null,null,null);
+insert into hub.entries (user_id,work,status) select '$O', row_id, case kind when 'album' then 'Listened' when 'game' then 'Playlist' else 'Watchlist' end from hub.works where id between 910001 and 910007;
+SQL
+wk() { one "select row_id from hub.works where id = $1"; }
+hand() { $PSQL -t -A -v ON_ERROR_STOP=0 -c "set role anon; select public.hub_refresh_save('$KEY1', $(wk $1), '$2', '$3', \$j\$$4\$j\$)" 2>&1; }
+eq "refresh: hands out the new ones, then not again" "with a as materialized (select public.hub_refresh_due('$KEY1', 20) j) select jsonb_array_length(j) from a" "7"
+eq "refresh: not twice" "select jsonb_array_length(public.hub_refresh_due('$KEY1', 20))" "0"
+FILM=$(node tests/lookup/details.mjs film 700 2>/dev/null); SHOW=$(node tests/lookup/details.mjs tv 800 2>/dev/null); GAME=$(node tests/lookup/details.mjs game 901 2>/dev/null); ALBUM=$(node tests/lookup/details.mjs album 11111111-2222-3333-4444-555555555555 2>/dev/null)
+hand 910001 ok '' "$FILM" >/dev/null; eq "refresh: an old film keeps mine and gains the rest" "select concat_ws('|', w.title, w.creators, w.year, w.cover, w.tmdb, (select count(*) from hub.credits where work = w.row_id), (select count(*) from hub.release_dates where work = w.row_id)) from hub.works w where id = 910001" "R old|My Director|1999|https://image.tmdb.org/t/p/w342/sb.jpg|700|6|2"
+hand 910002 ok '' '{"work":{"title":"x","year":2098,"release_date":"2098-05-01","release_state":"Coming soon","cover":"https://x/a.jpg"}}' >/dev/null; eq "refresh: a date to come moves, and the first fill isn't news" "select w.release_date || '|' || w.year || '|' || (select count(*) from hub.changes where work = w.row_id) from hub.works w where id = 910002" "2098-05-01|2098|0"
+hand 910002 ok '' '{"work":{"year":2098,"release_date":"2098-07-01","release_state":"Coming soon","cover":"https://x/other.jpg"}}' >/dev/null; eq "refresh: next time it is; the cover stays" "select w.cover || '|' || g.what || '|' || g.was || '|' || g.now from hub.works w join hub.changes g on g.work = w.row_id where id = 910002" "https://x/a.jpg|release_date|2098-05-01|2098-07-01"
+hand 910002 ok '' '{"work":{"year":2020,"release_date":"2020-01-01","release_state":"Out"}}' >/dev/null; eq "refresh: out overseas isn't out here" "select release_date || release_state || year from hub.works where id = 910002" "2098-07-01Coming soon2098"
+hand 910002 ok '' '{"work":{"year":2099,"release_state":"Announced"}}' >/dev/null; eq "refresh: put back to a bare year" "select coalesce(release_date::text, 'none') || year || release_state from hub.works where id = 910002" "none2099Announced"
+hand 910003 ok '' '{"work":{"year":2099,"release_date":"2099-09-09","release_state":"Coming soon","cover":"https://x/a.jpg"}}' >/dev/null; eq "refresh: what I changed is never touched" "select release_date || coalesce(cover, ' no cover') from hub.works where id = 910003" "2099-01-01 no cover"
+hand 910004 ok '' "$SHOW" >/dev/null; eq "refresh: a show" "select concat_ws('|', w.next_air, w.show_state, w.episodes, w.where_to_find, (select count(*) from hub.seasons where work = w.row_id)) from hub.works w where id = 910004" "2099-01-10|Returning|16|Stan|60"
+hand 910004 ok '' '{"work":{"show_state":"Ended"},"seasons":[{"number":60,"episodes":9},{"number":61,"premiere":"2099-02-02"}]}' >/dev/null; eq "refresh: a season is news, and so is the end" "select string_agg(what || ':' || now, '|' order by what) from hub.changes where work = $(wk 910004)" "season:Season 61, 2099-02-02|show_state:Ended"
+eq "refresh: a season's own details are kept" "select episodes || '|' || premiere || '|' || online from hub.seasons where work = $(wk 910004) and number = 60" "9|2022-02-02|7.9"
+hand 910005 ok '' "$GAME" >/dev/null; eq "refresh: a game now only has a year" "select coalesce(release_date::text, 'none') || '|' || year from hub.works where id = 910005" "none|2098"
+hand 910006 ok '' "$ALBUM" >/dev/null; hand 910006 ok '' "$ALBUM" >/dev/null; eq "refresh: an album, twice over" "select concat_ws('|', w.creators, w.label, (select count(*) from hub.tracks where work = w.row_id), (select string_agg(p.name || p.kind, ',' order by c.sort_order) from hub.credits c join hub.people p on p.row_id = c.person where c.work = w.row_id), (select count(*) from hub.changes where work = w.row_id)) from hub.works w where id = 910006" "Silverchair & The Tide|Murmur|2|Silverchairband,The Tideband|0"
+hand 910007 ok '' '{"work":{"release_state":"Nonsense","synopsis":"x"}}' >/dev/null; eq "refresh: a bad answer is noted and changes nothing" "select c.result || c.tries || coalesce(w.synopsis, ' none') from hub.checks c join hub.works w on w.row_id = c.work where w.id = 910007" "error1 none"
+hand 910007 unsure 'No certain match' '{}' >/dev/null
+eq "refresh: nothing due midweek" "select count(*) from hub_private.due(1000)" "0"
+$PSQL -c "update hub.checks set checked_at = now() - interval '8 days'" >/dev/null
+eq "refresh: on Wednesday, only what can still change" "select string_agg(w.id::text, ',' order by w.id) from hub_private.due(1000) d join hub.works w on w.row_id = d where w.id between 910001 and 910007" "910002,910003,910005,910007"
+$PSQL -c "update hub.works set release_state = 'Out', release_date = current_date - 30 where id = 910001" >/dev/null
+eq "refresh: and films in their first six months" "select count(*) from hub_private.due(1000) d join hub.works w on w.row_id = d where w.id = 910001" "1"
+as_me() { $PSQL -t -A -c "set request.jwt.claim.sub = '$1'; set role authenticated; $2" 2>&1 || true; }
+got=$(as_me "$O" "select jsonb_array_length(hub.refresh_status() -> 'unsure') || '|' || jsonb_array_length(hub.refresh_status() -> 'changes')"); case "$got" in *"1|"[1-9]*) echo "PASS refresh: the app sees how it's going"; pass=$((pass+1));; *) echo "FAIL status -> $got"; fail=$((fail+1));; esac
+as_me "$O" "select hub.fill_in($(wk 910001), '{\"work\":{\"cover\":\"https://x/new.jpg\",\"creators\":\"Nope\",\"year\":2001},\"credits\":[{\"role\":\"Star\",\"name\":\"Zed\"}]}', true)" >/dev/null
+eq "refresh: picking another match replaces the wrong one's details" "select concat_ws('|', cover, creators, year, (select count(*) from hub.credits where work = w.row_id)) from hub.works w where id = 910001" "https://x/new.jpg|My Director|2001|1"
+got=$(as_me "$X" "select hub.fill_in($(wk 910001), '{}')"); case "$got" in *"no longer in the hub"*) echo "PASS refresh: not someone else's title"; pass=$((pass+1));; *) echo "FAIL other's title -> $got"; fail=$((fail+1));; esac
+
 echo "--- import report ---"; cat "$DIR/import-report.txt"
 echo "--- import summary ---"; cat "$DIR/import-summary.txt"
 echo "--- audit preview ---"; cat "$DIR/audit-preview.txt"
