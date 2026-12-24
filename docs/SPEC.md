@@ -4,7 +4,7 @@ Version 2.0, 21 Dec 2026. Rewritten from the planning walkthrough (9–21 Dec), 
 
 ## 1. What it is
 - One app for **books, films, TV, music and games**: what I own, what I've read, watched, listened to or played, and what I want next.
-- It replaces Our Library, Film Vault, TV Tracker, Music Collection and Game Tracker. All five are planned now, so none is bolted on later. **Lego** is planned as a sixth section (section 11).
+- It replaces Our Library, Film Vault, TV Tracker, Music Collection and Game Tracker. All five are planned now, so none is bolted on later. **Lego** is planned as a sixth section (section 12).
 - **Nothing starts again.** Every section already has its backlog (about 2,300 films). The work is filling in details automatically.
 - **Our Library stays live and untouched** until the hub does my daily reading log. Then the domain moves across (section 9).
 - **Just me for now.** The data leaves room for more people (shared works and copies, per-person status, ratings and logs), but nobody is added for at least six months.

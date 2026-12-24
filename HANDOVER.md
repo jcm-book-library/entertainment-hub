@@ -10,7 +10,7 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 ## Done in the last stretch (23–24 Dec)
 - One set of code draws all five sections: in `app.html`, `KIND` holds what differs, `ABOUT` the fields, `RATE` the scales.
 - **Add** for all five sections, live; the owner has searched books, music, games and films for real.
-- **The weekly refresh** (24 Dec): fills covers and details for everything already in the hub, then checks each Wednesday what can still change. Progress is in Settings. Switched on and working.
+- **The weekly refresh** (24 Dec): fills covers and details for everything already in the hub, then checks each Wednesday what can still change. Progress is in Settings. Live.
 - Tests: `tests/app/run.sh` (app and `lookup`), `tests/sql/migrate.sh`, all pass.
 
 ## Decisions the owner has made
@@ -19,7 +19,7 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads, to be connected with Remote Control then.
 
 ## Next steps (in order)
-1. **The first refresh is running** (24 Dec: 1,325 of 2,987 done, 59 without a match). See the owner's final list; improve the matching if many fail for one reason.
+1. **The first refresh is running** (24 Dec: 1,325 of 2,987 done, 59 without a match). Next: the final list; improve matching if many fail alike.
 2. "What changed this week" on Home, from `hub.changes`.
 3. The phone quick screen (artboard Phone).
 4. Before the switch: a one-off catch-up of the reading log from Our Library (SPEC section 10, step 8). Clear the hub's own log first, so nothing counts twice.
@@ -43,7 +43,7 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 
 ## Open questions for the owner
 - Lego as a sixth section (not in the schema yet); goal tier colours; shared kit with the Life Hub (SPEC section 12). Ideas for later: section 11.
-- Owner: delete the duplicate "tweaks and fixes" doc.
+- Delete the duplicate "tweaks and fixes" doc.
 
 ## Files that matter
 - `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–08`: schema, migration, import, audit, save, refresh. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.
