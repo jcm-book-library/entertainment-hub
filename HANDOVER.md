@@ -28,7 +28,7 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 5. Before the switch: a one-off catch-up of the reading log from Our Library (SPEC section 10, step 8). The owner logs pages in both apps: clear the hub's first, so nothing counts twice.
 
 ## Gotchas
-- Supabase returns 1,000 rows at most per call. Always read with `sb.all`, which checks the total and refuses a partial answer.
+- Supabase returns 1,000 rows at most per call. Read with `sb.all`, which checks the total and refuses a partial answer.
 - `tools/build-pages.py` rejects `<header>` in `app.html` (it looks for `<head`): use a `div`.
 - Every write goes through `save()` and `hub.save`; a new column on a page must also be in the select that loads it, or `upd` refuses.
 - Signing out signs out every app in that browser (shared session `jcm-sb-session`).
