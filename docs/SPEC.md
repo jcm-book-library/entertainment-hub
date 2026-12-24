@@ -162,7 +162,14 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 
 ## 11. Improvements for later
 Ideas from using the app. Not scheduled; add new ones here.
-- **A place for rewatches** (owner, 24 Dec): look up a film I love but haven't seen in a long time, tick it, and it goes on a rewatch list. The list shows on the main screen, alongside favourites and up next, not only behind a filter. Ticking it keeps the film as Watched, with its rating and past viewings. To decide: whether "main screen" means Home, the Films page or both; whether logging the viewing takes it off the list; and whether books, shows, albums and games get the same.
+- **Again** (owner, 24 Dec): on any title I've finished, in all five sections, a tick that says I want to watch, read, play or listen to it again. Ticked titles show in their own spot on that section's page, with favourites and up next, not only behind a filter. The title stays Watched or Finished, with everything it had.
+  - Doing it again adds one to its tally (seen 3 times); it isn't a separate record or list. The title shows the date and rating of the latest time. Earlier ones stay on its page.
+  - To decide: whether finishing it clears the tick by itself; what shows when the latest time has no rating.
+- **Recommend it** (owner, 24 Dec; with step 10, family): a tick on a title that recommends it to one or more people.
+  - Each person gets a message at the end of the month listing what was picked for them: a few books, a show, a film. It has to work for someone who never signs in.
+  - Those who do join, with their own sign-in, can recommend to each other, and can look at what's been recommended to them any time.
+  - The full layout may be too much for some of them: a simpler way in, or only the sections they want.
+  - To decide: how the message goes out; whether it waits for my OK before sending; whether they can answer ("seen it", "loved it"). Names and contact details live in the database only, never in this repo.
 
 ## 12. Open questions
 - **Lego as a sixth section:** sets owned with a state (boxed, built, on display, taken apart), a rebuild queue, set details from Rebrickable or Brickset, value from BrickLink. Not in the step 1 schema yet; adding it needs a new `kind` and its statuses.
