@@ -88,7 +88,7 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 - **Quick actions:** films, Log a viewing (date, how, rating); music, Log a listen; TV, Finish season (Binged or Steady, a score, then start the next, pause, or show finished); games, the console's total hours, and progress as a % I type (24 Dec: hours say nothing about how far through a game is). Each time through is its own line, and one logged by mistake can be deleted (not a book's reads). If the status rested on it, the app asks what the status should be.
 - **My rating and a viewing's rating** move together, except where they already differ (the film rating review), when each is changed on its own. A show's score is separate from its seasons'; their average is offered.
 - **Title page:** left is mine (status, progress, rating, each time through, copies, tags, why, notes); right is about the title (filled in, cover, Refresh details). A film shows its soundtrack album beside it with both ratings (later, with gigs, Want to see live and Wednesday listening).
-- **Add:** search, pick the right match, choose status, tier, copies and tags. Manual entry when nothing matches. Barcode scanning for the stocktake.
+- **Add** (24 Dec): find it, check it, place it, on one page per section (`#/films/add`). Search, pick the match, pick a cover and fix any detail (a fixed one is `locked`), then status, plan, copies and tags (suggested from the same series or person). What's already in the hub is marked and can't be added twice: known by its id in the source, or by name with the year or author. Something removed comes back with what it had. Type it in when nothing matches. Undo takes it all out again. Uploading a cover comes with step 6, barcode scanning with the stocktake.
 - **Insights:** one page per section, three General and three My library questions each, every chart opening with a question and a takeaway. An insight stays hidden until there's enough data.
 - **Goals:** each section's yearly goal and the worked-out daily or weekly target.
 - **Gigs, Want to see live, Coming up:** in Music. "What changed this week" on Thursday morning, from the refresh.
@@ -114,7 +114,7 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 ## 7. Sources and the weekly refresh
 | Section | Source | Key | Fills in |
 |---|---|---|---|
-| Books | Open Library, then Google Books; Calibre for covers | No | title, author, year, pages, cover, series |
+| Books | Open Library, then Google Books; Calibre for covers | No (Google Books: optional) | title, author, year, pages, cover, series |
 | Films | TMDB | Free | synopsis, poster, runtime, genres, credits, budget, Australian release dates, IMDb id |
 | TV | TMDB | Same key | seasons, episodes per season, episode length, next air date, returning or ended, network |
 | Games | IGDB | Free (Twitch) | platforms, dates per platform, studio, state, hours to beat |
@@ -122,7 +122,7 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 | Vinyl | Discogs | Free token | pressings, catalogue numbers, value, barcode lookup |
 | Gigs | setlist.fm | Free | venue, tour, setlist |
 
-- **One front door:** the app asks one Supabase function, `lookup`, which answers in the same shape for every section. The app never talks to the sources itself.
+- **One front door:** the app asks one Supabase function, `lookup`, which answers in the same shape for every section. The app never talks to the sources itself. It only reads, and answers only the owner. Set-up: `docs/SETUP-LOOKUP.md`.
 - **Keys stay in Supabase function secrets,** typed in by me. Never the repo, a chat or the browser.
 - **The Wednesday job:** a `refresh` function on Supabase's scheduler checks only what can still change (shows not ended, films not out in Australia, games without a full date, announced albums, followed artists) and keeps a list of what changed for Thursday morning. My edits win.
 - **IMDb:** a one-tap link on every film and show, and the ratings export for the audit.
@@ -149,7 +149,7 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 2. **Import the other four** from the archive sheets (section 5), with the film rating audit: done and locked (23 Dec).
 3. **Shell:** left menu, sign-in, themes, Home, Settings with Download: built (23 Dec). Buttons that need later steps (Add, Search, Log, Rate, Scan) arrive with step 4 or 5, and the phone quick screen after Add; Home's daily shuffle comes later.
 4. **Section pages and title pages** for all five, with Reading now and logging for books. Books first (done and live 23 Dec), then Films, TV, Music and Games (built 23 Dec). Characters, Sides and story notes on a book's page come later.
-5. **`lookup` and Add**, then the Wednesday `refresh`.
+5. **`lookup` and Add:** built (24 Dec). Then the Wednesday `refresh`.
 6. **Calibre covers.**
 7. **Insights and Goals.**
 8. **Catch up the reading log:** a one-off copy of what Our Library has gained since the 21 Dec migration (real logging stays there until then; pages tried out in the hub are cleared first). Use both apps side by side for a week, then **switch the domain**.

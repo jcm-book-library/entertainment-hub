@@ -1,5 +1,8 @@
 // A small stand-in for Supabase (sign-in and the hub tables) with made-up data.
 // Like the real one it hands out at most 1,000 rows at a time and refuses a stale token.
+import fs from 'node:fs';
+import { handle } from '../../supabase/functions/lookup/index.ts';
+import { KEYS } from '../lookup/sources.mjs';
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 export const TODAY = '2026-12-23';
 export const TABLES = ['works', 'entries', 'reads', 'log', 'copies', 'sets', 'tags', 'work_tags', 'links', 'lists', 'list_items', 'quotes', 'contents', 'rating_details',
@@ -7,14 +10,18 @@ export const TABLES = ['works', 'entries', 'reads', 'log', 'copies', 'sets', 'ta
 
 const blankRow = { reads: { started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, completionist: false, hours: null, legacy_id: null },
   copies: { format: null, edition: null, platform: null, seasons: null, set_id: null, barcode: null, pressing: null, catalogue: null, discogs: null, value: null, value_on: null, wanted: false, to_sell: false, bundle: null, lent: false, lent_to: null, lent_on: null },
-  log: { minutes: null, title: null, logged_at: null, legacy_book_id: null }, tags: {}, work_tags: {} };
+  log: { minutes: null, title: null, logged_at: null, legacy_book_id: null }, tags: {}, work_tags: {}, people: { kind: 'person' }, credits: {}, seasons: {}, tracks: {}, release_dates: { region: 'AU', date: null, year: null },
+  works: Object.fromEntries('creators,year,release_date,next_air,pages,hours_main,hours_complete,cover,where_to_find,legacy_id,genre,imdb,series,series_num,type,form,publisher,isbn,synopsis,release_state,runtime,studio,label,show_state,based_on,source_title,imdb_score,tmdb,igdb,mbid,ol_work'.split(',').map(k => [k, null]).concat([['award', false], ['locked', []]])),
+  entries: { tier: null, tier_order: null, rating: null, hooked: null, cant_find: false, favourite: false, favourite_on: null, from_memory: false, why: null, notes: null, old_rating: null, added: null, stage: null, recommended_by: null, buy_link: null, buy_shop: null } };
+/* What goes with a row when it's deleted, as the database does it. */
+const CASCADE = { works: [['entries', 'work'], ['work_tags', 'work'], ['credits', 'work'], ['seasons', 'work'], ['release_dates', 'work'], ['tracks', 'work']], entries: [['reads', 'entry'], ['copies', 'entry']], people: [['credits', 'person']], tags: [['work_tags', 'tag']] };
 const pad2 = n => String(n).padStart(2, '0');
 export function sample(over = {}) {
   const db = Object.fromEntries(TABLES.map(t => [t, []]));
   const put = (t, row) => { const r = { row_id: db[t].length + 1, user_id: 'u1', ...(t === 'log' ? blankRow.log : {}), ...row }; db[t].push(r); return r.row_id; };
   const item = (work, entry, reads = [], copies = []) => {
     const w = put('works', { id: db.works.length + 1, creators: null, year: null, release_date: null, next_air: null, pages: null, hours_main: null, cover: null, where_to_find: null,
-      legacy_id: null, award: false, locked: [], genre: null, imdb: null, series: null, series_num: null, type: null, form: null, publisher: null, isbn: null, synopsis: null, release_state: null, runtime: null, studio: null, label: null, show_state: null, based_on: null, source_title: null, imdb_score: null, hours_complete: null, ...work });
+      legacy_id: null, award: false, locked: [], genre: null, imdb: null, series: null, series_num: null, type: null, form: null, publisher: null, isbn: null, synopsis: null, release_state: null, runtime: null, studio: null, label: null, show_state: null, based_on: null, source_title: null, imdb_score: null, hours_complete: null, tmdb: null, igdb: null, mbid: null, ol_work: null, ...work });
     if (!entry) return { w };
     const e = put('entries', { work: w, tier: null, tier_order: null, rating: null, hooked: null, cant_find: false, favourite: false, favourite_on: null, from_memory: false, why: null, notes: null, old_rating: null, added: null, stage: null, recommended_by: null, buy_link: null, buy_shop: null, ...entry });
     const r = reads.map(x => put('reads', { entry: e, status: 'Finished', started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, completionist: false, hours: null, legacy_id: null, ...x }));
@@ -86,7 +93,7 @@ export function makeFake(opts = {}) {
     const i = cond.indexOf('.'), op = cond.slice(0, i), x = cond.slice(i + 1);
     if (cond === 'not.is.null') return v != null;
     if (v == null) return false;
-    if (op === 'in') return x.slice(1, -1).split(',').includes(String(v));
+    if (op === 'in') return (x.slice(1, -1).match(/"(?:[^"\\]|\\.)*"|[^,]+/g) || []).map(y => y[0] === '"' ? y.slice(1, -1).replace(/\\(.)/g, '$1') : y).includes(String(v));
     if (op === 'eq') return String(v) === x; if (op === 'gte') return String(v) >= x; if (op === 'lte') return String(v) <= x;
     throw new Error('filter not in the fake: ' + cond);
   };
@@ -106,6 +113,12 @@ export function makeFake(opts = {}) {
       return body.refresh_token === w.rt ? send(200, session()) : send(400, { error_code: 'refresh_token_not_found' });
     }
     if (!w.good.has((head.authorization || '').slice(7))) return send(401, { message: 'JWT expired' });
+    if (u.pathname === '/functions/v1/lookup') {                 // the real function, with made-up answers from the sources
+      if (w.noLookup) return send(404, { code: 'NOT_FOUND', message: 'Requested function was not found' });
+      if (w.beforeLookup) await w.beforeLookup(body);
+      const r = await handle(new Request('http://x/', { method: 'POST', headers: { authorization: head.authorization, apikey: head.apikey }, body: q.postData() }), k => (w.keys || KEYS)[k]);
+      return route.fulfill({ status: r.status, headers: { ...cors, 'content-type': 'application/json' }, body: await r.text() });
+    }
     if (!w.exposed) return send(406, { code: 'PGRST106', message: 'The schema must be one of the following: public' });
     if ((head['accept-profile'] || head['content-profile']) !== 'hub') throw new Error('not the hub schema');
     if (u.pathname === '/rest/v1/rpc/save') {
@@ -133,16 +146,23 @@ export function makeFake(opts = {}) {
   return w;
 }
 
+/* The real columns, from the schema itself, so a made-up one fails here as it would there. */
+const SQL = fs.readFileSync(new URL('../../supabase/01-schema.sql', import.meta.url), 'utf8');
+const COLS = Object.fromEntries(TABLES.map(t => [t, new Set([...((new RegExp(`create table if not exists hub\\.${t} \\(([\\s\\S]*?)\\n\\);`).exec(SQL) || [])[1] || '').matchAll(/^  ([a-z_]+)\s+(?:bigint|uuid|integer|text|date|numeric|boolean|timestamp)/gm)].map(m => m[1]))]));
 /* hub.save (supabase/07-save.sql): all of it or none, and only if what was there is still there. */
 function saveInto(db, changes) {
   const next = {}, ids = [], rows = t => next[t] = next[t] || structuredClone(db[t]), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const drop = (t, row) => { const all = rows(t); all.splice(all.indexOf(row), 1); for (const [sub, k] of CASCADE[t] || []) for (const x of rows(sub).filter(y => y[k] === row.row_id)) drop(sub, x); };
+  if (changes.length > 50) return [400, { code: '22023', message: 'Nothing to save, or too much at once.' }];
   for (const c of changes) {
     const all = rows(c.table), set = { ...c.set }; for (const [k, n] of Object.entries(c.ref || {})) set[k] = ids[n];
-    if (c.op === 'insert') { const id = Math.max(0, ...all.map(r => r.row_id)) + 1; all.push({ row_id: id, user_id: 'u1', ...blankRow[c.table], ...set }); ids.push(id); continue; }
+    if (c.op === 'insert') { if (c.table === 'works' && all.some(r => r.id === set.id)) return [409, { code: '23505', message: 'duplicate key value violates unique constraint' }];
+      for (const k of Object.keys(set)) if (!COLS[c.table].has(k)) return [400, { code: '42703', message: `column "${k}" of ${c.table} does not exist` }];
+      const id = Math.max(0, ...all.map(r => r.row_id)) + 1; all.push({ row_id: id, user_id: 'u1', ...blankRow[c.table], ...set }); ids.push(id); continue; }
     const row = all.find(r => r.row_id === c.id), clash = !row || Object.entries(c.was || {}).some(([k, v]) => !same(row[k], v));
     if (c.op === 'update' && Object.keys(c.set).some(k => !(k in c.was))) return [400, { code: '22023', message: 'An update has to say what was there.' }];
     if (clash) return [409, { code: 'PT409', message: 'That has changed since you opened it.' }];
-    if (c.op === 'update') Object.assign(row, set); else all.splice(all.indexOf(row), 1);
+    if (c.op === 'update') Object.assign(row, set); else drop(c.table, row);
     ids.push(c.id);
   }
   Object.assign(db, next); return [200, ids];
