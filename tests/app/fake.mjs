@@ -6,7 +6,7 @@ import { KEYS } from '../lookup/sources.mjs';
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 export const TODAY = '2026-12-23';
 export const TABLES = ['works', 'entries', 'reads', 'log', 'copies', 'sets', 'tags', 'work_tags', 'links', 'lists', 'list_items', 'quotes', 'contents', 'rating_details',
-  'settings', 'series', 'people', 'credits', 'person_links', 'seasons', 'release_dates', 'awards', 'tracks', 'gigs', 'gig_acts', 'characters', 'goals', 'legacy_books'];
+  'settings', 'series', 'people', 'credits', 'person_links', 'seasons', 'release_dates', 'awards', 'tracks', 'gigs', 'gig_acts', 'characters', 'goals', 'legacy_books', 'checks', 'changes'];
 
 const blankRow = { reads: { started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, completionist: false, hours: null, legacy_id: null },
   copies: { format: null, edition: null, platform: null, seasons: null, set_id: null, barcode: null, pressing: null, catalogue: null, discogs: null, value: null, value_on: null, wanted: false, to_sell: false, bundle: null, lent: false, lent_to: null, lent_on: null },
@@ -128,6 +128,14 @@ export function makeFake(opts = {}) {
       if (w.dropAnswer) { w.dropAnswer = false; return route.abort(); }      // saved, but the reply never arrives
       return send(status, answer);
     }
+    if (u.pathname === '/rest/v1/rpc/fill_in' || u.pathname === '/rest/v1/rpc/refresh_status') {       // supabase/08-refresh.sql; what may change is tested in tests/sql
+      if (w.noRefresh) return send(404, { code: 'PGRST202', message: 'Could not find the function in the schema cache' });
+      if (u.pathname.endsWith('status')) return send(200, w.status || { total: 0, checked: 0, last: null, failed: 0, why: null, unsure: [], changes: [] });
+      const x = w.db.works.find(y => y.row_id === body.p_work); let n = 0; w.writes.push({ fill: body });
+      for (const [k, v] of Object.entries(body.p_details.work)) if (!x.locked.includes(k) && (x[k] == null || (body.p_replace && !['title', 'creators'].includes(k))) && x[k] !== v) { x[k] = v; n++; }
+      return send(200, n);
+    }
+    if (w.noRefresh && ['checks', 'changes'].includes(u.pathname.split('/').pop())) return send(404, { code: 'PGRST205', message: 'Could not find the table in the schema cache' });
     const table = u.pathname.split('/').pop(); let rows = w.db[table];
     if (!rows) return send(404, { message: 'no table ' + table });
     if (q.method() !== 'GET') {

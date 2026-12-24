@@ -124,7 +124,11 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 
 - **One front door:** the app asks one Supabase function, `lookup`, which answers in the same shape for every section. The app never talks to the sources itself. It only reads, and answers only the owner. Set-up: `docs/SETUP-LOOKUP.md`.
 - **Keys stay in Supabase function secrets,** typed in by me. Never the repo, a chat or the browser.
-- **The Wednesday job:** a `refresh` function on Supabase's scheduler checks only what can still change (shows not ended, films not out in Australia, games without a full date, announced albums, followed artists) and keeps a list of what changed for Thursday morning. My edits win.
+- **The weekly refresh** (24 Dec): a clock in the database (`supabase/08-refresh.sql`) asks `lookup` to check what's due, in small batches. First everything already in the hub, once, for its cover and details. Then each Wednesday what can still change: shows not ended; films, games and albums not out; films in their first six months. Books aren't part of it. Set-up: `docs/SETUP-REFRESH.md`.
+- **What it may change:** my edits (`locked`) never. Empty details are filled. Filled ones stay, except those that move: dates and state until it's out here, a show's next episode and whether it has ended, a game's hours and score. Decided in one place, `hub_private.fill_in`, for the refresh and a title page's **Refresh details** alike.
+- **Matching:** by the source's id, then IMDb id, then the same name and about the same year. Anything less certain waits in Settings for me to pick.
+- **What changed** is kept in `hub.changes` (shown in Settings; later "What changed this week" on Thursdays). `hub.checks` says when each title was last checked.
+- **Covers:** films, shows and games from their source; albums, vinyl included, use the album's front cover. A pressing's own cover would come from Discogs, with the stocktake.
 - **IMDb:** a one-tap link on every film and show, and the ratings export for the audit.
 - **Calibre:** about 1,700 Kobo books with hand-made covers. A one-off script reads the Calibre Library folder (once copied to the Mac), matches by title and author, and uploads covers to Supabase Storage.
 - TMDB's terms ask for a line on an About screen: "This product uses the TMDB API but is not endorsed or certified by TMDB."
@@ -149,7 +153,7 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 2. **Import the other four** from the archive sheets (section 5), with the film rating audit: done and locked (23 Dec).
 3. **Shell:** left menu, sign-in, themes, Home, Settings with Download: built (23 Dec). Buttons that need later steps (Add, Search, Log, Rate, Scan) arrive with step 4 or 5, and the phone quick screen after Add; Home's daily shuffle comes later.
 4. **Section pages and title pages** for all five, with Reading now and logging for books. Books first (done and live 23 Dec), then Films, TV, Music and Games (built 23 Dec). Characters, Sides and story notes on a book's page come later.
-5. **`lookup` and Add:** built (24 Dec). Then the Wednesday `refresh`.
+5. **`lookup` and Add:** done and live (24 Dec). **The weekly refresh**, with a catch-up for what was already here: built (24 Dec).
 6. **Calibre covers.**
 7. **Insights and Goals.**
 8. **Catch up the reading log:** a one-off copy of what Our Library has gained since the 21 Dec migration (real logging stays there until then; pages tried out in the hub are cleared first). Use both apps side by side for a week, then **switch the domain**.

@@ -5,7 +5,10 @@
 //   { kind: 'film', q: 'dune 2021' }  ->  { results: [{ id, title, creators, year, cover, note }] }
 //   { kind: 'film', id: '438631' }    ->  { work: {columns of hub.works}, covers: [], credits: [], seasons: [], release_dates: [], tracks: [], missed: [] }
 //
-// It only reads. The app does the saving, so nothing here can change the hub. Keys live in the function's secrets:
+//   { refresh: true }, from the database's own clock (supabase/08-refresh.sql): checks a batch of titles and hands the details back.
+//
+// It has no key to the hub. The app saves what it's given; the refresh hands details to the database, which decides
+// what may change. Keys for the sources live in the function's secrets:
 //   TMDB_TOKEN (films, TV) · TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET (games) · GOOGLE_BOOKS_KEY (optional, more on books)
 // It answers only someone whose own hub has data in it, so nobody else can use up the keys.
 
@@ -208,10 +211,57 @@ async function mine(req, env) {
   if (known.size > 50) known.clear();
   known.set(auth, Date.now() + 5 * 60e3);
 }
+/* ---------- the weekly refresh ----------
+   The database's clock calls with a random key only the database knows. That key opens two doors there: what's due, and here's what I found. */
+const clean = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/* Which match is certainly this title? The same name, and about the same year. Anything less is left for a person to pick. */
+function sure(w, rows) {
+  const name = clean(w.title), seen = new Set(), near = rows.filter(r => !seen.has(r.id) && seen.add(r.id) && (clean(r.title) === name || (w.kind !== 'game' && w.kind !== 'album' && clean(r.note) === name)) && (!w.year || (r.year && Math.abs(r.year - w.year) <= 1)));
+  const exact = w.year ? near.filter(r => r.year === w.year) : [];
+  return exact.length === 1 ? exact[0].id : !exact.length && near.length === 1 ? near[0].id : null;
+}
+function sureAlbum(w, rows) {
+  const name = clean(w.title), who = clean(w.creators), mine = rows.filter(r => { const a = clean(r.creators); return clean(r.title) === name && who && a && (a.includes(who) || who.includes(a)); });
+  const plainOnes = mine.filter(r => !r.note), some = plainOnes.length ? plainOnes : mine, exact = some.filter(r => w.year && r.year === w.year);   // a plain album before its live version or single
+  return some.length === 1 ? some[0].id : exact.length === 1 ? exact[0].id : null;
+}
+async function match(env, w) {
+  const s = SOURCE[w.kind], own = w[{ film: 'tmdb', tv: 'tmdb', game: 'igdb', album: 'mbid' }[w.kind]];
+  if (own && s.id.test(own)) return own;
+  if (w.kind === 'album') { const rows = await s.search(env, [w.title, w.creators].filter(Boolean).join(' ')); return sureAlbum(w, rows); }
+  if ((w.kind === 'film' || w.kind === 'tv') && /^tt\d{5,}$/.test(w.imdb || '')) { const [hit] = await s.search(env, w.imdb); if (hit) return hit.id; }
+  const dated = w.year ? sure(w, await s.search(env, `${w.title} ${w.year}`)) : null;
+  return dated || sure(w, await s.search(env, w.title));
+}
+async function refresh(req, env) {
+  const p_key = req.headers.get('x-refresh-key') || '', apikey = req.headers.get('apikey') || env('SUPABASE_ANON_KEY') || '';
+  const door = async (name, body) => {
+    const r = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey, 'Content-Type': 'application/json', 'Content-Profile': 'public' }, body: JSON.stringify({ p_key, ...body }), signal: AbortSignal.timeout(15000) });
+    if (r.status === 401 || r.status === 403) { await r.body?.cancel(); throw new Say(403, 'notyours', 'This is private.'); }
+    if (!r.ok) { console.error(name, r.status, (await r.text().catch(() => '')).slice(0, 300)); throw new Say(502, 'source', 'The hub\'s database had a problem.'); }
+    return r.json();
+  };
+  const until = Date.now() + 55e3, count = { ok: 0, unsure: 0, error: 0, gone: 0 };
+  const one = async w => {
+    let result = 'ok', note = null, details = null;
+    try { const id = await match(env, w); if (id) details = await SOURCE[w.kind].get(env, id); else { result = 'unsure'; note = 'No certain match'; } }
+    catch (e) { result = e.code === 'gone' ? 'unsure' : 'error'; note = e instanceof Say ? e.message : 'Something went wrong in lookup.'; if (!(e instanceof Say)) console.error(e); }
+    const said = await door('hub_refresh_save', { p_work: w.work, p_result: result, p_note: note, p_details: details }); count[said] = (count[said] || 0) + 1;
+  };
+  const queue = async (list, pause = 0) => { for (const w of list) { if (pause) await wait(pause); await one(w); } };
+  /* Films and shows three at a time; IGDB and MusicBrainz ask to be taken slowly. */
+  for (let round = 0; round < 4 && Date.now() < until; round++) {
+    const due = await door('hub_refresh_due', { p_n: 10 }); if (!due.length) break;
+    const screen = due.filter(w => w.kind === 'film' || w.kind === 'tv');
+    await Promise.all([0, 1, 2].map(i => queue(screen.filter((_, n) => n % 3 === i))).concat(queue(due.filter(w => w.kind === 'game'), 300), queue(due.filter(w => w.kind === 'album'), 1100)));
+  }
+  return json(200, count);
+}
 export async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   try {
     if (req.method !== 'POST') throw new Say(405, 'bad', 'Ask with POST.');
+    if (req.headers.get('x-refresh-key')) return await refresh(req, env);
     await mine(req, env);
     const b = await req.json().catch(() => null), s = b && Object.hasOwn(SOURCE, b.kind) ? SOURCE[b.kind] : null;
     if (!s) throw new Say(400, 'bad', 'Which section?');

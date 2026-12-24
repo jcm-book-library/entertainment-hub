@@ -618,7 +618,7 @@ grant execute on function hub.title_key(text), hub.author_key(text), hub.work_ke
 -- Tell the Data API to pick up the new tables.
 notify pgrst, 'reload schema';
 
--- Check: expect 28 rows, every one with rls_on true.
+-- Check: expect 28 rows (30 once 08-refresh.sql has run), every one with rls_on true.
 select c.relname as "table", c.relrowsecurity as rls_on
 from pg_class c join pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'hub' and c.relkind = 'r'

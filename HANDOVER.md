@@ -4,24 +4,23 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 
 ## Where things stand
 - **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`). Our Library is still the live app until the switch (SPEC section 9).
-- **Steps 3 and 4 are live** and checked by the owner on the real data: the shell and all five sections. `07-save.sql` is run.
+- **Steps 3 and 4 are live** and checked by the owner. `07-save.sql` is run.
 - **Real reading is still logged in Our Library** until the switch. The hub's log is a copy from 21 Dec.
 
 ## Done in the last stretch (23–24 Dec)
 - One set of code draws all five sections: in `app.html`, `KIND` holds what differs, `ABOUT` the fields, `RATE` the scales.
-- A game's progress is a % I type; a viewing, listen, season or playthrough can be deleted, with Undo.
-- **Add** for all five sections (24 Dec): find, check, place. It searches through the `lookup` Edge Function, tested only with made-up answers: the sources are blocked in cloud sessions.
+- **Add** for all five sections, live; the owner has searched books, music, games and films for real.
+- **The weekly refresh** (24 Dec): fills covers and details for everything already in the hub, then checks each Wednesday what can still change. Progress is in Settings. Tested only with made-up answers and a stand-in clock.
 - Tests: `tests/app/run.sh` (app and `lookup`), `tests/sql/migrate.sh`, all pass.
 
 ## Decisions the owner has made
 - Archive sheets per section in the owner's Drive folder "Entertainment Hub archive" replace backups in the sheets; the app's Download (SPEC section 8) is the ongoing copy.
 - TV tracks the season only; games: Playlist · Playing · Played · DNF, hours as the console's running total.
-- Film ratings: the gentler audit rule (23 Dec).
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads, to be connected with Remote Control then.
 
 ## Next steps (in order)
-1. **Owner: switch on search** with `docs/SETUP-LOOKUP.md`, then add one real title in each section. Fix what the real answers show up.
-2. The Wednesday `refresh`, and Refresh details on a title's page: films and shows match TMDB by IMDb id first; never overwrite `locked` details (the owner filled in GTA 6 by hand).
+1. **Owner: switch on the refresh** with `docs/SETUP-REFRESH.md`. Then look at Settings: how many need a match picked, and whether any covers are wrong.
+2. "What changed this week" on Home, from `hub.changes`.
 3. The phone quick screen (artboard Phone).
 4. Before the switch: a one-off catch-up of the reading log from Our Library (SPEC section 10, step 8). Clear the hub's own log first, so nothing counts twice.
 
@@ -36,6 +35,7 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 - Owned films, shows and games came across with no format. Tapping a format names that copy instead of adding one.
 - The film review changed `entries.rating`, not the viewing's `reads.rating`; `rate()` leaves them apart where they differ.
 - `lookup` runs with Verify JWT off: it checks the owner itself (reads `hub.settings` with the caller's own sign-in). After changing it, the owner must paste and deploy it again.
+- The refresh is a clock in the database (`hub-refresh`, every 5 minutes) that calls `lookup` only when something is due. `lookup` has no database key: a random one made in `hub_private` opens two functions in `public`. What a source may change is decided only in `hub_private.fill_in`.
 - Add saves the title first, then cast, dates, seasons and tracks in saves of 50. `works.id` is the highest plus one.
 - `reads.current` is the page for books and the % for games.
 - Deleting a time through deletes its `log` rows first (the database would only unlink them). `opposite()` rejoins them on Undo. More than 48 log rows is refused (`hub.save` takes 50 changes). Books have no delete.
@@ -46,7 +46,7 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 - Owner: delete the duplicate "tweaks and fixes" doc.
 
 ## Files that matter
-- `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–07`: schema, migration, import, audit, save. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.
+- `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–08`: schema, migration, import, audit, save, refresh. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.
 
 ## Start the next session with
-> Repo: entertainment-hub. Task: the Wednesday refresh. Size: big change. Done when: details that change update themselves each week, never over my edits, and I can refresh one title by hand. Read CLAUDE.md and HANDOVER.md first, tell me in 5 lines where things stand, and wait for my OK before anything big.
+> Repo: entertainment-hub. Task: fix what the first refresh showed up, then "What changed this week" on Home. Size: small. Read CLAUDE.md and HANDOVER.md first, tell me in 5 lines where things stand, and wait for my OK before anything big.
