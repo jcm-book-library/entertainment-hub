@@ -184,6 +184,7 @@ a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
 .now .logform{padding-top:4px}.ask.open{padding:6px 0 2px;width:100%}.ask .fl{padding:0}.ask input{height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font-size:16px;padding:0 12px;color-scheme:dark}.ask input[name=score]{width:96px}.ask label{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
 .ro{padding:11px 0;overflow-wrap:anywhere}
 .times h3{font-size:14px;font-weight:500;color:var(--c);padding:12px 0 8px}
+.delrow{display:block;padding:4px 0 10px}.delrow .textbtn{min-height:44px}.delrow p{padding:8px 0}
 .loglist li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
 #toast{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 16px;pointer-events:none;z-index:5}
 .toastin{pointer-events:auto;display:flex;align-items:center;gap:18px;max-width:560px;padding:4px 18px;border-radius:12px;background:var(--surface);color:var(--railfg);border:1px solid var(--current);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14px}
@@ -464,7 +465,7 @@ async function pool(items, width, fn) {
 
 /* ---------- what Home and the menu need ---------- */
 const state = { data: null, raw: null, lib: null, libLoading: null, fullLoading: null, saves: 0, error: '', loading: null, at: 0, run: 0, saved: null };
-const WORK_COLS = 'row_id,id,kind,title,creators,year,release_date,next_air,pages,hours_main,cover,where_to_find,series,series_num,genre';
+const WORK_COLS = 'row_id,id,kind,title,creators,year,release_date,next_air,pages,hours_main,hours_complete,cover,where_to_find,series,series_num,genre';
 const ENTRY_COLS = 'row_id,work,status,tier,tier_order,stage,rating,hooked,cant_find,added';
 async function fetchHome() {
   const from = iso(plusDays(0)), to = iso(plusDays(7));
@@ -584,8 +585,8 @@ function progressOf({ e, r }) {
     return { text: p != null && of ? `Page ${n0(p)} of ${n0(of)}` : p != null ? `Page ${n0(p)}` : of ? `${n0(of)} pages` : '', part: p != null && of ? p / of : null };
   }
   if (w.kind === 'tv') return { text: r.season != null ? `Season ${r.season}` : '', part: null };
-  const hrs = num(r.hours), usual = num(w.hours_main);
-  return { text: hrs != null ? `${n0(hrs)} h` + (usual ? ` · normally ${n0(usual)} h` : '') : '', part: hrs != null && usual ? hrs / usual : null };
+  const hrs = num(r.hours), story = num(w.hours_main), all = num(w.hours_complete), pct = num(r.current);   // a game's progress is the % I type: hours say nothing about how far through it is
+  return { text: [hrs != null && `${n0(hrs)} h`, story && `story ${n0(story)} h`, all && `everything ${n0(all)} h`].filter(Boolean).join(' · '), part: pct != null ? pct / 100 : null };
 }
 function ring(part) {
   const p = Math.max(0, Math.min(1, part)), c = 2 * Math.PI * 15;
@@ -637,7 +638,12 @@ const ins = (table, set, ref) => ({ op: 'insert', table, set, ...(ref ? { ref } 
 const bare = row => Object.fromEntries(Object.entries(row).filter(([k]) => !['row_id', 'user_id', 'updated_at'].includes(k)));
 const del = (table, row) => ({ op: 'delete', table, id: row.row_id, was: bare(row) });
 const filled = (op, ids) => ({ ...op.set, ...Object.fromEntries(Object.entries(op.ref || {}).map(([k, n]) => [k, ids[n]])) });
-const opposite = (ops, ids) => ops.map((o, i) => o.op === 'update' ? { ...o, set: o.was, was: o.set } : o.op === 'insert' ? { op: 'delete', table: o.table, id: ids[i], was: filled(o, ids) } : { op: 'insert', table: o.table, set: o.was }).reverse();
+/* A deleted time through comes back under a new id, so its log entries are pointed at that one. */
+function opposite(ops, ids) {
+  const n = ops.length, gone = new Map(ops.flatMap((o, i) => o.op === 'delete' && o.table === 'reads' ? [[o.id, n - 1 - i]] : []));
+  return turned(ops, ids).map(o => { if (o.op !== 'insert' || o.table !== 'log' || !gone.has(o.set.read)) return o; const { read, ...set } = o.set; return { ...o, set, ref: { read: gone.get(read) } }; });
+}
+const turned = (ops, ids) => ops.map((o, i) => o.op === 'update' ? { ...o, set: o.was, was: o.set } : o.op === 'insert' ? { op: 'delete', table: o.table, id: ids[i], was: filled(o, ids) } : { op: 'insert', table: o.table, set: o.was }).reverse();
 /* The same change on the copy in memory, so the page is right without loading everything again. */
 function applyOps(ops, ids) {
   ops.forEach((o, i) => {
@@ -675,7 +681,7 @@ function save(build, said, after, isUndo) {
       if (e.code !== 'PGRST202') load();
     }
     draw();
-    if (key && !ui.edit && (!document.activeElement || document.activeElement === document.body)) { const b = $('main').querySelector(`[data-f="${key}"]`); if (b) b.focus({ preventScroll: true }); }
+    if (key && !ui.edit && (!document.activeElement || document.activeElement === document.body)) ($('main').querySelector(`[data-f="${key}"]`) || $('main')).focus({ preventScroll: true });
   });
 }
 let toastTimer = 0;
@@ -758,22 +764,28 @@ function logPages(e, typed) {
     return ops;
   }, () => said, () => { delete ui.page[e.row_id]; });
 }
-function logHours(e, typed) {
-  const t = String(typed).trim(), total = Number(t), no = m => { ui.logMsg = { entry: e.row_id, msg: m }; draw(); };
-  if (!/^\d{1,5}(\.\d{1,2})?$/.test(t) || !total) return no('Type the total hours the console shows.');
-  ui.logMsg = null; let said = '';
+/* A percentage as typed: a whole number, null for blank, or undefined if it can't be one. */
+const readPct = t => t === '' ? null : /^\d{1,3} ?%?$/.test(t) && parseInt(t, 10) <= 100 ? parseInt(t, 10) : undefined;
+const SAY_PCT = 'Progress is a whole number from 0 to 100.';
+/* A game: the console's total hours, how far through it is, or both. A box left blank changes nothing. */
+function logGame(e, typedHours, typedPct) {
+  const t = String(typedHours).trim(), total = t ? Number(t) : null, pct = readPct(String(typedPct).trim()), no = m => { ui.logMsg = { entry: e.row_id, msg: m }; draw(); };
+  if (t ? !/^\d{1,5}(\.\d{1,2})?$/.test(t) || !total : pct === null) return no(t ? 'Type the total hours the console shows.' : 'Type the total hours, how far through you are, or both.');
+  if (pct === undefined) return no(SAY_PCT);
+  ui.logMsg = null; const clear = () => { delete ui.page[e.row_id]; delete ui.pct[e.row_id]; }, now = byEach([total != null && `${total} h`, pct != null && `${pct}% through`], ', ');
   return save(() => {
     const r = openRead(e), was = r && num(r.hours), d = new Date(), entry = amount => ({ date: iso(d), amount, unit: 'hours', reached: total, logged_at: `${iso(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`, source: 'app' });
-    const tidy = n => Math.round(n * 100) / 100;
-    if (r && was === total) { toast(`${e.w.title} is already at ${total} h.`); delete ui.page[e.row_id]; return null; }
-    said = `${e.w.title}: ${total} h.`;
-    if (!r) return [ins('reads', { entry: e.row_id, status: 'Reading', started: iso(d), hours: total, platform: lastConsole(e) }), ins('log', entry(total), { read: 0 })];
-    if (was == null || total > was) return [upd('reads', r, { hours: total }), ins('log', { ...entry(tidy(total - (was || 0))), read: r.row_id })];
+    const tidy = n => Math.round(n * 100) / 100, set = { ...(total != null && total !== was ? { hours: total } : {}), ...(pct != null && (!r || num(r.current) !== pct) ? { current: pct } : {}) };
+    if (!Object.keys(set).length) { toast(`${e.w.title} is already at ${now}.`); clear(); return null; }
+    if (!r) return [ins('reads', { entry: e.row_id, status: 'Reading', started: iso(d), platform: lastConsole(e), ...set }), ...(total != null ? [ins('log', entry(total), { read: 0 })] : [])];
+    const ops = [upd('reads', r, set)];
+    if (set.hours == null) return ops;
+    if (was == null || total > was) return [...ops, ins('log', { ...entry(tidy(total - (was || 0))), read: r.row_id })];
     /* Lower than before: the same rule as pages. */
-    const last = pastLog(e, 'hours').find(l => l.read === r.row_id), ops = [upd('reads', r, { hours: total })];
+    const last = pastLog(e, 'hours').find(l => l.read === r.row_id);
     if (last && num(last.reached) === was && Number(last.amount) > 0 && total >= tidy(was - Number(last.amount))) ops.push(upd('log', last, { amount: tidy(total - (was - Number(last.amount))), reached: total }));
     return ops;
-  }, () => said, () => { delete ui.page[e.row_id]; });
+  }, `${e.w.title}: ${now}.`, clear);
 }
 const lastConsole = e => { const r = readsOf(e).find(x => x.platform), c = rowsOf('copies').find(x => x.entry === e.row_id && x.platform); return r ? r.platform : c ? c.platform : null; };
 /* Status changes keep the reads (viewings, seasons, playthroughs) in step. */
@@ -827,6 +839,34 @@ const rate = (e, rating, r) => save(() => {
   if ((!r || (last && last.row_id === r.row_id)) && a !== rating) ops.push(upd('entries', mine, { rating }));
   return ops;
 }, rating == null ? 'Rating cleared.' : `Rated ${rating} out of ${SEC[e.w.kind].scale}.`, () => { ui.edit = null; });
+/* Deleting a time through that was logged by mistake. If the status rested on it, these are the statuses it could go to instead;
+   the last one can be to leave it alone. Empty when the status still holds. */
+function afterDelete(e, r) {
+  const s = SEC[e.w.kind], done = KIND[e.w.kind].done, left = readsOf(e).filter(x => x.row_id !== r.row_id), any = st => left.some(x => x.status === st), back = s.wait[s.wait.length - 1];
+  if (s.wait.includes(e.status)) return [];
+  if (e.status === s.now) return any('Reading') ? [] : any('Finished') ? (s.statuses.includes('Paused') ? ['Paused', done] : [done]) : any('Paused') && s.statuses.includes('Paused') ? ['Paused'] : any('DNF') ? ['DNF'] : [back];
+  if (!left.length) return [back, e.status];
+  return e.status === done && r.status === 'Finished' && !any('Finished') && any('DNF') ? ['DNF', done] : [];
+}
+const MOST = 50;                                                // hub.save takes this many changes at once
+function deleteTime(e, r, status) {
+  const word = KIND[e.w.kind].time; let said = '';
+  return save(() => {
+    const mine = rowById('entries', e.row_id), logs = rowsOf('log').filter(l => l.read === r.row_id), ent = {}, a = num(mine.rating);
+    if (!rowById('reads', r.row_id)) return null;
+    if (logs.length > MOST - 2) throw fail(`This ${word} has ${logs.length} log entries, too many to delete in one go.`);
+    said = `${e.w.title}: ${word} deleted.`;
+    if (status && status !== mine.status) { ent.status = status; said += ` Now ${status}.`; }
+    /* My rating followed the latest time through, so it goes back to the one before (blank if there was none and it's unwatched again). */
+    const last = e.w.kind === 'tv' ? null : lastDone(e);
+    if (last && last.row_id === r.row_id && a != null && a === num(r.rating)) {
+      const before = readsOf(e).find(x => x.status === 'Finished' && x.row_id !== r.row_id), b = before ? num(before.rating) : null;
+      if (b != null && b !== a && b === num(mine.old_rating)) said += ` Your rating is still ${a}.`;      // that one is from before the film review: don't bring it back
+      else if (b != null ? b !== a : SEC[e.w.kind].wait.includes(status)) { ent.rating = b; said += b != null ? ` Your rating is back to ${b}.` : ' Its rating is cleared too.'; }
+    }
+    return [...logs.map(l => del('log', l)), del('reads', r), ...(Object.keys(ent).length ? [upd('entries', mine, ent)] : [])];
+  }, () => said, () => { ui.edit = null; });
+}
 /* A detail about the title that I change is marked as mine (locked), so the weekly refresh never overwrites it. */
 const saveField = (e, f, value, was) => save(() => {
   const row = rowById(f.table, f.table === 'works' ? e.w.row_id : e.row_id), set = { [f.k]: value };
@@ -846,7 +886,7 @@ async function fetchLib() {
   const log = (await pool(chunks, 3, ids => sb.all('log', `select=${LOG_COLS}&read=in.(${ids})`))).flat();
   return { reads, copies, log, tags: [], work_tags: [], series: [], credits: [], people: [], full: new Set() };
 }
-const LOG_COLS = 'row_id,read,date,amount,unit,reached,logged_at,source';
+const LOG_COLS = 'row_id,read,date,amount,unit,reached,minutes,logged_at,source,title,legacy_book_id';   // every column, so Undo puts a deleted entry back whole
 function needLib() {
   if (state.lib || state.libLoading || !state.data || state.error) return;
   const run = state.run, mine = state.libLoading = (async () => {
@@ -897,19 +937,19 @@ const KIND = {
   book: { done: 'Finished', one: 'book', many: 'books', search: 'books, authors or series', recent: 'Recently finished', last: 'Last finished', times: 'Each read', plan: 'Reading list',
     filters: { All: null, Read: e => has(e, 'Finished'), 'Reading list': e => ['Want', 'To read'].includes(e.status), Owned: e => e.owned, Series: e => e.w.series },
     who: e => e.w.creators, next: e => e.w.creators },
-  film: { done: 'Watched', one: 'film', many: 'films', search: 'films, directors or genres', recent: 'Recently watched', last: 'Last watched', times: 'My viewings', plan: 'Watchlist',
+  film: { done: 'Watched', one: 'film', time: 'viewing', many: 'films', search: 'films, directors or genres', recent: 'Recently watched', last: 'Last watched', times: 'My viewings', plan: 'Watchlist',
     filters: { All: null, Watched: e => has(e, 'Watched'), Watchlist: e => e.status === 'Watchlist', Owned: e => e.owned, 'Can\'t find it': e => e.cant_find },
     who: e => byEach([e.w.creators, e.w.year]), next: e => e.cant_find ? 'Can\'t find it' : e.w.where_to_find || e.w.year, readWho: r => r.how,
     formats: ['DVD', 'Blu-ray', '4K', 'Digital'], how: ['Plex', 'Streaming', 'Cinema', 'Plane', 'Disc'] },
-  tv: { done: 'Finished', one: 'show', many: 'shows', search: 'shows or genres', recent: 'Recently finished', last: 'Last finished', times: 'Seasons', plan: 'Watchlist', doing: 'Watching',
+  tv: { done: 'Finished', one: 'show', time: 'season', many: 'shows', search: 'shows or genres', recent: 'Recently finished', last: 'Last finished', times: 'Seasons', plan: 'Watchlist', doing: 'Watching',
     filters: { All: null, Watching: e => e.status === 'Watching', Watchlist: e => e.status === 'Watchlist', Finished: e => e.status === 'Finished', Owned: e => e.owned },
     who: e => byEach([e.w.year, e.w.genre]), next: e => e.cant_find ? 'Can\'t find it' : e.w.where_to_find || e.w.year, readWho: r => byEach([r.season != null && 'Season ' + r.season, r.how]),
     formats: ['DVD', 'Blu-ray', '4K', 'Digital'], how: ['Plex', 'Streaming', 'Disc'] },
-  album: { done: 'Listened', one: 'album', many: 'albums', search: 'albums, artists or genres', recent: 'Recently played', last: 'Last played', times: 'Each listen', plan: 'Queue',
+  album: { done: 'Listened', one: 'album', time: 'listen', many: 'albums', search: 'albums, artists or genres', recent: 'Recently played', last: 'Last played', times: 'Each listen', plan: 'Queue',
     filters: { All: null, Queue: e => e.status === 'To listen', Listened: e => has(e, 'Listened'), Want: e => e.status === 'Want' || e.wanted, Owned: e => e.owned, Vinyl: e => e.vinyl, Soundtracks: e => /soundtrack|score/i.test(e.w.genre || '') },
     who: e => e.w.creators, next: e => e.w.creators, readWho: r => r.how,
     formats: ['Vinyl', 'CD', 'Digital'], how: ['Vinyl', 'CD', 'Streaming'] },
-  game: { done: 'Played', one: 'game', many: 'games', search: 'games or genres', recent: 'Recently finished', last: 'Last finished', times: 'Each playthrough', plan: 'Playlist', doing: 'Playing',
+  game: { done: 'Played', one: 'game', time: 'playthrough', many: 'games', search: 'games or genres', recent: 'Recently finished', last: 'Last finished', times: 'Each playthrough', plan: 'Playlist', doing: 'Playing',
     filters: { All: null, Playing: e => e.status === 'Playing', Playlist: e => e.status === 'Playlist', Played: e => has(e, 'Played'), Hooked: e => e.hooked, Owned: e => e.owned },
     who: e => byEach([e.w.year, e.w.genre]), next: e => e.w.hours_main ? `about ${n0(e.w.hours_main)} h` : e.w.year, readWho: r => byEach([r.platform, r.hours != null && n0(r.hours) + ' h']),
     formats: ['Disc', 'Digital', 'Subscription'], platform: ['PS5', 'Switch', 'PC'] }
@@ -922,7 +962,7 @@ function answers(kind, k) {
 }
 
 /* ---------- a section's page ---------- */
-const newUi = () => ({ q: '', filter: 'All', sort: {}, list: false, shown: 24, page: {}, notYet: new Set(), rating: {}, logMsg: null, edit: null, form: null, logShown: 8, open: {}, nowAll: false });
+const newUi = () => ({ q: '', filter: 'All', sort: {}, list: false, shown: 24, page: {}, pct: {}, notYet: new Set(), rating: {}, logMsg: null, edit: null, form: null, logShown: 8, open: {}, nowAll: false });
 let ui = newUi(), uis = {};                                     // each section keeps its own search, filter and view
 const titleHref = w => `#/${SEC[w.kind].path}/${w.id}`;
 const titleLink = (w, cls, text) => h('a', { class: cls, href: titleHref(w) }, text || w.title);
@@ -982,11 +1022,12 @@ function readingNow() {
       }))]);
 }
 /* Films, shows, albums and games: the quick thing to do, on the section page and the title's own page. */
-function hoursForm(e, r) {
+function gameForm(e, r) {
   const bad = ui.logMsg && ui.logMsg.entry === e.row_id ? ui.logMsg.msg : '', id = 'hr' + e.row_id;
-  return h('form', { class: 'logform', novalidate: true, onsubmit: ev => { ev.preventDefault(); logHours(e, ev.target.hours.value); } },
-    h('label', { for: id }, 'Total hours'), h('input', { id, name: 'hours', type: 'text', inputmode: 'decimal', autocomplete: 'off', 'data-f': id, 'aria-label': `Total hours in ${e.w.title}`, 'aria-invalid': bad && 'true', 'aria-describedby': bad && id + 'm', placeholder: r && r.hours != null ? String(Number(r.hours)) : 'hours', value: ui.page[e.row_id] || null, oninput: ev => { ui.page[e.row_id] = ev.target.value; } }),
-    h('button', { class: 'btn', type: 'submit', 'aria-label': `Update hours for ${e.w.title}` }, 'Update hours'), bad && h('p', { class: 'bad', id: id + 'm', role: 'alert' }, bad));
+  const box = (name, key, label, drafts, hint, mode) => [h('label', { for: key }, label), h('input', { id: key, name, type: 'text', inputmode: mode, autocomplete: 'off', 'data-f': key, 'aria-label': `${label} in ${e.w.title}`, 'aria-describedby': bad && id + 'm', placeholder: hint, value: drafts[e.row_id] || null, oninput: ev => { drafts[e.row_id] = ev.target.value; } })];
+  return h('form', { class: 'logform', novalidate: true, onsubmit: ev => { ev.preventDefault(); logGame(e, ev.target.hours.value, ev.target.pct.value); } },
+    box('hours', id, 'Total hours', ui.page, r && r.hours != null ? Number(r.hours) + ' h' : 'hours', 'decimal'), box('pct', id + 'p', 'Percent done', ui.pct, r && r.current != null ? Number(r.current) + '%' : '%', 'numeric'),
+    h('button', { class: 'btn', type: 'submit', 'aria-label': `Update ${e.w.title}` }, 'Update'), bad && h('p', { class: 'bad', id: id + 'm', role: 'alert' }, bad));
 }
 const formOf = e => ui.form && ui.form.entry === e.row_id ? ui.form : null;
 const openForm = (e, more) => { ui.form = { entry: e.row_id, msg: '', ...more }; draw(); const f = $('main').querySelector('.ask.open input, .ask.open .chip'); if (f) f.focus({ preventScroll: true }); };
@@ -1016,7 +1057,7 @@ function onTheGo(s) {
     !all.length ? h('p', { class: 'quiet' }, `Nothing on the go. Open a ${K.one} and set its status to ${s.now}.`) : h('ul', { class: 'now' }, now.map(({ e }) => {
       const w = e.w, r = openRead(e), p = progressOf({ e, r: r || {} });
       return h('li', { c: w.kind }, cover(w), h('div', { class: 'txt' }, titleLink(w, 'ttl'), h('span', { class: 'sub' }, byEach([p.text, r && (r.how || r.platform), r && r.started && 'since ' + niceDate(r.started)]) || 'No dates yet'),
-        p.part != null && ring(p.part), s.kind === 'game' ? hoursForm(e, r) : r && seasonForm(e, r)));
+        p.part != null && ring(p.part), s.kind === 'game' ? gameForm(e, r) : r && seasonForm(e, r)));
     })), all.length > now.length && h('button', { class: 'textbtn more', onclick: () => { ui.nowAll = true; draw(); } }, `Show ${all.length - now.length} more`));
 }
 const timesText = (s, e) => e.times > 1 && (s.kind === 'tv' ? e.times + ' seasons' : e.times + '×');
@@ -1164,6 +1205,15 @@ function tagsLine(e) {
       save(() => tag ? [ins('work_tags', { work: e.w.row_id, tag: tag.row_id })] : [ins('tags', { name: t }), ins('work_tags', { work: e.w.row_id }, { tag: 0 })], `Tagged ${tag ? tag.name : t}.`, () => { ed.draft = ''; ed.msg = ''; }); } })]);
 }
 /* Each read, viewing, season, listen or playthrough: its own dates, details and rating. */
+/* Delete, asked twice. Only for things logged in the hub's own way: a book's reads stay with its reading log. */
+function deleteLine(e, r) {
+  const key = 'del' + r.row_id, word = KIND[e.w.kind].time, name = r.season != null ? `season ${r.season}` : 'this ' + word, day = when(r) ? ', ' + niceDate(when(r)) : '';
+  if (!editOf(key)) return h('div', { class: 'delrow' }, h('button', { class: 'textbtn', type: 'button', 'data-f': key, 'aria-label': `Delete ${name}${day}`, onclick: () => startEdit(key) }, 'Delete ' + name));
+  const logs = rowsOf('log').filter(l => l.read === r.row_id && l.source !== 'deleted').length, to = afterDelete(e, r), btn = (t, st) => h('button', { class: 'btn', type: 'button', onclick: () => deleteTime(e, r, st) }, t);
+  return h('div', { class: 'delrow field on', role: 'group', 'aria-label': 'Delete ' + name, onkeydown: ev => { if (ev.key === 'Escape') { ev.stopPropagation(); stopEdit(); } } },
+    h('p', null, `Delete ${name}${day}?` + (logs ? ` Its ${logs === 1 ? 'log entry goes' : logs + ' log entries go'} too.` : '') + (to.length ? ` ${e.w.title} is ${e.status}, so choose what it should be.` : '')),
+    h('div', { class: 'acts' }, to.length ? to.map(st => btn(st === e.status ? `Delete, keep it as ${st}` : `Delete, make it ${st}`, st)) : btn('Delete'), h('button', { class: 'textbtn', type: 'button', 'data-f': key + ':in', onclick: stopEdit }, 'Cancel')));
+}
 function readLines(e) {
   const kind = e.w.kind, s = SEC[kind], K = KIND[kind], list = readsOf(e), word = r => ({ Reading: s.now, Finished: K.done })[r.status] || r.status;
   if (!list.length) return h('p', { class: 'quiet' }, s.now ? `Not started yet. Set the status to ${s.now} to begin.` : 'Nothing logged yet.');
@@ -1180,8 +1230,8 @@ function readLines(e) {
     return h('li', null, h('h3', null, kind === 'tv' && r.season != null ? `Season ${r.season} · ${word(r)}` : word(r)),
       kind === 'tv' && number('season', 'Season', /^\d{1,3}$/), !one && date('started', 'Started'), end && date('finished', stopped ? 'Stopped' : kind === 'film' ? 'Watched on' : kind === 'album' ? 'Listened on' : 'Finished'),
       kind === 'tv' && end && tap('close', 'How it went', ['Binged', 'Steady', 'DNF']), K.how && tap('how', kind === 'album' ? 'Played on' : 'How I watched', answers(kind, 'how')),
-      kind === 'game' && [tap('platform', 'Console', answers(kind, 'platform')), end && number('hours', 'Hours', /^\d{1,5}(\.\d{1,2})?$/), h('div', { class: 'field' }, h('span', { class: 'fl' }, 'Completed it all'), h('div', { class: 'fv' }, h('button', { class: 'val' + (r.completionist ? '' : ' none'), 'data-f': key('completionist'), 'aria-label': 'Completed it all', 'aria-pressed': String(!!r.completionist), onclick: () => put('completionist', 'Completed it all', !r.completionist, r.completionist) }, yesNo(r.completionist))))],
-      end && ratingLine(key('rating'), 'Rating', e, r.rating, v => rate(e, v, r)));
+      kind === 'game' && [tap('platform', 'Console', answers(kind, 'platform')), r.status !== 'Finished' && line(key('current'), 'Progress', r.current != null ? Number(r.current) + '%' : null, r.current, ed => typed(ed, { mode: 'numeric', onsave: t => { const v = readPct(t); if (v === undefined) return SAY_PCT; if (v === num(ed.was)) { stopEdit(); return ''; } put('current', 'Progress', v, ed.was); } })), end && number('hours', 'Hours', /^\d{1,5}(\.\d{1,2})?$/), h('div', { class: 'field' }, h('span', { class: 'fl' }, 'Completed it all'), h('div', { class: 'fv' }, h('button', { class: 'val' + (r.completionist ? '' : ' none'), 'data-f': key('completionist'), 'aria-label': 'Completed it all', 'aria-pressed': String(!!r.completionist), onclick: () => put('completionist', 'Completed it all', !r.completionist, r.completionist) }, yesNo(r.completionist))))],
+      end && ratingLine(key('rating'), 'Rating', e, r.rating, v => rate(e, v, r)), K.time && deleteLine(e, r));
   }));
 }
 const stat = (label, big, small) => h('div', null, h('dt', null, label), h('dd', null, big, small && h('small', null, small)));
@@ -1203,9 +1253,9 @@ function heroOf(e) {
       avg != null && avg !== num(e.rating) && h('p', { class: 'sub' }, `Your season scores average ${avg}. `, h('button', { class: 'textbtn', onclick: () => rate(e, avg) }, `Make ${avg} my score`)),
       box(on && r ? seasonForm(e, r) : !on && h('div', null, h('button', { class: 'btn', 'data-f': 'do' + e.row_id, onclick: () => setStatus(e, 'Watching') }, at ? 'Carry on with ' + seasonName(at.season) : 'Start ' + (next != null ? 'season ' + next : 'a season'))))];
   }
-  const run = r || reads[0], hrs = run && num(run.hours), usual = num(w.hours_main);
-  return [stats(hrs != null && stat('Played', n0(hrs), ' h'), usual && stat('To beat', n0(usual), ' h')),
-    on ? box(hoursForm(e, r), h('div', null, h('button', { class: 'btn', onclick: () => setStatus(e, 'Played') }, 'Finished it')))
+  const run = r || reads[0], hrs = run && num(run.hours), story = num(w.hours_main), all = num(w.hours_complete), pct = r && num(r.current);
+  return [stats(pct != null && stat('Progress', String(pct), '%'), hrs != null && stat('Played', n0(hrs), ' h'), story && stat('Story', n0(story), ' h'), all && stat('Everything', n0(all), ' h')),
+    on ? box(gameForm(e, r), h('div', null, h('button', { class: 'btn', onclick: () => setStatus(e, 'Played') }, 'Finished it')))
       : box(h('div', null, h('button', { class: 'btn', onclick: () => setStatus(e, 'Playing') }, done.length ? 'Play it again' : reads.length ? 'Carry on playing' : 'Start playing')))];
 }
 function logList(e) {
@@ -1314,7 +1364,7 @@ function sectionTabs(t) {
     tab('Seasons watched', perRead('tv', r => r.season != null), [oldId, title, ['Season', x => x.r.season], ['Started', x => x.r.started], ['Finished', x => x.r.finished], ['How watched', x => x.r.how], ['Close', x => x.r.close], ['Rating', x => x.r.rating]]),
     tab('Episode log', perLog('tv'), [['Date', x => x.l.date], oldId, title, ['Season', x => x.r.season], ['Episode', x => x.l.reached]]),
     tab('Games', of('game'), [oldId, title, year, status, tier, order, ['Score', x => x.e.rating], ['Old rating', x => x.e.old_rating], ['Hooked', x => x.e.hooked == null ? null : x.e.hooked ? 'Yes' : 'No'], ['From memory', x => yes(x.e.from_memory)],
-      ['Console', x => x.read.platform || uniq([...x.have, ...x.want].map(c => c.platform))], ['Started', x => x.read.started], ['Finished', x => x.done.finished], ['Hours', x => x.read.hours], genre, state_,
+      ['Console', x => x.read.platform || uniq([...x.have, ...x.want].map(c => c.platform))], ['Started', x => x.read.started], ['Finished', x => x.done.finished], ['Hours', x => x.read.hours], ['Progress %', x => x.read.current], genre, state_,
       ['Owned', x => yes(x.have.some(c => c.format !== 'Subscription'))], buy, ['Subscription', x => yes(x.have.some(c => c.format === 'Subscription'))], why, notes, ['Tags', x => x.tags], hubId]),
     tab('Hours log', perLog('game'), [['Date', x => x.l.date], oldId, title, ['Running total (hours)', x => x.l.reached]]),
     tab('Albums', of('album'), [oldId, title, ['Artist', x => x.w.creators], year, ['Release date', x => x.w.release_date], status, ['Rating', x => x.e.rating], genre, ['Owned', x => uniq(x.have.map(c => c.format || 'Yes'))],
