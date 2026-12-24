@@ -4,7 +4,7 @@ Version 2.0, 21 Dec 2026. Rewritten from the planning walkthrough (9–21 Dec), 
 
 ## 1. What it is
 - One app for **books, films, TV, music and games**: what I own, what I've read, watched, listened to or played, and what I want next.
-- It replaces Our Library, Film Vault, TV Tracker, Music Collection and Game Tracker. All five are planned now, so none is bolted on later. **Lego** is planned as a sixth section (section 11).
+- It replaces Our Library, Film Vault, TV Tracker, Music Collection and Game Tracker. All five are planned now, so none is bolted on later. **Lego** is planned as a sixth section (section 12).
 - **Nothing starts again.** Every section already has its backlog (about 2,300 films). The work is filling in details automatically.
 - **Our Library stays live and untouched** until the hub does my daily reading log. Then the domain moves across (section 9).
 - **Just me for now.** The data leaves room for more people (shared works and copies, per-person status, ratings and logs), but nobody is added for at least six months.
@@ -160,7 +160,11 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 9. **After the move:** the disc and vinyl stocktake with barcode scanning, the gigs back catalogue from setlist.fm, Lego.
 10. **Family**, no sooner than six months.
 
-## 11. Open questions
+## 11. Improvements for later
+Ideas from using the app. Not scheduled; add new ones here.
+- **A place for rewatches** (owner, 24 Dec): look up a film I love but haven't seen in a long time, tick it, and it goes on a rewatch list. The list shows on the main screen, alongside favourites and up next, not only behind a filter. Ticking it keeps the film as Watched, with its rating and past viewings. To decide: whether "main screen" means Home, the Films page or both; whether logging the viewing takes it off the list; and whether books, shows, albums and games get the same.
+
+## 12. Open questions
 - **Lego as a sixth section:** sets owned with a state (boxed, built, on display, taken apart), a rebuild queue, set details from Rebrickable or Brickset, value from BrickLink. Not in the step 1 schema yet; adding it needs a new `kind` and its statuses.
 - **Shared kit with the Life Hub:** build the sidebar, sign-in and colours once, or each hub its own? Waiting on the Life Hub's next mockup.
 - **Feed into the Life Hub:** pages read, upcoming gigs and release dates; exactly what and how is open.
