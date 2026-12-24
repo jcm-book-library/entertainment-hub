@@ -1,15 +1,14 @@
 # Entertainment Hub: handover
 
-Last rewritten: 23 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look: claude.ai canvas "Entertainment Hub sketches". Decisions: claude.ai doc "Entertainment Hub: design decisions".
+Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look: claude.ai canvas "Entertainment Hub sketches". Decisions: claude.ai doc "Entertainment Hub: design decisions".
 
 ## Where things stand
 - **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`). Our Library is still the live app until the switch (SPEC section 9).
-- **Step 3, the shell, is merged and live** and checked by the owner.
-- **Step 4, Books, is merged and live**, and `supabase/07-save.sql` is run. Checked by the owner on the real data: Reading now, opening a book, favourites and logging all work.
+- **Steps 3 and 4 are live** and checked by the owner on the real data: the shell, and all five sections with a page per title. `07-save.sql` is run.
 - **Real reading is still logged in Our Library** until the switch. The hub's log is a copy from 21 Dec.
 
-## Done in the last stretch (23 Dec)
-- Films, TV, Music and Games now have the Books layout, with a page per title where a tap changes a value. **Pull request to merge; no SQL to run.** Tested against the fake and a local Postgres, not yet on the real data.
+## Done in the last stretch (23–24 Dec)
+- Films, TV, Music and Games now have the Books layout, with a page per title where a tap changes a value.
 - Quick actions: Log a viewing, Log a listen, Finish season, Update hours.
 - One set of code draws all five sections: `KIND` in `app.html` holds what differs (words, filters, formats), `ABOUT` the fields, `RATE` the scales.
 - Tests: `tests/app/run.sh` (525), `tests/sql/migrate.sh` (138), all pass.
@@ -22,10 +21,11 @@ Last rewritten: 23 Dec 2026. **Rewrite this file at the end of each session; don
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads, to be connected with Remote Control then.
 
 ## Next steps (in order)
-1. **Owner:** merge, then try one title in each section on the phone and laptop.
-2. **Step 4, last part:** the phone quick screen (artboard Phone).
-3. Step 5: `lookup`/Add and the Wednesday `refresh` (Edge Functions; keys in Supabase function secrets: `TMDB_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `DISCOGS_TOKEN`, `SETLIST_KEY`; films and shows match TMDB by their IMDb id first).
-4. Before the switch: a one-off catch-up of the reading log from Our Library (SPEC section 10, step 8).
+1. **Fixes, first:** a game's progress is a % the owner types (24 Dec); no %, no ring. Hours stay a plain number beside story and full completion times. `reads.current` is free for games, so no SQL. Also: a way to delete a viewing, listen, season or playthrough logged by mistake, with Undo.
+2. **Step 5, Add** (chosen ahead of the phone screen, 24 Dec): the `lookup` Edge Function, then Add for all five sections. Keys in Supabase function secrets: `TMDB_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `DISCOGS_TOKEN`, `SETLIST_KEY`. The owner needs exact click-by-click steps to deploy it.
+3. The Wednesday `refresh`: films and shows match TMDB by IMDb id first; never overwrite `locked` details (the owner filled in GTA 6 by hand).
+4. The phone quick screen (artboard Phone).
+5. Before the switch: a one-off catch-up of the reading log from Our Library (SPEC section 10, step 8). The owner logs pages in both apps: clear the hub's first, so nothing counts twice.
 
 ## Gotchas
 - Supabase returns 1,000 rows at most per call. Always read with `sb.all`, which checks the total and refuses a partial answer.
@@ -35,7 +35,6 @@ Last rewritten: 23 Dec 2026. **Rewrite this file at the end of each session; don
 - cdnjs and Supabase are blocked in cloud sessions: the tests use the npm copy of SheetJS 0.18.5 and the fake.
 - `02-migrate.sql` and part 1 of the import clear data: both are locked; don't unlock them.
 - `shared.activity` still reads `books.reading_log`. Don't rebuild it over `hub.log` until switch day.
-- The Drive connector and the Sheets connector are signed in to different Google accounts. To read a Drive sheet back, export it to .xlsx: the text view drops blank cells.
 
 - Owned films, shows and games came across with no format. Tapping a format names that copy instead of adding one.
 - The film review changed `entries.rating`, not the viewing's `reads.rating`; `rate()` leaves them apart where they differ.
@@ -49,4 +48,4 @@ Last rewritten: 23 Dec 2026. **Rewrite this file at the end of each session; don
 - `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–07`: schema, migration, import, audit, save. `tools/import/`: the archive import. `tests/sql/`: the database tests.
 
 ## Start the next session with
-> Repo: entertainment-hub. Task: step 4's last part, the phone quick screen (canvas artboard Phone, SPEC section 4). Size: one stage. Done when: on my phone I can do the most common job for each section in a tap or two, then go through to the full section. Read CLAUDE.md and HANDOVER.md first, tell me in 5 lines where things stand, and wait for my OK before anything big.
+> Repo: entertainment-hub. Task: two fixes (game progress as a % I type; delete a viewing, listen, season or playthrough), then step 5's Add. Size: big change. Done when: I can set a game's %, delete a wrong entry, and add a title to each section by searching and picking the match. Read CLAUDE.md and HANDOVER.md first, tell me in 5 lines where things stand, and wait for my OK before anything big.
