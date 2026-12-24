@@ -22,7 +22,7 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads, to be connected with Remote Control then.
 
 ## Next steps (in order)
-1. **Step 5, Add** (chosen ahead of the phone screen, 24 Dec; own pull request): the `lookup` Edge Function, then Add for all five sections. Keys in Supabase function secrets: `TMDB_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `DISCOGS_TOKEN`, `SETLIST_KEY`. The owner needs exact click-by-click steps to deploy it.
+1. **Step 5, Add** (chosen ahead of the phone screen, 24 Dec): the `lookup` Edge Function, then Add for all five sections. Keys in Supabase function secrets: `TMDB_TOKEN`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `DISCOGS_TOKEN`, `SETLIST_KEY`. The owner needs exact click-by-click steps to deploy it.
 2. The Wednesday `refresh`: films and shows match TMDB by IMDb id first; never overwrite `locked` details (the owner filled in GTA 6 by hand).
 3. The phone quick screen (artboard Phone).
 4. Before the switch: a one-off catch-up of the reading log from Our Library (SPEC section 10, step 8). The owner logs pages in both apps: clear the hub's first, so nothing counts twice.
@@ -38,7 +38,7 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 - Owned films, shows and games came across with no format. Tapping a format names that copy instead of adding one.
 - The film review changed `entries.rating`, not the viewing's `reads.rating`; `rate()` leaves them apart where they differ.
 - `reads.current` is the page for books and the % for games.
-- Deleting a time through deletes its `log` rows first (the database would only unlink them). Undo gives the read a new id: `opposite()` rejoins the log. `hub.save` takes 50 changes, so one with more than 48 log rows is refused. Books have no delete.
+- Deleting a time through deletes its `log` rows first (the database would only unlink them). `opposite()` rejoins them on Undo. More than 48 log rows is refused (`hub.save` takes 50 changes). Books have no delete.
 - Don't name anything `history` in `app.html`: it hides the browser's own and breaks the email link sign-in.
 
 ## Open questions for the owner
