@@ -2,7 +2,7 @@
 
 One app for books, films, TV, music and games: what I own, what I've read, watched or played, and what I want next. It replaces Our Library, Film Vault, TV Tracker, Music Collection and Game Tracker.
 
-Live: https://jcm-book-library.github.io/entertainment-hub/ (owner sign-in only). Status: building. Done: menu, sign-in, themes, Home, Download, and all five sections (search, a page per title, tap to change, logging). Next: the phone quick screen, then adding titles. The plan is `docs/SPEC.md`.
+Live: https://jcm-book-library.github.io/entertainment-hub/ (owner sign-in only). Status: building. Done: menu, sign-in, themes, Home, Download, all five sections (search, a page per title, tap to change, logging), and adding a title by search. Next: the Wednesday refresh, then the phone quick screen. The plan is `docs/SPEC.md`.
 
 ## Files
 | File | What it is |
@@ -15,6 +15,8 @@ Live: https://jcm-book-library.github.io/entertainment-hub/ (owner sign-in only)
 | `supabase/02-migrate.sql` | Copies Our Library (`books.*`) into `hub.*` and prints a check summary. Only reads `books`. |
 | `supabase/03-check.sql` | Shows the check summary again. Reads only. |
 | `supabase/07-save.sql` | `hub.save`, the one function the app saves through: all of a change or none. Changes no data itself. |
+| `supabase/functions/lookup/` | The search behind Add, as a Supabase Edge Function. Set-up: `docs/SETUP-LOOKUP.md`. |
+| `tests/lookup/` | Tests of it, with made-up answers from each source. Run by `tests/app/run.sh`. |
 | `tests/app/` | App tests against a fake Supabase with made-up data. |
 | `tests/sql/migrate.sh` | Runs every SQL file on a throwaway local Postgres 16 with awkward sample rows. |
 | `tests/sql/books-schema.sql` | Test fixture: a copy of Our Library's books schema. Never run it in Supabase. |
