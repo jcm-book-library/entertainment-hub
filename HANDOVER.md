@@ -3,7 +3,7 @@
 Last rewritten: 26 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look: claude.ai canvas "Entertainment Hub sketches". Decisions: claude.ai doc "Entertainment Hub: design decisions".
 
 ## Where things stand
-- **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`). Our Library is still the live app until the switch (SPEC section 9).
+- **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`).
 - **Steps 3 and 4 are live** and checked by the owner. `07-save.sql` is run.
 - **Real reading is still logged in Our Library** until the switch. The hub's log is a copy from 21 Dec.
 
@@ -11,7 +11,7 @@ Last rewritten: 26 Dec 2026. **Rewrite this file at the end of each session; don
 - In `app.html`, `KIND` holds what differs by section, `ABOUT` the fields, `RATE` the scales.
 - **Add** for all five sections, live.
 - **The weekly refresh** (24 Dec): filled in what was already here; now checks each Wednesday what can still change. Live.
-- Tests: `tests/app/run.sh` (app and `lookup`), `tests/sql/migrate.sh`, all pass.
+- Tests: `tests/app/run.sh`, `tests/sql/migrate.sh`.
 
 ## Decisions the owner has made
 - Archive sheets per section in the owner's Drive folder "Entertainment Hub archive" replace backups in the sheets; the app's Download (SPEC section 8) is the ongoing copy.
