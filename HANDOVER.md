@@ -1,6 +1,6 @@
 # Entertainment Hub: handover
 
-Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look: claude.ai canvas "Entertainment Hub sketches". Decisions: claude.ai doc "Entertainment Hub: design decisions".
+Last rewritten: 26 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look: claude.ai canvas "Entertainment Hub sketches". Decisions: claude.ai doc "Entertainment Hub: design decisions".
 
 ## Where things stand
 - **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`). Our Library is still the live app until the switch (SPEC section 9).
@@ -8,9 +8,9 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 - **Real reading is still logged in Our Library** until the switch. The hub's log is a copy from 21 Dec.
 
 ## Done in the last stretch (23–24 Dec)
-- One set of code draws all five sections: in `app.html`, `KIND` holds what differs, `ABOUT` the fields, `RATE` the scales.
-- **Add** for all five sections, live; the owner has searched books, music, games and films for real.
-- **The weekly refresh** (24 Dec): fills covers and details for everything already in the hub, then checks each Wednesday what can still change. Progress is in Settings. Live.
+- In `app.html`, `KIND` holds what differs by section, `ABOUT` the fields, `RATE` the scales.
+- **Add** for all five sections, live.
+- **The weekly refresh** (24 Dec): filled in what was already here; now checks each Wednesday what can still change. Live.
 - Tests: `tests/app/run.sh` (app and `lookup`), `tests/sql/migrate.sh`, all pass.
 
 ## Decisions the owner has made
@@ -19,7 +19,9 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads, to be connected with Remote Control then.
 
 ## Next steps (in order)
-1. **The first refresh is running** (24 Dec: 1,325 of 2,987 done, 59 without a match). Next: the final list; improve matching if many fail alike.
+1. **After the first refresh** (43 left without a match, 26 Dec), not started:
+   - **Delete a title**, all sections: say what goes with it, ask first.
+   - **TV specials:** 37 of the 43 are in TV, mostly stand-up and one-offs that TMDB files as films. `lookup` searches only shows for TV; let it try films too and remember which. Black Mirror episodes: ask.
 2. "What changed this week" on Home, from `hub.changes`.
 3. The phone quick screen (artboard Phone).
 4. Before the switch: a one-off catch-up of the reading log from Our Library (SPEC section 10, step 8). Clear the hub's own log first, so nothing counts twice.
@@ -49,4 +51,4 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 - `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–08`: schema, migration, import, audit, save, refresh. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.
 
 ## Start the next session with
-> Repo: entertainment-hub. Task: fix what the first refresh showed up, then "What changed this week" on Home. Size: small. Read CLAUDE.md and HANDOVER.md first, tell me in 5 lines where things stand, and wait for my OK before anything big.
+> Repo: entertainment-hub. Task: delete a title, and match TV specials (Next steps, 1). Size: medium. Read CLAUDE.md and HANDOVER.md first, tell me in 5 lines where things stand, and wait for my OK before anything big.
