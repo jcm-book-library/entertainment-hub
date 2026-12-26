@@ -135,6 +135,7 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 
 ## 8. Download
 - A Download button in Settings gives one spreadsheet: a tab per section in the archive's columns, then every hub table as stored, so nothing is left out. It downloads to the device; nothing is sent anywhere.
+- **Deleted titles** aren't in it. Delete, at the bottom of a title's page, moves the title and everything about it into `hub.deleted`, and Settings can put it back (`supabase/09-delete.sql`).
 - Home shows "Last download: X ago" small in a corner, in plain text. Tapping it opens the button.
 - On Supabase's free plan there is no backup to download from Supabase itself, so this is the copy. Every few months is enough.
 - **Never in GitHub:** the repos are public.

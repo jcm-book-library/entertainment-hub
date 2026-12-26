@@ -1,17 +1,17 @@
 # Entertainment Hub: handover
 
-Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look: claude.ai canvas "Entertainment Hub sketches". Decisions: claude.ai doc "Entertainment Hub: design decisions".
+Last rewritten: 26 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look and decisions: see `CLAUDE.md`.
 
 ## Where things stand
-- **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`). Our Library is still the live app until the switch (SPEC section 9).
+- **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`).
 - **Steps 3 and 4 are live** and checked by the owner. `07-save.sql` is run.
 - **Real reading is still logged in Our Library** until the switch. The hub's log is a copy from 21 Dec.
 
 ## Done in the last stretch (23–24 Dec)
-- One set of code draws all five sections: in `app.html`, `KIND` holds what differs, `ABOUT` the fields, `RATE` the scales.
-- **Add** for all five sections, live; the owner has searched books, music, games and films for real.
-- **The weekly refresh** (24 Dec): fills covers and details for everything already in the hub, then checks each Wednesday what can still change. Progress is in Settings. Live.
-- Tests: `tests/app/run.sh` (app and `lookup`), `tests/sql/migrate.sh`, all pass.
+- In `app.html`, `KIND` holds what differs by section, `ABOUT` the fields, `RATE` the scales.
+- **Add** for all five sections, live.
+- **The weekly refresh** (24 Dec): filled in what was already here; now checks each Wednesday what can still change. Live.
+- Tests: `tests/app/run.sh`, `tests/sql/migrate.sh`.
 
 ## Decisions the owner has made
 - Archive sheets per section in the owner's Drive folder "Entertainment Hub archive" replace backups in the sheets; the app's Download (SPEC section 8) is the ongoing copy.
@@ -19,7 +19,7 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads, to be connected with Remote Control then.
 
 ## Next steps (in order)
-1. **The first refresh is running** (24 Dec: 1,325 of 2,987 done, 59 without a match). Next: the final list; improve matching if many fail alike.
+1. **Switch on Delete and TV specials** (built 26 Dec): the owner merges, then follows `docs/SETUP-DELETE.md`. Then see what is left of the 43 without a match (37 were TV).
 2. "What changed this week" on Home, from `hub.changes`.
 3. The phone quick screen (artboard Phone).
 4. Before the switch: a one-off catch-up of the reading log from Our Library (SPEC section 10, step 8). Clear the hub's own log first, so nothing counts twice.
@@ -38,7 +38,9 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 - The refresh is a clock in the database (`hub-refresh`, every 5 minutes) that calls `lookup` only when something is due. `lookup` has no database key: a random one made in `hub_private` opens two functions in `public`. What a source may change is decided only in `hub_private.fill_in`.
 - Add saves the title first, then cast, dates, seasons and tracks in saves of 50. `works.id` is the highest plus one.
 - `reads.current` is the page for books and the % for games.
-- Deleting a time through deletes its `log` rows first (the database would only unlink them). `opposite()` rejoins them on Undo. More than 48 log rows is refused (`hub.save` takes 50 changes). Books have no delete.
+- Deleting a time through deletes its `log` rows first (the database would only unlink them). `opposite()` rejoins them on Undo. More than 48 log rows is refused (`hub.save` takes 50 changes). A book's reads can't be deleted one by one.
+- Deleting a title moves it to `hub.deleted` (`09-delete.sql`), put back from Settings. The reading catch-up before the switch must skip books in there.
+- A TV special that TMDB files as a film has `tmdb` like `m:123`.
 - Don't name anything `history` in `app.html`: it hides the browser's own and breaks the email link sign-in.
 
 ## Open questions for the owner
@@ -46,7 +48,7 @@ Last rewritten: 24 Dec 2026. **Rewrite this file at the end of each session; don
 - Delete the duplicate "tweaks and fixes" doc.
 
 ## Files that matter
-- `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–08`: schema, migration, import, audit, save, refresh. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.
+- `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–09`: schema, migration, import, audit, save, refresh, delete. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.
 
 ## Start the next session with
-> Repo: entertainment-hub. Task: fix what the first refresh showed up, then "What changed this week" on Home. Size: small. Read CLAUDE.md and HANDOVER.md first, tell me in 5 lines where things stand, and wait for my OK before anything big.
+> Repo: entertainment-hub. Task: check Delete and the TV specials worked, then "What changed this week" on Home. Size: small. Read CLAUDE.md and HANDOVER.md first, tell me in 5 lines where things stand, and wait for my OK before anything big.
