@@ -173,6 +173,7 @@ Ideas from using the app. Not scheduled; add new ones here.
 - **Lists** (owner, 26 Dec): make lists of any kind in every section. **Design it from scratch**, starting from what it needs to do. Our Library's reading lists were an adaptation of an adaptation; don't copy how they work.
   - **Kinds the owner makes:** best of a person (an actor, a director); best of the year (films, kept on IMDb now, to be brought across); a reading list; a guide.
   - **A guide** is for a very long show where some episodes are essential: Star Wars: The Clone Wars, about 45 or 50 of 130. Found online or made by the owner, for themselves or as a best-of for someone else. It's worked through and ticked off, so it's close to a plan. The hub has no single episodes yet.
+  - **Best of a year starts from what I've seen,** so nothing has to be remembered or added by hand. Two versions: everything I **watched in** a year, and everything I've seen that was **released in** a year (1986, say). I pick my favourites out of it. Films with no watch date can only appear in the second.
   - **First version:** type or paste lines, tick them off. A line can stay plain text.
   - **Later (shiny):** highlight a line to look it up in the hub, or online, and link or add it.
   - **A line links to one exact title by its id, never by name.** In Our Library, two books with the same name can put the wrong one on a list.
