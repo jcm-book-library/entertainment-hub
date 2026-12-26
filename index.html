@@ -210,7 +210,7 @@ a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
 .syn{font-size:14px;color:var(--soft)}.part .chips+form,.part .askrow{margin-top:8px}.add .bad{flex:none}.strip+.pagehead{padding-top:20px}.go{width:100%;min-height:52px;margin-top:6px;background:var(--c);border-color:var(--c);color:#0c0e12}.go:hover{background:color-mix(in srgb,var(--c) 85%,#fff)}.go:disabled{opacity:.5}
 .fromweb{display:flex;flex-direction:column;gap:10px}.fromweb input{flex:1;width:100%;min-width:0;min-height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font:inherit;font-size:16px;padding:9px 12px;color-scheme:dark}.fromweb [role=status]:empty{display:none}.fromweb .bad{flex:none}
 .set h3{font-size:16px;font-weight:500;margin-top:8px}.plainlist li{padding:6px 0;overflow-wrap:anywhere}
-.delrow{display:block;padding:4px 0 10px}.delrow .textbtn{min-height:44px}.delrow p{padding:8px 0}
+.cut{margin-top:28px;border-top:1px solid var(--line)}.delrow{display:block;padding:4px 0 10px}.delrow .textbtn{min-height:44px}.delrow p{padding:8px 0}
 .loglist li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
 #toast{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 16px;pointer-events:none;z-index:5}
 .toastin{pointer-events:auto;display:flex;align-items:center;gap:18px;max-width:560px;padding:4px 18px;border-radius:12px;background:var(--surface);color:var(--railfg);border:1px solid var(--current);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14px}
@@ -1329,7 +1329,55 @@ function titlePage(s, id) {
     !full ? !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading the rest…') : h('div', { class: 'halves' },
       h('div', null, h('section', { 'aria-label': 'Your ' + K.one }, h('h2', null, 'Your ' + K.one), MINE.map(f => field(e, f)).flat()),
         h('section', { 'aria-label': K.times }, h('h2', null, K.times), readLines(e)), logList(e)),
-      h('div', null, h('section', { 'aria-label': 'About this ' + K.one }, h('h2', null, 'About this ' + K.one), ABOUT[w.kind].map(f => field(e, f))), creditLines(e), detailsLine(e)))];
+      h('div', null, h('section', { 'aria-label': 'About this ' + K.one }, h('h2', null, 'About this ' + K.one), ABOUT[w.kind].map(f => field(e, f))), creditLines(e), detailsLine(e))), full && cutLine(s, e)];
+}
+
+/* ---------- deleting a title (supabase/09-delete.sql) ----------
+   The database keeps a copy, so it can be put back: from the message straight after, or later from Settings. */
+const NO_DELETE = 'Deleting isn\'t switched on yet. The steps are in docs/SETUP-DELETE.md.';
+function cutLine(s, e) {
+  const key = 'cut' + e.w.row_id, K = KIND[s.kind], many = (n, one, more) => n > 0 && `${n0(n)} ${n === 1 ? one : more || one + 's'}`;
+  if (!editOf(key)) return h('div', { class: 'delrow cut' }, h('button', { class: 'textbtn', type: 'button', 'data-f': key, onclick: () => startEdit(key) }, `Delete this ${K.one} from the hub`));
+  const reads = readsOf(e), ids = reads.map(r => r.row_id), logs = rowsOf('log').filter(l => ids.includes(l.read) && l.source !== 'deleted').length, copies = rowsOf('copies').filter(c => c.entry === e.row_id).length;
+  const goes = [e.rating != null && 'your rating', many(reads.length, K.time), many(logs, 'log entry', 'log entries'), many(copies, 'copy', 'copies')].filter(Boolean);
+  return h('div', { class: 'delrow cut field on', role: 'group', 'aria-label': `Delete this ${K.one}`, onkeydown: ev => { if (ev.key === 'Escape') { ev.stopPropagation(); stopEdit(); } } },
+    h('p', null, `Delete ${e.w.title} from the hub?` + (goes.length ? ` This goes with it: ${goes.join(', ')}.` : '') + ' You can put it back from Settings.'),
+    h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', 'data-f': key + ':go', onclick: () => cutTitle(s, e) }, `Delete ${K.one}`), h('button', { class: 'textbtn', type: 'button', 'data-f': key + ':in', onclick: stopEdit }, 'Cancel')));
+}
+/* One call that isn't hub.save, in the same queue, so it can't overtake a save on its way. */
+const inTurn = (name, body, done, off) => { const run = state.run; return saveQueue = saveQueue.then(async () => {
+  if (run !== state.run) return;
+  try { const r = (await sb.api('rpc/' + name, { method: 'POST', body })).rows; if (run !== state.run) return; state.saves++; state.bin = state.refresh = null; done(r); }
+  catch (x) {
+    if (run !== state.run) return; if (x.code === 'signin') return signedOut('You\'ve been signed out. Sign in again to carry on.');
+    toast(isOff(x) ? off : x.code === 'offline' ? 'Couldn\'t reach Supabase, so that may not have worked. Check below before trying again.' : 'Not done. ' + (x.message || 'Something went wrong.'));
+    if (!isOff(x)) { state.bin = null; load(); }
+  }
+  draw();
+}); };
+let cutting = 0;                                                // so a second tap does nothing
+function cutTitle(s, e) {
+  const work = e.w.row_id; if (cutting === work) return; cutting = work;
+  return inTurn('delete_title', { p_work: work }, id => {
+    const reads = readsOf(e).map(r => r.row_id), raw = state.raw, lib = state.lib;
+    raw.works = raw.works.filter(w => w.row_id !== work); raw.entries = raw.entries.filter(x => x.work !== work); raw.dates = raw.dates.filter(x => x.work !== work);
+    for (const k of ['open', 'done']) raw[k] = raw[k].filter(r => r.entry !== e.row_id);
+    if (lib) { lib.reads = lib.reads.filter(r => r.entry !== e.row_id); lib.copies = lib.copies.filter(c => c.entry !== e.row_id); lib.log = lib.log.filter(l => !reads.includes(l.read)); lib.full.delete(work); }
+    state.data = shape(raw); ui.edit = null;
+    if (place().sec === s && place().id === e.w.id) location.replace('#/' + s.path);
+    toast(`${e.w.title} is deleted.`, () => putBack({ row_id: id, title: e.w.title }));
+  }, NO_DELETE).finally(() => { cutting = 0; });
+}
+const putBack = x => inTurn('restore_title', { p_id: x.row_id }, () => { toast(`${x.title} is back.`); load(); }, NO_DELETE);
+function needBin() {
+  if (state.bin || state.binLoading) return; const run = state.run; state.binLoading = true;
+  sb.all('deleted', 'select=row_id,kind,title,year,deleted_at').then(r => r.sort((a, b) => b.row_id - a.row_id), () => []).then(r => { state.binLoading = false; if (run !== state.run) return; state.bin = r; if (route() === 'settings') draw(); });
+}
+function binSection() {
+  needBin(); const list = state.bin || [], all = ui.open.bin; if (!list.length) return null;
+  return h('section', { class: 'set', 'aria-label': 'Deleted titles' }, h('h2', null, 'Deleted titles'), h('p', { class: 'quiet' }, 'Kept here in case one was a mistake.'),
+    h('ul', { class: 'plainlist' }, list.slice(0, all ? 500 : 5).map(x => h('li', null, x.title, h('span', { class: 'quiet' }, ' ' + byEach([SEC[x.kind].label, x.year]) + ' '), h('button', { class: 'textbtn', type: 'button', 'data-f': 'back' + x.row_id, 'aria-label': 'Put back ' + x.title, onclick: () => putBack(x) }, 'Put back')))),
+    list.length > 5 && !all && h('button', { class: 'textbtn', type: 'button', 'data-f': 'binAll', onclick: () => { ui.open.bin = true; draw(); } }, `Show all ${n0(list.length)}`));
 }
 
 /* ---------- Refresh details (SPEC section 7) ----------
@@ -1573,7 +1621,7 @@ function settingsPage() {
       h('button', { class: 'btn', id: 'dlBtn', disabled: dl.busy, onclick: download }, 'Download'),
       h('p', { id: 'dlMsg', role: 'status' }, dl.msg || (d ? 'Last download: ' + (d.lastDownload ? ago(d.lastDownload) : 'never') : '')),
       state.saved && h('a', { href: state.saved.url, download: state.saved.name, id: 'dlAgain' }, 'Didn\'t get the file? Save it again')),
-    refreshSection(),
+    refreshSection(), binSection(),
     h('section', { class: 'set' }, h('h2', null, 'Where details come from'),
       h('p', null, 'Films and TV: TMDB. Games: IGDB. Music: MusicBrainz and the Cover Art Archive. Books: Open Library and Google Books.'),
       h('p', { class: 'quiet' }, 'This product uses the TMDB API but is not endorsed or certified by TMDB.')),
@@ -1583,7 +1631,8 @@ function settingsPage() {
 }
 
 /* ---------- Download (SPEC section 8) ----------
-   A tab per section in the archive sheets' columns, then every hub table as it is stored, so nothing is left out. */
+   A tab per section in the archive sheets' columns, then every hub table as it is stored, so nothing is left out.
+   Deleted titles (hub.deleted) aren't in it. */
 const XLSX_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const TABLES = ['works', 'entries', 'reads', 'log', 'copies', 'sets', 'tags', 'work_tags', 'links', 'lists', 'list_items', 'quotes', 'contents', 'rating_details',
   'settings', 'series', 'people', 'credits', 'person_links', 'seasons', 'release_dates', 'awards', 'tracks', 'gigs', 'gig_acts', 'characters', 'goals', 'legacy_books', 'checks', 'changes'];

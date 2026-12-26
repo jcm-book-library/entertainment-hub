@@ -1,6 +1,6 @@
 # Entertainment Hub: handover
 
-Last rewritten: 26 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look: claude.ai canvas "Entertainment Hub sketches". Decisions: claude.ai doc "Entertainment Hub: design decisions".
+Last rewritten: 26 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look and decisions: see `CLAUDE.md`.
 
 ## Where things stand
 - **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`).
@@ -19,9 +19,7 @@ Last rewritten: 26 Dec 2026. **Rewrite this file at the end of each session; don
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads, to be connected with Remote Control then.
 
 ## Next steps (in order)
-1. **After the first refresh** (43 left without a match, 26 Dec), not started:
-   - **Delete a title**, all sections: say what goes with it, ask first.
-   - **TV specials:** 37 of the 43 are in TV, mostly stand-up and one-offs that TMDB files as films. `lookup` searches only shows for TV; let it try films too and remember which. Black Mirror episodes: ask.
+1. **Switch on Delete and TV specials** (built 26 Dec): the owner merges, then follows `docs/SETUP-DELETE.md`. Then see what is left of the 43 without a match (37 were TV).
 2. "What changed this week" on Home, from `hub.changes`.
 3. The phone quick screen (artboard Phone).
 4. Before the switch: a one-off catch-up of the reading log from Our Library (SPEC section 10, step 8). Clear the hub's own log first, so nothing counts twice.
@@ -40,7 +38,9 @@ Last rewritten: 26 Dec 2026. **Rewrite this file at the end of each session; don
 - The refresh is a clock in the database (`hub-refresh`, every 5 minutes) that calls `lookup` only when something is due. `lookup` has no database key: a random one made in `hub_private` opens two functions in `public`. What a source may change is decided only in `hub_private.fill_in`.
 - Add saves the title first, then cast, dates, seasons and tracks in saves of 50. `works.id` is the highest plus one.
 - `reads.current` is the page for books and the % for games.
-- Deleting a time through deletes its `log` rows first (the database would only unlink them). `opposite()` rejoins them on Undo. More than 48 log rows is refused (`hub.save` takes 50 changes). Books have no delete.
+- Deleting a time through deletes its `log` rows first (the database would only unlink them). `opposite()` rejoins them on Undo. More than 48 log rows is refused (`hub.save` takes 50 changes). A book's reads can't be deleted one by one.
+- Deleting a title moves it to `hub.deleted` (`09-delete.sql`), put back from Settings. The reading catch-up before the switch must skip books in there.
+- A TV special that TMDB files as a film has `tmdb` like `m:123`.
 - Don't name anything `history` in `app.html`: it hides the browser's own and breaks the email link sign-in.
 
 ## Open questions for the owner
@@ -48,7 +48,7 @@ Last rewritten: 26 Dec 2026. **Rewrite this file at the end of each session; don
 - Delete the duplicate "tweaks and fixes" doc.
 
 ## Files that matter
-- `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–08`: schema, migration, import, audit, save, refresh. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.
+- `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–09`: schema, migration, import, audit, save, refresh, delete. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.
 
 ## Start the next session with
-> Repo: entertainment-hub. Task: delete a title, and match TV specials (Next steps, 1). Size: medium. Read CLAUDE.md and HANDOVER.md first, tell me in 5 lines where things stand, and wait for my OK before anything big.
+> Repo: entertainment-hub. Task: check Delete and the TV specials worked, then "What changed this week" on Home. Size: small. Read CLAUDE.md and HANDOVER.md first, tell me in 5 lines where things stand, and wait for my OK before anything big.
