@@ -170,6 +170,10 @@ Ideas from using the app. Not scheduled; add new ones here.
   - Those who do join, with their own sign-in, can recommend to each other, and can look at what's been recommended to them any time.
   - The full layout may be too much for some of them: a simpler way in, or only the sections they want.
   - To decide: how the message goes out; whether it waits for my OK before sending; whether they can answer ("seen it", "loved it"). Names and contact details live in the database only, never in this repo.
+- **Lists** (owner, 26 Dec): make lists of any kind in every section, such as the best films by a director, a reading list on a subject, or the essential episodes of a show.
+  - The reading lists from Our Library are already in `hub.lists` and `hub.list_items`, but no page shows them yet. Other sections can use the same tables.
+  - Missing from the tables: which section a list belongs to, single episodes, and titles that aren't in the hub.
+  - To decide: ranked, ticked off, or both; whether a list can mix sections; whether something on a list but not in the hub gets added to it; whether some lists can fill themselves (every film by a director); whether a list can be shared with family ("Recommend it" above).
 
 ## 12. Open questions
 - **Lego as a sixth section:** sets owned with a state (boxed, built, on display, taken apart), a rebuild queue, set details from Rebrickable or Brickset, value from BrickLink. Not in the step 1 schema yet; adding it needs a new `kind` and its statuses.
