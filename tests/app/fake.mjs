@@ -70,6 +70,18 @@ export function sample(over = {}) {
     item({ kind: 'album', title: 'Dune Score', creators: 'Hans Zimmer', genre: 'Soundtrack' }, { status: 'To listen' });
     item({ kind: 'game', title: 'Astro Bot', year: 2024, genre: 'Platformer', hours_main: 12 }, { status: 'Playlist', tier: 'Next 10' }, [], [{ platform: 'PS5' }]);
   }
+  // Books Insights: two years of reading, copied from Our Library up to 21 Dec
+  if (over.charts) {
+    const names = ['Desert', 'Found family', 'Survival', 'Heist', 'Grief', 'Politics', 'Winter', 'Rare'].map(name => put('tags', { name })), day = n => new Date(Date.UTC(2025, 0, 1) + n * 864e5).toISOString().slice(0, 10);
+    for (let i = 0; i < 70; i++) {
+      const run = i % 5 === 0 ? ['Dungeon Crawler Carl', 'Matt Dinniman'] : i % 7 === 0 ? ['Discworld', 'Terry Pratchett'] : i % 11 === 0 ? ['The Expanse', 'James S. A. Corey'] : [null, i % 3 ? 'Writer ' + i : 'Ana Énard'], at = i * 10 + 5;
+      const b = item({ kind: 'book', title: 'Chart book ' + i, creators: run[1], series: run[0], year: i === 3 ? 1818 : 2026 - (i * 7) % 60, pages: 250 + (i * 37) % 400, genre: i % 5 ? 'Crime' : 'Fantasy' }, { status: 'Finished', rating: i % 5 ? 2.5 + (i % 4) / 2 : 5 }, [{ started: day(at - 5), finished: day(at), rating: 3 }]);
+      put('work_tags', { work: b.w, tag: names[i % 7] }); if (i < 4) put('work_tags', { work: b.w, tag: names[7] });
+    }
+    for (let i = 0; i < 720; i++) if (i % 9 || i > 700) put('log', { date: day(i), read: null, amount: 15 + (i * 29) % 90, unit: 'pages', reached: null, minutes: null, source: 'kobo', title: 'Chart book', logged_at: null, legacy_book_id: 1 });
+    put('series', { series: 'Dungeon Crawler Carl', author: 'Matt Dinniman', released: 20, wiki: null });
+    put('settings', { key: 'streakStartDate', value: '2024-12-01', note: null }); put('settings', { key: 'streakMinPages', value: '1', note: null }); put('settings', { key: 'yearBookGoal', value: '50', note: null });
+  }
   // Films: enough to need three pages
   const f = item({ kind: 'film', title: 'Dune: Part Two', year: 2024, legacy_id: 4, creators: 'Denis Villeneuve', imdb: 'tt1' }, { status: 'Watched', rating: 10, old_rating: 9 }, [{ finished: '2024-03-20', how: 'Cinema', rating: 10 }, { finished: '2026-12-21', how: 'Plex', rating: 9.5 }], [{ format: '4K' }]);
   const dv = put('people', { name: 'Denis Villeneuve', kind: 'person', origin: null, followed: false, want_live: false, notes: null });
@@ -175,7 +187,7 @@ function saveInto(db, changes) {
   if (changes.length > 50) return [400, { code: '22023', message: 'Nothing to save, or too much at once.' }];
   for (const c of changes) {
     const all = rows(c.table), set = { ...c.set }; for (const [k, n] of Object.entries(c.ref || {})) set[k] = ids[n];
-    if (c.op === 'insert') { if (c.table === 'works' && all.some(r => r.id === set.id)) return [409, { code: '23505', message: 'duplicate key value violates unique constraint' }];
+    if (c.op === 'insert') { if ((c.table === 'works' && all.some(r => r.id === set.id)) || (c.table === 'goals' && all.some(r => ['kind', 'year', 'unit'].every(k => r[k] === set[k])))) return [409, { code: '23505', message: 'duplicate key value violates unique constraint' }];
       for (const k of Object.keys(set)) if (!COLS[c.table].has(k)) return [400, { code: '42703', message: `column "${k}" of ${c.table} does not exist` }];
       const id = Math.max(0, ...all.map(r => r.row_id)) + 1; all.push({ row_id: id, user_id: 'u1', ...blankRow[c.table], ...set }); ids.push(id); continue; }
     const row = all.find(r => r.row_id === c.id), clash = !row || Object.entries(c.was || {}).some(([k, v]) => !same(row[k], v));

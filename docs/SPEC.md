@@ -91,6 +91,8 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 - **Add** (24 Dec): find it, check it, place it, on one page per section (`#/films/add`). Search, pick the match, pick a cover and fix any detail (a fixed one is `locked`), then status, plan, copies and tags (suggested from the same series or person). What's already in the hub is marked and can't be added twice: known by its id in the source, or by name with the year or author. Something removed comes back with what it had. Type it in when nothing matches. Undo takes it all out again. Uploading a cover comes with step 6, barcode scanning with the stocktake.
 - **Insights:** one page per section, three General and three My library questions each, every chart opening with a question and a takeaway. An insight stays hidden until there's enough data.
 - **Goals:** each section's yearly goal and the worked-out daily or weekly target.
+  - **Today's target** (books): the pages left to reach the goal over the days left, so it moves with me; never more than half as much again as an even share. A typical book is the average of what I've finished this year and of my Next 10. The days are coloured by the even share, so past days don't change colour.
+  - **Where the author is from** waits: the hub doesn't hold it yet.
 - **Gigs, Want to see live, Coming up:** in Music. "What changed this week" on Thursday morning, from the refresh.
 - **Phone quick screen:** a simple screen for the most common job per section, then tap past it for the full section. Match the Life Hub's version.
 
@@ -155,9 +157,9 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 3. **Shell:** left menu, sign-in, themes, Home, Settings with Download: built (23 Dec). Buttons that need later steps (Add, Search, Log, Rate, Scan) arrive with step 4 or 5, and the phone quick screen after Add; Home's daily shuffle comes later.
 4. **Section pages and title pages** for all five, with Reading now and logging for books. Books first (done and live 23 Dec), then Films, TV, Music and Games (built 23 Dec). Characters, Sides and story notes on a book's page come later.
 5. **`lookup` and Add:** done and live (24 Dec). **The weekly refresh**, with a catch-up for what was already here: built (24 Dec).
-6. **Calibre covers.**
-7. **Insights and Goals.**
-8. **Catch up the reading log:** a one-off copy of what Our Library has gained since the 21 Dec migration (real logging stays there until then; pages tried out in the hub are cleared first). Use both apps side by side for a week, then **switch the domain**.
+6. **Goals and Insights, books first:** built (27 Dec). Goals for books, films, albums and games; the daily target, the coloured days, the reading streak and Insights for books. Other sections' Insights come as their logs fill; TV's goal (in hours) comes with TV's.
+7. **Phone quick screen**, then **Calibre covers.**
+8. **The switch.** Catch up the reading log: a one-off copy of what Our Library has gained since the 21 Dec migration (real logging stays there until then; pages tried out in the hub are cleared first). Set `SWITCHED` to true in `app.html`, so the streak, the target and the charts run to today. Use both apps side by side for a week, then **switch the domain**. Lists come next (section 11).
 9. **After the move:** the disc and vinyl stocktake with barcode scanning, the gigs back catalogue from setlist.fm, Lego.
 10. **Family**, no sooner than six months.
 
@@ -171,6 +173,9 @@ Ideas from using the app. Not scheduled; add new ones here.
   - Those who do join, with their own sign-in, can recommend to each other, and can look at what's been recommended to them any time.
   - The full layout may be too much for some of them: a simpler way in, or only the sections they want.
   - To decide: how the message goes out; whether it waits for my OK before sending; whether they can answer ("seen it", "loved it"). Names and contact details live in the database only, never in this repo.
+- **Where it is** (owner, 27 Dec; before or with the stocktake in step 9): each physical copy, in every section, says **On shelf** or **Boxed**. Boxed adds a box number and a place, like "Box 4, spare room cupboard".
+  - It belongs to the copy (`hub.copies`), not the title, and shows only on physical ones. Needs new columns, so one Supabase step for the owner.
+  - Worth having with it: pick a box already used rather than typing it again; move a whole box to a new place in one go; see everything in a box; search "Box 4".
 - **Lists** (owner, 26 Dec): make lists of any kind in every section. **Design it from scratch**, starting from what it needs to do. Our Library's reading lists were an adaptation of an adaptation; don't copy how they work.
   - **Kinds the owner makes:** best of a person (an actor, a director); best of the year (films, kept on IMDb now, to be brought across); a reading list; a guide.
   - **A guide** is for a very long show where some episodes are essential: Star Wars: The Clone Wars, about 45 or 50 of 130. Found online or made by the owner, for themselves or as a best-of for someone else. It's worked through and ticked off, so it's close to a plan. The hub has no single episodes yet.
@@ -187,6 +192,6 @@ Ideas from using the app. Not scheduled; add new ones here.
 - **Lego as a sixth section:** sets owned with a state (boxed, built, on display, taken apart), a rebuild queue, set details from Rebrickable or Brickset, value from BrickLink. Not in the step 1 schema yet; adding it needs a new `kind` and its statuses.
 - **Shared kit with the Life Hub:** build the sidebar, sign-in and colours once, or each hub its own? Waiting on the Life Hub's next mockup.
 - **Feed into the Life Hub:** pages read, upcoming gigs and release dates; exactly what and how is open.
-- **Goals:** the colours for the day tiers (shades of green suggested).
+- **Goals:** the day colours are four greens for now (any reading, an even share of the goal, twice it, three times it); the first idea was green, blue and two more. The owner to say after using it.
 - **Works for the family:** a shared catalogue or per person? Decide with family.
 - **The Brain:** its other tabs (Upcoming, Family & Friends, Notes, Setup) need homes. A separate plan.

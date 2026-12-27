@@ -23,6 +23,7 @@ async function open({ width = 1280, w = makeFake(), signedIn = true, hash = '', 
   page.on('dialog', d => { w.errors.push('dialog'); d.dismiss(); });
   await ctx.route('**/*', async r => {
     const u = r.request().url();
+    if (w.switched && u.split('#')[0] === base) return r.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('SWITCHED = false', 'SWITCHED = true') });
     if (u.startsWith(base)) return r.continue();
     if (u.includes('.supabase.co/')) { try { return await w.handle(r); } catch (e) { w.errors.push('fake: ' + e.message); return r.abort(); } }
     if (u.startsWith('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/') && !noXlsx) return r.fulfill({ path: XLSX_FILE, contentType: 'text/javascript' });
@@ -52,7 +53,7 @@ for (const width of [390, 1280]) {
     const { page, w } = await start({ width }); await ready(page);
     eq(await text(page, 'h1'), ['Wednesday 23 December'], 'the date');
     if (width === 390) { ok(!(await page.locator('.rail').isVisible()), 'no menu on the phone'); eq(await text(page, '.tiles li'), Object.entries(COUNTS).map(([a, b]) => `${a.toUpperCase()} ${b}`), 'phone tiles'); }
-    else eq(await text(page, '.rail .navlink'), ['Home', ...Object.entries(COUNTS).map(([a, b]) => `${a} ${b}`), 'Settings'], 'menu counts');
+    else eq(await text(page, '.rail .navlink'), ['Home', ...Object.entries(COUNTS).map(([a, b]) => `${a} ${b}`), 'Goals', 'Settings'], 'menu counts');
     const now = (await text(page, '.now li .txt')).map(x => x.toLowerCase());
     eq(now, ['book piranesi page 68 of 272 25%', 'tv slow burn season 2', 'game gran turismo 7 41 h · story 49 h'], 'in progress');
     const soon = (await text(page, '.rows li')).map(x => x.toLowerCase()); eq(soon.length, 2, 'coming up: two, once each'); ok(soon.some(x => x.includes('boxing day film') && x.includes('cinema') && x.includes('3 days')), 'coming up detail', soon);
@@ -72,7 +73,7 @@ for (const width of [390, 1280]) {
       
       await page.click(width === 390 ? '.topbar a' : '.brand'); await page.waitForSelector('.now');
     }
-    await page.click(width === 390 ? '.topbar a[href="#/settings"]' : '.foot a'); ok(await sideways(page) <= 0, 'settings sideways'); await shot(page, `settings-${width}`);
+    await page.click(width === 390 ? '.topbar a[href="#/settings"]' : '.foot a[href="#/settings"]'); ok(await sideways(page) <= 0, 'settings sideways'); await shot(page, `settings-${width}`);
   });
   scenario(`sign-in page ${width}`, async start => { const { page } = await start({ width, signedIn: false }); await page.waitForSelector('#sign form'); ok(await sideways(page) <= 0, 'sign-in sideways'); await shot(page, `signin-${width}`); });
 }
@@ -92,7 +93,7 @@ scenario('sign in with a password, then out', async start => {
   const { page, w } = await start({ signedIn: false }); await page.click('text=Use a password instead');
   await page.fill('[name=email]', 'me@example.test'); await page.fill('[name=password]', 'no'); await page.click('button[type=submit]'); await page.waitForSelector('text=didn\'t match');
   await page.fill('[name=password]', 'pw'); await page.click('button[type=submit]'); await ready(page);
-  await page.click('.foot a'); await page.click('text=Sign out'); await page.waitForSelector('#sign form');
+  await page.click('.foot a[href="#/settings"]'); await page.click('text=Sign out'); await page.waitForSelector('#sign form');
   ok(!(await page.content()).includes('Piranesi'), 'nothing left on the page'); eq(await page.evaluate(() => localStorage.getItem('jcm-sb-session')), null, 'session gone'); ok(w.calls.some(c => c.includes('logout')), 'told Supabase');
 });
 scenario('sign out while loading', async start => {
@@ -104,12 +105,12 @@ scenario('email link', async start => {
 });
 scenario('expired link', async start => { const { page } = await start({ signedIn: false, hash: '#error=x&error_description=Email+link+is+invalid' }); await page.waitForSelector('text=Email link is invalid'); });
 scenario('expired session refreshes once', async start => { const { page, w } = await start({ expired: true }); await ready(page); eq(w.calls.filter(c => c.includes('refresh_token')).length, 1, 'one refresh'); });
-scenario('dead session', async start => { const w = makeFake(); const { page } = await start({ w, expired: true, hash: '' }); await ready(page); await page.click('.foot a'); await page.waitForSelector('[aria-label="Weekly refresh"] >> text=are checked'); w.good.clear(); w.rt = 'x'; await page.click('#dlBtn'); await page.waitForSelector('text=You\'ve been signed out'); });
-scenario('dead session, found on opening Settings', async start => { const w = makeFake(); const { page } = await start({ w }); await ready(page); w.good.clear(); w.rt = 'x'; await page.click('.foot a'); await page.waitForSelector('text=You\'ve been signed out'); });
+scenario('dead session', async start => { const w = makeFake(); const { page } = await start({ w, expired: true, hash: '' }); await ready(page); await page.click('.foot a[href="#/settings"]'); await page.waitForSelector('[aria-label="Weekly refresh"] >> text=are checked'); w.good.clear(); w.rt = 'x'; await page.click('#dlBtn'); await page.waitForSelector('text=You\'ve been signed out'); });
+scenario('dead session, found on opening Settings', async start => { const w = makeFake(); const { page } = await start({ w }); await ready(page); w.good.clear(); w.rt = 'x'; await page.click('.foot a[href="#/settings"]'); await page.waitForSelector('text=You\'ve been signed out'); });
 scenario('hub not exposed', async start => { const w = makeFake(); w.exposed = false; const { page } = await start({ w }); await page.waitForSelector('text=Exposed schemas'); });
 scenario('offline, then back', async start => { const w = makeFake(); w.offline = true; const { page } = await start({ w }); await page.waitForSelector('text=Couldn\'t reach Supabase'); w.offline = false; await page.click('button:has-text("Try again")'); await ready(page); });
 scenario('missing rows are an error, not a smaller count', async start => { const w = makeFake(); w.short = 'works'; const { page } = await start({ w }); await page.waitForSelector('text=rows of works arrived'); ok(!(await page.locator('.now').count()), 'no partial numbers'); });
-scenario('empty account', async start => { const { page } = await start({ w: makeFake({ db: Object.fromEntries(TABLES.map(t => [t, []])) }) }); await page.waitForSelector('text=nothing here for this account'); eq(await text(page, '.pagehead a'), ['Last download: never'], 'never downloaded'); await page.click('.foot a'); await page.click('#dlBtn'); await page.waitForSelector('text=No file was made'); });
+scenario('empty account', async start => { const { page } = await start({ w: makeFake({ db: Object.fromEntries(TABLES.map(t => [t, []])) }) }); await page.waitForSelector('text=nothing here for this account'); eq(await text(page, '.pagehead a'), ['Last download: never'], 'never downloaded'); await page.click('.foot a[href="#/settings"]'); await page.click('#dlBtn'); await page.waitForSelector('text=No file was made'); });
 
 const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
@@ -412,6 +413,47 @@ scenario('refresh: progress in Settings', async start => {
   const { page } = await start({ w, hash: '#/settings' }); await page.waitForSelector('text=1,204 of 2,314 done'); const t = (await text(page, '[aria-label="Weekly refresh"]'))[0]; ok(t.includes('Release date: 6 May 27 (was 1 Mar 27)') && t.includes('New season: Season 3, 10 Jan 27'), 'changes in words'); ok(t.includes('Needs you: 12') && t.includes('IGDB needs its key'), 'what needs me'); eq(await page.locator('text=/^Unclear/').count(), 8, 'a few at first'); await page.click('text=Show all 12'); eq(await page.locator('text=/^Unclear/').count(), 12, 'then all'); ok(await sideways(page) <= 0, 'sideways'); await shot(page, 'refresh-settings');
 });
 scenario('refresh: not switched on yet', async start => { const w = makeFake(); w.noRefresh = true; const { page } = await start({ w, hash: '#/settings' }); await page.waitForSelector('text=The refresh isn\'t switched on yet'); await page.click('#dlBtn'); await page.waitForSelector('text=Downloaded:'); ok(true, 'the download still works'); });
+
+// Goals and Books Insights (SPEC section 4). The made-up log stops on 21 Dec, two days ago
+const charted = () => makeFake({ db: sample({ charts: true }) });
+const insightOf = (page, q) => page.locator(`.ins[aria-label="${q}"]`), QUESTIONS = ['How much have I been reading?', 'How is this year going?', 'How old are the books I read?', 'Which themes rate highest?', 'What does a book I love look like?', 'Which series and authors do I come back to?'];
+for (const width of [390, 1280]) scenario(`goals: the page ${width}`, async start => {
+  const { page, w } = await start({ width, w: charted() }); await ready(page); await page.click((width === 390 ? '.topbar' : '.rail') + ' a[href="#/goals"]'); await page.waitForSelector('.goal'); ok(await sideways(page) <= 0, 'goals sideways'); await shot(page, `goals-${width}`);
+  const says = () => page.locator('[data-says=book]').innerText(), b = '[aria-label="Books goal for 2027"]'; ok(/35 of 50 books, with 9 days left\. At this pace/.test((await says()).replace(/\s+/g, ' ')), 'where this year stands', await says());
+  ok((await page.locator('.days p').innerText()).includes('up to 21 Dec 26'), 'the days stop where the copy does'); eq(await page.locator('.dayrow i').count(), 365, 'every day'); eq([await page.locator('.dayrow [title^="Mon 21 Dec"]').getAttribute('class') != null, await page.locator('.dayrow i').last().getAttribute('class')], [true, null], 'read, and not yet');
+  await page.click('.chip:text-is("2027")'); await page.fill(b, '100'); ok(/1\.9 books a week, or \d+ pages a day/.test(await says()), 'says what it means while typing', await says()); eq(w.writes, [], 'nothing saved yet');
+  await page.press(b, 'Enter'); await said(page, '2027 goal: 100 books'); eq(w.db.goals.map(g => [g.kind, g.year, g.target, g.unit]), [['book', 2027, 100, 'books']], 'saved'); ok(await sideways(page) <= 0, 'goals 2027 sideways'); await shot(page, `goals-next-${width}`);
+  await page.fill(b, '80'); await page.press(b, 'Enter'); await said(page, '2027 goal: 80 books'); eq(w.db.goals.map(g => g.target), [80], 'changed, not doubled'); await page.click('#toast button:has-text("Undo")'); await said(page, 'Undone'); eq([w.db.goals.map(g => g.target), await page.inputValue(b)], [[100], '100'], 'undo');
+  await page.fill(b, 'lots'); await page.press(b, 'Enter'); await page.waitForSelector('text=Type a whole number'); await page.fill(b, ''); await page.press(b, 'Enter'); await said(page, 'goal cleared'); eq(w.db.goals, [], 'cleared');
+});
+scenario('goals: nothing set, nothing logged', async start => {
+  const { page, w } = await start({ hash: '#/goals' }); await page.waitForSelector('.goal'); ok((await page.locator('[data-says=film]').innerText()).includes('1 film so far. No goal set.'), 'films so far');
+  const f = '[aria-label="Films goal for 2026"]'; await page.fill(f, '1'); await page.press(f, 'Enter'); await said(page, '2026 goal: 1 film.'); ok((await page.locator('[data-says=film]').innerText()).includes('Goal reached'), 'reached');
+  w.db.goals.push({ row_id: 9, user_id: 'u1', kind: 'game', year: 2026, target: 5, unit: 'games' }); await page.fill('[aria-label="Games goal for 2026"]', '7'); await page.press('[aria-label="Games goal for 2026"]', 'Enter'); await page.waitForSelector('#toast :text("Something else was saved"), #toast :text("Not saved")'); eq(w.db.goals.length, 2, 'set on another device: not doubled');
+});
+for (const width of [390, 1280]) scenario(`insights: books ${width}`, async start => {
+  const { page, w } = await start({ width, w: charted(), hash: '#/books' }); await page.waitForSelector('.today'); const line_ = (await text(page, '.today'))[0]; ok(/35 of 50 ?books this year/.test(line_) && line_.includes('Set your 2027 goal') && line_.includes('copied up to 21 Dec 26'), 'the line on Books', line_);
+  ok(/\b26 ?days in a row/.test(line_), 'the streak stops at the last copied day', line_); await shot(page, `books-line-${width}`); await page.click('.strip a:has-text("Insights")'); await page.waitForSelector('.ins'); eq(await text(page, '.ins h2'), QUESTIONS, 'three general, three about my library'); ok(await sideways(page) <= 0, 'insights sideways'); await shot(page, `insights-${width}`);
+  const much = insightOf(page, QUESTIONS[0]), sum = (from, to) => w.db.log.filter(l => l.unit === 'pages' && l.date >= from && l.date <= to).reduce((n, l) => n + l.amount, 0);
+  eq((await much.locator('.figs b').first().innerText()).replace(',', ''), String(sum('2026-11-22', '2026-12-21')), '30 days of pages'); eq(await much.locator('.cols i').count(), 30, '30 bars');
+  await much.locator('.chip:text-is("12 months")').click(); eq((await much.locator('.figs b').first().innerText()).replace(',', ''), String(sum('2026-01-01', '2026-12-21')), 'a year of pages'); eq(await much.locator('.cols i').count(), 12, '12 bars'); ok(/on the year before/.test(await much.innerText()), 'against the year before');
+  await much.locator('.chip:text-is("90 days")').click(); eq(await much.locator('.cols i').count(), 13, '13 weeks'); await much.locator('.chip:text-is("Books")').click(); ok(/You finished 8 books/.test(await much.locator('.take').innerText()), 'books finished', await much.locator('.take').innerText()); await much.locator('text=Show as a table').click(); eq(await much.locator('tbody tr').count(), 13, 'as a table');
+  const yr = insightOf(page, QUESTIONS[1]); ok(/35 books so far against a goal of 50\. At this pace you land on about 36\./.test(await yr.locator('.take').innerText()), 'against the goal', await yr.locator('.take').innerText()); await yr.locator('.plot').hover(); ok((await yr.locator('.tip').innerText()).includes('Goal pace'), 'a day read off the line'); await yr.locator('.chip:text-is("Pages")').click(); ok(/than by the same point last year|level with/.test(await yr.locator('.take').innerText()), 'pages against last year', await yr.locator('.take').innerText());
+  ok((await insightOf(page, QUESTIONS[2]).innerText()).includes('1818'), 'the oldest'); const th = await insightOf(page, QUESTIONS[3]).innerText(); ok(!th.includes('Rare'), 'four books is too few for a theme'); ok(/run|are|look/.test(await insightOf(page, QUESTIONS[4]).locator('.take').innerText()), 'what I love'); ok(/14 of 20 read/.test(await insightOf(page, QUESTIONS[5]).innerText()), 'series against what is out');
+  ok(await sideways(page) <= 0, 'still no sideways'); await shot(page, `insights-more-${width}`); eq(w.writes, [], 'reading the charts writes nothing');
+});
+scenario('insights: too little to say', async start => {
+  const { page } = await start({ hash: '#/books/insights' }); await page.waitForSelector('.ins'); eq(await text(page, '.ins h2'), QUESTIONS.slice(0, 2), 'the rest stay hidden'); await page.goto(base + '#/films/insights'); await page.waitForSelector('#results'); eq(await text(page, 'h1'), ['Films'], 'no charts for films yet');
+});
+scenario('insights: early January', async start => {
+  const { page } = await start({ w: charted(), hash: '#/books/insights', clock: '2027-01-03T09:00:00+11:00' }); await page.waitForSelector('.ins'); ok((await text(page, '.ins h2')).includes('How did 2026 go?'), 'last year until this one has something'); await page.goto(base + '#/goals'); await page.waitForSelector('.goal'); eq(await text(page, '.tools .chip'), ['2027', '2028'], 'years');
+});
+scenario('goals: after the switch', async start => {
+  const w = charted(); w.switched = true; w.db.log.push({ ...w.db.log.at(-1), row_id: 9001, date: '2026-12-22', amount: 40, source: 'app', legacy_book_id: null }); const { page } = await start({ w, hash: '#/books' }); await page.waitForSelector('.today'); const now = async () => (await text(page, '.today'))[0];
+  ok(/^0 of 90 ?pages today/.test(await now()) && /27 ?days in a row/.test(await now()) && !(await now()).includes('copied'), 'runs to today, and today doesn\'t break the streak', await now());
+  const row = page.locator('.rn', { hasText: 'Piranesi' }); await row.locator('input').fill('98'); await row.locator('button').click(); await said(page, 'Logged 30 pages'); ok(/^30 of 90 ?pages today/.test(await now()) && /28 ?days in a row/.test(await now()), 'logging counts at once', await now());
+});
+scenario('insights: sizes in between', async start => { const { page } = await start({ w: charted(), hash: '#/books/insights' }); await page.waitForSelector('.ins'); for (const hash of ['#/books/insights', '#/goals']) { await page.goto(base + hash); await page.waitForSelector(hash === '#/goals' ? '.goal' : '.ins'); for (const width of [320, 700, 768, 900, 1024]) { await page.setViewportSize({ width, height: 800 }); ok(await sideways(page) <= 0, `${hash} sideways at ${width}`); } } });
 
 const [half, halves] = (process.env.PART || '1/1').split('/').map(Number); if (halves > 1) jobs.splice(0, jobs.length, ...jobs.filter((_, i) => i % halves === half - 1));
 await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
