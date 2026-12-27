@@ -49,9 +49,9 @@ function tmdb(env, path, params = {}) {
   if (short) q.set('api_key', k);
   return ask('TMDB', `${TMDB}/${path}?${q}`, short ? {} : { headers: { Authorization: 'Bearer ' + k } });
 }
-async function tmdbSearch(env, kind, q) {
-  const film = kind === 'film', type = film ? 'movie' : 'tv', id = /\btt\d{5,}\b/.exec(q);
-  let rows;
+/* TMDB files stand-up and one-off specials as films. In TV they're looked for there too, and their ids start with "m:". */
+async function tmdbRows(env, type, q) {
+  const film = type === 'movie', id = /\btt\d{5,}\b/.exec(q); let rows;
   if (id) rows = (await tmdb(env, 'find/' + id[0], { external_source: 'imdb_id' }))[film ? 'movie_results' : 'tv_results'] || [];
   else {
     const y = splitYear(q), find = (query, more = {}) => tmdb(env, 'search/' + type, { query, include_adult: 'false', ...more }).then(b => b.results || []);
@@ -61,6 +61,16 @@ async function tmdbSearch(env, kind, q) {
   const seen = new Set();
   return rows.filter(r => !seen.has(r.id) && seen.add(r.id)).slice(0, 12).map(r => ({ id: String(r.id), title: r.title || r.name, creators: null, year: yearOf(r.release_date || r.first_air_date), cover: poster(r.poster_path, 'w185'),
     note: text(r.original_title || r.original_name) !== text(r.title || r.name) ? text(r.original_title || r.original_name) : null }));
+}
+const specials = (env, q) => tmdbRows(env, 'movie', q).then(rows => rows.map(r => ({ ...r, id: 'm:' + r.id })));
+async function showSearch(env, q) {
+  const [shows, films] = await Promise.all([tmdbRows(env, 'tv', q), specials(env, q)]), names = [clean(q), clean(splitYear(q)?.q)], same = r => names.includes(clean(r.title));
+  const all = [...shows, ...films.slice(0, 6).map(r => ({ ...r, note: ['Special or film', r.note].filter(Boolean).join(', ') }))];
+  return [...all.filter(same), ...all.filter(r => !same(r))].slice(0, 16);                                    // the same name first, shows before films
+}
+async function tmdbSpecial(env, id) {
+  const { work: w, credits } = await tmdbFilm(env, id), { budget, ...rest } = w, over = w.release_state === 'Out' || w.release_state === 'Cancelled';
+  return answer({ ...rest, tmdb: 'm:' + w.tmdb, show_state: w.release_state === 'Cancelled' ? 'Cancelled' : over ? 'Ended' : null }, { credits });    // nothing more to come, so the weekly check leaves it be
 }
 async function tmdbFilm(env, id) {
   const d = await tmdb(env, 'movie/' + id, { append_to_response: 'credits,release_dates' }), au = ((d.release_dates?.results || []).find(x => x.iso_3166_1 === 'AU') || {}).release_dates || [];
@@ -73,6 +83,7 @@ async function tmdbFilm(env, id) {
     release_state: d.status === 'Canceled' ? 'Cancelled' : out && out <= today() ? 'Out' : out ? 'Coming soon' : /Production/.test(d.status || '') ? 'In development' : 'Announced' }, { credits, release_dates: dates });
 }
 async function tmdbShow(env, id) {
+  if (id.startsWith('m:')) return tmdbSpecial(env, id.slice(2));
   const d = await tmdb(env, 'tv/' + id, { append_to_response: 'credits,external_ids' }), start = day(d.first_air_date), makers = uniq((d.created_by || []).map(c => c.name)), next = day(d.next_episode_to_air?.air_date);
   return answer({ title: d.name, creators: makers.join(', '), year: yearOf(start), release_date: start, runtime: d.episode_run_time?.[0] || d.last_episode_to_air?.runtime || null, episodes: d.number_of_episodes || null, genre: (d.genres || []).slice(0, 3).map(g => g.name).join(', '), synopsis: text(d.overview),
     where_to_find: d.networks?.[0]?.name, studio: d.production_companies?.[0]?.name, tmdb: String(d.id), imdb: /^tt\d+$/.test(d.external_ids?.imdb_id || '') ? d.external_ids.imdb_id : null, cover: poster(d.poster_path, 'w342'), next_air: next && next >= today() ? next : null,
@@ -191,8 +202,8 @@ async function book(env, id) {
 /* ---------- the front door ---------- */
 const SOURCE = {
   book: { search: bookSearch, get: book, id: /^(OL\d+W|g:[\w-]{5,40})$/ },
-  film: { search: (env, q) => tmdbSearch(env, 'film', q), get: tmdbFilm, id: /^\d{1,10}$/ },
-  tv: { search: (env, q) => tmdbSearch(env, 'tv', q), get: tmdbShow, id: /^\d{1,10}$/ },
+  film: { search: (env, q) => tmdbRows(env, 'movie', q), get: tmdbFilm, id: /^\d{1,10}$/ },
+  tv: { search: showSearch, get: tmdbShow, id: /^(m:)?\d{1,10}$/ },
   game: { search: igdbSearch, get: igdbGame, id: /^\d{1,10}$/ },
   album: { search: albumSearch, get: album, id: /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/ }
 };
@@ -230,8 +241,10 @@ async function match(env, w) {
   if (own && s.id.test(own)) return own;
   if (w.kind === 'album') { const rows = await s.search(env, [w.title, w.creators].filter(Boolean).join(' ')); return sureAlbum(w, rows); }
   if ((w.kind === 'film' || w.kind === 'tv') && /^tt\d{5,}$/.test(w.imdb || '')) { const [hit] = await s.search(env, w.imdb); if (hit) return hit.id; }
-  const dated = w.year ? sure(w, await s.search(env, `${w.title} ${w.year}`)) : null;
-  return dated || sure(w, await s.search(env, w.title));
+  /* A show is looked for among shows first. Only with a year to go by is it looked for among films. */
+  const by = async search => (w.year && sure(w, await search(env, `${w.title} ${w.year}`))) || sure(w, await search(env, w.title));
+  if (w.kind !== 'tv') return by(s.search);
+  return await by((e, q) => tmdbRows(e, 'tv', q)) || (w.year ? by(specials) : null);
 }
 async function refresh(req, env) {
   const p_key = req.headers.get('x-refresh-key') || '', apikey = req.headers.get('apikey') || env('SUPABASE_ANON_KEY') || '';

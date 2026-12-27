@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql, 05-audit.sql, 06-reaudit.sql and 07-save.sql on a throwaway local Postgres 16, with a
+# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql, 05-audit.sql, 06-reaudit.sql and 07 to 09 on a throwaway local Postgres 16, with a
 # stand-in for Supabase (auth.users, auth.uid() from the JWT "sub" setting, anon/authenticated
 # roles, the supabase_realtime publication and shared.owners).
 # Loads a copy of Our Library's books schema (books-schema.sql), fills it with awkward rows,
@@ -459,6 +459,38 @@ got=$(as_me "$O" "select jsonb_array_length(hub.refresh_status() -> 'unsure') ||
 as_me "$O" "select hub.fill_in($(wk 910001), '{\"work\":{\"cover\":\"https://x/new.jpg\",\"creators\":\"Nope\",\"year\":2001},\"credits\":[{\"role\":\"Star\",\"name\":\"Zed\"}]}', true)" >/dev/null
 eq "refresh: picking another match replaces the wrong one's details" "select concat_ws('|', cover, creators, year, (select count(*) from hub.credits where work = w.row_id)) from hub.works w where id = 910001" "https://x/new.jpg|My Director|2001|1"
 got=$(as_me "$X" "select hub.fill_in($(wk 910001), '{}')"); case "$got" in *"no longer in the hub"*) echo "PASS refresh: not someone else's title"; pass=$((pass+1));; *) echo "FAIL other's title -> $got"; fail=$((fail+1));; esac
+
+# 09-delete.sql: a title goes with everything about it, and comes back exactly as it was.
+$PSQL -f supabase/09-delete.sql >/dev/null; $PSQL -f supabase/09-delete.sql > "$DIR/delete.txt"; $PSQL -f supabase/01-schema.sql >/dev/null
+case "$(cat "$DIR/delete.txt")" in *Ready*) echo "PASS delete: ready, twice over"; pass=$((pass+1));; *) echo "FAIL delete"; cat "$DIR/delete.txt"; fail=$((fail+1));; esac
+eq "delete: only unmatched TV gets another look" "select string_agg(id::text, ',') from (select w.id from hub.works w join hub.checks c on c.work = w.row_id where c.result = 'unsure') x" "910007"
+denied "delete: signed out can't" "set role anon; select hub.delete_title(1)"
+$PSQL <<SQL
+insert into hub.works (user_id,id,kind,title,year) values ('$O',920001,'book','D one',2001), ('$O',920002,'book','D two',2002);
+insert into hub.entries (user_id,work,status,rating,notes) select '$O', row_id, 'Reading', 4, 'mine' from hub.works where id in (920001, 920002);
+insert into hub.reads (user_id,entry,status,finished) select '$O', e.row_id, 'Finished', '2020-01-01'::date + n from hub.entries e join hub.works w on w.row_id = e.work, generate_series(1,2) n where w.id = 920001;
+insert into hub.log (user_id,date,read,amount) select '$O', '2020-01-01'::date + n, (select min(r.row_id) from hub.reads r join hub.entries e on e.row_id = r.entry join hub.works w on w.row_id = e.work where w.id = 920001), n from generate_series(1,120) n;
+insert into hub.sets (user_id,name) values ('$O','D set');
+insert into hub.copies (user_id,entry,set_id) select '$O', e.row_id, (select row_id from hub.sets where name = 'D set') from hub.entries e join hub.works w on w.row_id = e.work where w.id = 920001;
+insert into hub.tags (user_id,name) values ('$O','D tag'); insert into hub.lists (user_id,name) values ('$O','D list'); insert into hub.people (user_id,name,kind) values ('$O','D person','person');
+insert into hub.work_tags (user_id,work,tag) select '$O', w.row_id, t.row_id from hub.works w, hub.tags t where w.id = 920001 and t.name = 'D tag';
+insert into hub.list_items (user_id,list,work) select '$O', l.row_id, w.row_id from hub.works w, hub.lists l where w.id = 920001 and l.name = 'D list';
+insert into hub.credits (user_id,work,person,role) select '$O', w.row_id, p.row_id, 'Author' from hub.works w, hub.people p where w.id = 920001 and p.name = 'D person';
+insert into hub.links (user_id,work,other,type) select '$O', a.row_id, b.row_id, 'related' from hub.works a, hub.works b where a.id = 920002 and b.id = 920001;
+insert into hub.quotes (user_id,work,quote) select '$O', row_id, 'D quote' from hub.works where id = 920001;
+insert into hub.legacy_books (user_id,legacy_id,work,read) select '$O', 920001, w.row_id, (select min(r.row_id) from hub.reads r join hub.entries e on e.row_id = r.entry where e.work = w.row_id) from hub.works w where w.id = 920001;
+SQL
+photo() { local q="select md5(string_agg(x, '|' order by x)) from (select 0::text x where false"; for t in works entries reads log copies work_tags links list_items contents rating_details quotes credits seasons release_dates awards tracks legacy_books; do q="$q union all select '$t' || (to_jsonb(y) - 'updated_at')::text from hub.$t y"; done; one "$q) z"; }
+WAS=$(photo); W1=$(wk 920001); as_me "$O" "select hub.delete_title($W1)" >/dev/null
+eq "delete: gone, with 120 log entries, and nothing else" "select concat_ws('|', (select count(*) from hub.works where id = 920001), (select count(*) from hub.works where id = 920002), (select count(*) from hub.log where date < '2020-06-01' and read is null and amount > 0 and title is null), (select count(*) from hub.links where $W1 in (work, other)), (select count(*) from hub.quotes where quote = 'D quote' and work is null), (select count(*) from hub.deleted where title = 'D one' and jsonb_array_length(kept -> 'log') = 120))" "0|1|0|0|1|1"
+GONE=$(one "select row_id from hub.deleted where title = 'D one'"); as_me "$O" "select hub.restore_title($GONE)" >/dev/null
+eq "delete: put back exactly as it was" "select '$(photo)' = '$WAS' and not exists (select 1 from hub.deleted)" "t"
+as_me "$O" "select hub.delete_title($W1)" >/dev/null; GONE=$(one "select row_id from hub.deleted where title = 'D one'")
+$PSQL -c "insert into hub.works (user_id,id,kind,title) values ('$O',920001,'book','D new'); delete from hub.sets where name = 'D set'; delete from hub.tags where name = 'D tag'; delete from hub.lists where name = 'D list'; delete from hub.people where name = 'D person'; delete from hub.works where id = 920002" >/dev/null
+as_me "$O" "select hub.restore_title($GONE)" >/dev/null
+eq "delete: back even when its number is taken and what it pointed at has gone" "select concat_ws('|', w.id > 920001, (select count(*) from hub.reads r join hub.entries e on e.row_id = r.entry where e.work = w.row_id), (select count(*) from hub.copies c join hub.entries e on e.row_id = c.entry where e.work = w.row_id and c.set_id is null), (select count(*) from hub.credits where work = w.row_id)) from hub.works w where title = 'D one'" "t|2|1|0"
+got=$(as_me "$O" "select hub.restore_title($GONE)"); case "$got" in *"already been put back"*) echo "PASS delete: only put back once"; pass=$((pass+1));; *) echo "FAIL twice -> $got"; fail=$((fail+1));; esac
+got=$(as_me "$X" "select hub.delete_title($W1)"); case "$got" in *"no longer in the hub"*) echo "PASS delete: not someone else's title"; pass=$((pass+1));; *) echo "FAIL other's delete -> $got"; fail=$((fail+1));; esac
 
 echo "--- import report ---"; cat "$DIR/import-report.txt"
 echo "--- import summary ---"; cat "$DIR/import-summary.txt"

@@ -17,7 +17,7 @@ const blankRow = { reads: { started: null, finished: null, rating: null, current
 const CASCADE = { works: [['entries', 'work'], ['work_tags', 'work'], ['credits', 'work'], ['seasons', 'work'], ['release_dates', 'work'], ['tracks', 'work']], entries: [['reads', 'entry'], ['copies', 'entry']], people: [['credits', 'person']], tags: [['work_tags', 'tag']] };
 const pad2 = n => String(n).padStart(2, '0');
 export function sample(over = {}) {
-  const db = Object.fromEntries(TABLES.map(t => [t, []]));
+  const db = Object.fromEntries([...TABLES, 'deleted'].map(t => [t, []]));
   const put = (t, row) => { const r = { row_id: db[t].length + 1, user_id: 'u1', ...(t === 'log' ? blankRow.log : {}), ...row }; db[t].push(r); return r.row_id; };
   const item = (work, entry, reads = [], copies = []) => {
     const w = put('works', { id: db.works.length + 1, creators: null, year: null, release_date: null, next_air: null, pages: null, hours_main: null, cover: null, where_to_find: null,
@@ -135,6 +135,17 @@ export function makeFake(opts = {}) {
       for (const [k, v] of Object.entries(body.p_details.work)) if (!x.locked.includes(k) && (x[k] == null || (body.p_replace && !['title', 'creators'].includes(k))) && x[k] !== v) { x[k] = v; n++; }
       return send(200, n);
     }
+    if (/rpc\/(delete|restore)_title$/.test(u.pathname)) {       // supabase/09-delete.sql; the real thing is tested in tests/sql
+      if (w.noDelete) return send(404, { code: 'PGRST202', message: 'Could not find the function in the schema cache' });
+      w.writes.push({ [u.pathname.split('/').pop()]: body });
+      if (body.p_work) { const x = w.db.works.find(y => y.row_id === body.p_work); if (!x) return send(400, { code: 'P0002', message: 'That title is no longer in the hub.' });
+        const reads = w.db.reads.filter(r => w.db.entries.some(e => e.work === x.row_id && e.row_id === r.entry)).map(r => r.row_id), kept = structuredClone(w.db), row_id = 1 + (w.last = (w.last || 0) + 1);
+        saveInto(w.db, [...w.db.log.filter(l => reads.includes(l.read)).map(l => ({ op: 'delete', table: 'log', id: l.row_id })), { op: 'delete', table: 'works', id: x.row_id }]);
+        w.db.deleted.push({ row_id, kind: x.kind, title: x.title, year: x.year, deleted_at: '2026-12-23T00:00:00Z' }); (w.bin = w.bin || {})[row_id] = kept; return send(200, row_id); }
+      const kept = w.bin && w.bin[body.p_id]; if (!kept) return send(400, { code: 'P0002', message: 'That title has already been put back.' });
+      w.db = { ...kept, deleted: w.db.deleted.filter(d => d.row_id !== body.p_id) }; delete w.bin[body.p_id]; return send(200, { id: 1, kind: 'film' });
+    }
+    if (w.noDelete && u.pathname.endsWith('/deleted')) return send(404, { code: 'PGRST205', message: 'Could not find the table in the schema cache' });
     if (w.noRefresh && ['checks', 'changes'].includes(u.pathname.split('/').pop())) return send(404, { code: 'PGRST205', message: 'Could not find the table in the schema cache' });
     const table = u.pathname.split('/').pop(); let rows = w.db[table];
     if (!rows) return send(404, { message: 'no table ' + table });
