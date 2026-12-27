@@ -171,6 +171,17 @@ Ideas from using the app. Not scheduled; add new ones here.
   - Those who do join, with their own sign-in, can recommend to each other, and can look at what's been recommended to them any time.
   - The full layout may be too much for some of them: a simpler way in, or only the sections they want.
   - To decide: how the message goes out; whether it waits for my OK before sending; whether they can answer ("seen it", "loved it"). Names and contact details live in the database only, never in this repo.
+- **Lists** (owner, 26 Dec): make lists of any kind in every section. **Design it from scratch**, starting from what it needs to do. Our Library's reading lists were an adaptation of an adaptation; don't copy how they work.
+  - **Kinds the owner makes:** best of a person (an actor, a director); best of the year (films, kept on IMDb now, to be brought across); a reading list; a guide.
+  - **A guide** is for a very long show where some episodes are essential: Star Wars: The Clone Wars, about 45 or 50 of 130. Found online or made by the owner, for themselves or as a best-of for someone else. It's worked through and ticked off, so it's close to a plan. The hub has no single episodes yet.
+  - **Best of a year starts from what I've seen,** so nothing has to be remembered or added by hand. Two versions: everything I **watched in** a year, and everything I've seen that was **released in** a year (1986, say). I pick my favourites out of it. Films with no watch date can only appear in the second.
+    - **Many older dates are when a film was rated or re-rated, not when it was watched** (owner, 26 Dec). So a "watched in" list for an older year has to say its dates may be rating dates. Released in a year isn't affected, so build that one first.
+    - Nice to have: well-known films from that year that aren't in the hub, to tick as seen. The owner expects few gaps: their IMDb ratings have been kept up carefully.
+  - **First version:** type or paste lines, tick them off. A line can stay plain text.
+  - **Later (shiny):** highlight a line to look it up in the hub, or online, and link or add it.
+  - **A line links to one exact title by its id, never by name.** In Our Library, two books with the same name can put the wrong one on a list.
+  - The old lists are already in `hub.lists` and `hub.list_items`, but no page shows them. **Check them for wrong books with the owner** before using them.
+  - To decide: ranked, ticked, or both; whether a list can mix sections; sharing with family ("Recommend it" above).
 
 ## 12. Open questions
 - **Lego as a sixth section:** sets owned with a state (boxed, built, on display, taken apart), a rebuild queue, set details from Rebrickable or Brickset, value from BrickLink. Not in the step 1 schema yet; adding it needs a new `kind` and its statuses.
