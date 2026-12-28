@@ -23,6 +23,7 @@
   --fg:#ecebe6; --muted:#aeb4bf; --soft:#c3c8d1; --railfg:#ffffff; --railmuted:#d7dbe2;
   --btn:#22262f; --btnfg:#ecebe6; --btnline:#3a4150; --btnhover:#2e333e;
   --accent:#d9bf8c; --track:#2f3542;
+  --chart:#45a866; --d1:#3d8a57; --d2:#5cb87b; --d3:#8fdba8; --d4:#d6f7e0;   /* charts, then the four day colours: any, 1x, 2x, 3x the target */
   --book:#6fcf8e; --film:#6fb3f2; --tv:#d9508f; --album:#b48cf0; --game:#f2cf5b;
 }
 :root[data-theme=ink]{
@@ -231,6 +232,40 @@ a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
 .themes input:focus-visible+.swatch{outline:3px solid var(--fg);outline-offset:3px}
 .themes small{font-weight:400;color:var(--muted)}
 
+/* Goals and Insights */
+.strip .right{display:flex;align-items:center;gap:22px}.strip .right a{display:flex;align-items:center;min-height:44px;color:var(--c);font-size:14px;font-weight:500;text-decoration:none}.strip .right a:hover{text-decoration:underline}
+.today{display:flex;flex-wrap:wrap;align-items:center;gap:6px 36px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--soft)}
+.today b{font-size:18px;color:var(--fg);margin-right:5px}.today .textbtn{margin-left:auto;display:inline-flex;align-items:center;font-size:14px}.today p{flex:1 0 100%;color:var(--muted)}
+.goal{display:grid;grid-template-columns:120px 230px minmax(0,1fr);gap:12px 24px;align-items:start}
+.goal h2{font-size:20px;font-weight:500;color:var(--c);line-height:44px;margin:0}
+.goal form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.goal input{width:92px;height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font-size:16px;text-align:center}
+.goal .btn{min-width:0;flex:1}.goal .say{display:flex;flex-direction:column;gap:6px;min-height:44px;justify-content:center;color:var(--soft);font-size:14px}.goal .say b{color:var(--fg)}
+.goalbar{height:6px;border-radius:3px;background:var(--track);overflow:hidden}.goalbar i{display:block;height:100%;background:var(--c);border-radius:3px}
+.days{margin-top:26px;max-width:760px}.days h3{font-size:16px;font-weight:500;margin-bottom:4px}
+.dayrow{display:grid;grid-template-columns:34px repeat(31,minmax(0,1fr));gap:2px;margin-top:2px;align-items:center;font-size:12px;color:var(--muted)}
+.dayrow i{aspect-ratio:1;border-radius:3px;box-shadow:inset 0 0 0 1px var(--line)}
+.t1{background:var(--d1)}.t2{background:var(--d2)}.t3{background:var(--d3)}.t4{background:var(--d4)}.dayrow i[class]{box-shadow:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--soft)}.key span{display:flex;align-items:center;gap:6px}.key i{width:12px;height:12px;border-radius:2px;flex:none}.days .key{margin-top:12px}
+.key .ln{height:0;width:16px;border-top:2px solid var(--chart);border-radius:0}.key .ln.ref{border-top:2px dashed var(--soft)}
+.ins{display:flex;flex-direction:column;gap:10px;padding:26px 0 30px;border-bottom:1px solid var(--line);min-width:0}
+.ins h2{font-size:20px;font-weight:500;margin:0}.ins .take{font-size:15px;color:var(--soft);margin-bottom:8px}.take b{color:var(--fg);font-weight:500}
+.ins .headrow{margin:0}.ins .picks{display:flex;flex-wrap:wrap;gap:8px 20px}
+.inslabel{padding-top:34px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}.pair .ins{border:0}.pair .ins:first-child{padding-right:28px;border-right:1px solid var(--line)}.pair .ins:last-child{padding-left:28px}.pair .ins:only-child{grid-column:1/-1;padding:26px 0 30px;border:0}
+.figs{display:flex;flex-wrap:wrap;gap:12px 40px;font-size:12px;color:var(--muted)}.figs div{display:flex;flex-direction:column;gap:2px}.figs b{font-size:28px;line-height:1.1;color:var(--fg)}
+.plot{position:relative;touch-action:pan-y}.plot svg{display:block;width:100%;overflow:visible}.plot text{font-size:12px;fill:var(--muted)}.plot text.v{fill:var(--fg)}
+.cols{display:flex;align-items:flex-end;justify-content:space-between;gap:2px;height:110px;margin-top:12px;border-bottom:1px solid var(--btnline)}.cols i{flex:1;max-width:24px;min-width:0;border-radius:4px 4px 0 0;background:var(--chart)}.cols i.no{height:2px;background:var(--track);border-radius:0}.cols i.at{filter:brightness(1.3)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.hair{position:absolute;top:0;bottom:24px;width:1px;background:var(--muted);pointer-events:none}
+.tip{position:absolute;top:-6px;z-index:2;transform:translate(-50%,-100%);pointer-events:none;padding:6px 10px;border-radius:6px;background:var(--surface);color:var(--soft);font-size:12px;white-space:nowrap;text-align:center}.tip b{display:block;font-size:14px;color:var(--fg)}
+.hrow{display:grid;gap:10px;align-items:center;font-size:13px}.hrow b{font-weight:500}.hrow>:last-child{text-align:right}
+.dec{grid-template-columns:86px minmax(0,1fr) 36px;min-height:24px}.dec u{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--chart)}
+.thm{grid-template-columns:140px minmax(0,1fr) 76px;min-height:36px;border-top:1px solid var(--line);color:var(--soft)}.thm.top{min-height:0;border:0;font-size:11px;color:var(--muted)}.thm.top em{display:flex;justify-content:space-between;font-style:normal}
+.thm>:first-child,.ser>:first-child{overflow-wrap:anywhere;color:var(--fg)}.dotline{position:relative;height:14px}.dotline::before{content:'';position:absolute;left:0;right:0;top:7px;border-top:1px solid var(--track)}.dotline i{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--chart);box-shadow:0 0 0 2px var(--bg)}
+.love{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}.love span{display:flex;align-items:center;gap:8px}.love u{height:10px;min-width:2px;border-radius:0 4px 4px 0;background:var(--chart)}.love u.all,.key i.all{background:none;box-shadow:inset 0 0 0 1px var(--soft)}
+.ser{grid-template-columns:240px minmax(0,1fr) 130px;min-height:44px;padding:6px 0;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}.ser small{color:var(--muted)}.sq{display:flex;gap:2px;min-width:0}.sq i{flex:0 1 22px;height:16px;border-radius:2px;background:var(--track)}.sq i.on{background:var(--chart)}
+.ins>.textbtn{align-self:flex-start}.instable{max-height:320px;overflow-y:auto}.instable table{width:100%;border-collapse:collapse;font-size:13px}.instable th,.instable td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.instable th{font-weight:500;color:var(--muted)}
+
 /* Messages and sign-in */
 .note{padding:14px 0;color:var(--soft);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-bottom:1px solid var(--line)}
 .loading{padding:40px 0;color:var(--muted)}
@@ -252,7 +287,7 @@ a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
   .rail{display:none}
   .topbar{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 20px 0}
   .topbar a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:14px;font-weight:500}
-  .topbar a:first-child{font-size:18px}
+  .topbar>a:first-child{font-size:18px}
   main{padding:8px 20px calc(104px + env(safe-area-inset-bottom))}
   .pagehead{padding-bottom:16px}
   .pagehead h1{font-size:26px}
@@ -284,6 +319,13 @@ a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
   .htext h1{font-size:28px} .stats{gap:8px 22px} .stats dd{font-size:24px} .now1 .logform{max-width:none} .now1 .logform input{flex:1}
   .halves{grid-template-columns:minmax(0,1fr)} .field,.loglist li{grid-template-columns:104px minmax(0,1fr)}
   .themes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topbar nav{display:flex;gap:20px}
+  .strip .right svg{display:none} .today{gap:4px 24px} .today .textbtn{margin-left:0}
+  .goal{grid-template-columns:minmax(0,1fr);gap:8px} .goal .btn{flex:none;min-width:110px} .goal .say{min-height:0}
+  .dayrow{grid-template-columns:28px repeat(31,minmax(0,1fr));gap:1px;margin-top:1px} .dayrow i{border-radius:2px}
+  .pair{grid-template-columns:minmax(0,1fr);border:0} .pair .ins,.pair .ins:first-child,.pair .ins:last-child{padding:26px 0 30px;border:0;border-bottom:1px solid var(--line)}
+  .figs{gap:12px 28px} .figs b{font-size:24px} .ins .chip{padding:0 12px}
+  .thm{grid-template-columns:112px minmax(0,1fr) 70px} .ser{grid-template-columns:minmax(0,1fr) auto} .ser .sq{grid-row:2;grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -294,7 +336,7 @@ try { const t = localStorage.getItem('hub-theme'); if (t) document.documentEleme
 <div id="sign" hidden></div>
 <div id="app" hidden>
   <nav class="rail" aria-label="Main" id="rail"></nav>
-  <div class="topbar"><a href="#/" class="cond">The Hub</a><a href="#/settings">Settings</a></div>
+  <div class="topbar"><a href="#/" class="cond">The Hub</a><nav aria-label="More"><a href="#/goals">Goals</a><a href="#/settings">Settings</a></nav></div>
   <main id="main" tabindex="-1"></main>
   <div id="toast" role="status"></div>
 </div>
@@ -558,7 +600,7 @@ function load() {
     let raw = null, lib = null, err = null;
     try {
       for (let at = -1; at !== state.saves;) {                  // something saved while this was on its way: ask again
-        at = state.saves; [raw, lib] = await Promise.all([fetchHome(), state.lib || secNow() ? fetchLib() : null]);
+        at = state.saves; [raw, lib] = await Promise.all([fetchHome(), state.lib || secNow() || route() === 'goals' ? fetchLib() : null]);
         if (run !== state.run) return;
       }
     } catch (e) { err = e; }
@@ -572,8 +614,8 @@ function load() {
 }
 
 /* ---------- pages ---------- */
-/* Addresses: #/films is a section, #/films/12 is title 12 in it, #/films/add adds one. */
-const place = () => { const m = /^#\/(\w+)(?:\/(\d+|add))?$/.exec(location.hash) || [], sec = SECTIONS.find(s => s.path === m[1]); return sec ? { sec, add: m[2] === 'add', id: m[2] && m[2] !== 'add' ? Number(m[2]) : null } : { page: m[1] === 'settings' && !m[2] ? 'settings' : '' }; };
+/* Addresses: #/films is a section, #/films/12 is title 12 in it, #/films/add adds one, #/books/insights is its charts. */
+const place = () => { const m = /^#\/(\w+)(?:\/(\d+|add|insights))?$/.exec(location.hash) || [], sec = SECTIONS.find(s => s.path === m[1]); return sec ? { sec, add: m[2] === 'add', insights: m[2] === 'insights' && !!KIND[sec.kind].insights, id: /^\d/.test(m[2] || '') ? Number(m[2]) : null } : { page: ['settings', 'goals'].includes(m[1]) && !m[2] ? m[1] : '' }; };
 const secNow = () => place().sec || null;
 const route = () => { const p = place(); return p.sec ? p.sec.path : p.page; };
 function drawRail() {
@@ -583,16 +625,16 @@ function drawRail() {
   $('rail').replaceChildren(
     h('a', { class: 'brand', href: '#/' }, h('b', { class: 'cond' }, 'The Hub'), h('span', null, 'Entertainment')),
     h('ul', null, link('', 'Home'), SECTIONS.map(s => link(s.path, s.label, s.kind))),
-    h('ul', { class: 'foot' }, link('settings', 'Settings')));
+    h('ul', { class: 'foot' }, link('goals', 'Goals'), link('settings', 'Settings')));
 }
 function draw() {
   if ($('app').hidden) return;
   drawRail();
-  const { sec, id, add } = place(), at = route(), e = id && state.data && titleAt(sec, id);
+  const { sec, id, add, insights } = place(), at = route(), e = id && state.data && titleAt(sec, id);
   if (sec) ui = uis[sec.kind] = uis[sec.kind] || newUi();
-  document.title = (at ? (e ? e.w.title : add ? 'Add ' + aOne(sec) : sec ? sec.label : 'Settings') + ' · ' : '') + 'Entertainment Hub';
+  document.title = (at ? (e ? e.w.title : add ? 'Add ' + aOne(sec) : insights ? sec.label + ' insights' : sec ? sec.label : at === 'goals' ? 'Goals' : 'Settings') + ' · ' : '') + 'Entertainment Hub';
   $('main').style.setProperty('--c', sec ? `var(--${sec.kind})` : 'var(--fg)');
-  keepFocus(() => $('main').replaceChildren(...(at === 'settings' ? settingsPage() : id ? titlePage(sec, id) : add ? addPage(sec) : sec ? sectionPage(sec) : homePage()).filter(Boolean)));
+  keepFocus(() => $('main').replaceChildren(...(at === 'settings' ? settingsPage() : at === 'goals' ? goalsPage() : insights ? KIND[sec.kind].insights(sec) : id ? titlePage(sec, id) : add ? addPage(sec) : sec ? sectionPage(sec) : homePage()).filter(Boolean)));
 }
 /* Redraw without losing the cursor: whatever has data-f and was in use is found again afterwards. */
 function keepFocus(redraw) {
@@ -661,7 +703,7 @@ function homePage() {
         h('span', null, SEC[e.w.kind].one + (e.cant_find ? ' · Can\'t find it' : e.w.where_to_find ? ' · ' + e.w.where_to_find : ''))))))
   ];
 }
-const sectionHead = s => h('div', { class: 'strip', c: s.kind }, h('div', null, h('p', null, shortDay(new Date())), h('h1', { class: 'cond' }, s.label)), svg(s.emblem));
+const sectionHead = s => h('div', { class: 'strip', c: s.kind }, h('div', null, h('p', null, shortDay(new Date())), h('h1', { class: 'cond' }, s.label)), h('div', { class: 'right' }, KIND[s.kind].insights && h('a', { href: `#/${s.path}/insights` }, 'Insights →'), svg(s.emblem)));
 /* ---------- saving ----------
    Every change goes through hub.save (supabase/07-save.sql): all of it or none, and only if what was there is still there.
    A change is { op, table, id, set, was, ref }. Undo sends the opposite. */
@@ -920,11 +962,9 @@ const saveField = (e, f, value, was) => save(() => {
 
 /* ---------- loading a section, then a title ---------- */
 async function fetchLib() {
-  const [reads, copies] = await Promise.all([sb.all('reads', 'select=row_id,entry,status,started,finished,rating,current,season,close,how,platform,completionist,hours,legacy_id'), sb.all('copies')]);
-  const open = reads.filter(r => r.status === 'Reading' && r.season == null).map(r => r.row_id), chunks = [];
-  for (let i = 0; i < open.length; i += 100) chunks.push(open.slice(i, i + 100));
-  const log = (await pool(chunks, 3, ids => sb.all('log', `select=${LOG_COLS}&read=in.(${ids})`))).flat();
-  return { reads, copies, log, tags: [], work_tags: [], series: [], credits: [], people: [], full: new Set() };
+  const [reads, copies, log, goals, old] = await Promise.all([sb.all('reads', 'select=row_id,entry,status,started,finished,rating,current,season,close,how,platform,completionist,hours,legacy_id'), sb.all('copies'),
+    sb.all('log', 'select=' + LOG_COLS), sb.all('goals', 'select=row_id,kind,year,target,unit'), sb.all('settings', 'select=row_id,key,value&key=in.(streakStartDate,streakMinPages,yearBookGoal)')]);
+  return { reads, copies, log, goals, old: Object.fromEntries(old.map(x => [x.key, x.value])), tags: [], work_tags: [], series: [], credits: [], people: [], full: new Set(), charts: false };
 }
 const LOG_COLS = 'row_id,read,date,amount,unit,reached,minutes,logged_at,source,title,legacy_book_id';   // every column, so Undo puts a deleted entry back whole
 function needLib() {
@@ -935,6 +975,26 @@ function needLib() {
     state.libLoading = null;
     if (err && err.code === 'signin') { signedOut('You\'ve been signed out. Sign in again to carry on.'); return; }
     if (err) state.error = err.message || 'Something went wrong.'; else { state.lib = lib; state.data = shape(state.raw); }
+    draw();
+  })();
+}
+/* The themes and series the charts need, the first time they're opened. */
+function needCharts() {
+  const lib = state.lib; if (!lib || lib.charts || state.chartsLoading === lib || state.error) return;
+  const run = state.run; state.chartsLoading = lib;
+  (async () => {
+    let err = null;
+    try {
+      for (let at = -1; at !== state.saves;) {
+        at = state.saves; const [tags, work_tags, series] = await Promise.all([sb.all('tags', 'select=row_id,name'), sb.all('work_tags', 'select=row_id,work,tag'), sb.all('series', 'select=row_id,series,wiki,released')]);
+        if (run !== state.run || lib !== state.lib) { if (state.chartsLoading === lib) state.chartsLoading = null; if (run === state.run) draw(); return; }
+        if (at === state.saves) Object.assign(lib, { tags, work_tags, series, charts: true });
+      }
+    } catch (x) { err = x; }
+    if (run !== state.run) return;
+    state.chartsLoading = null;
+    if (err && err.code === 'signin') { signedOut('You\'ve been signed out. Sign in again to carry on.'); return; }
+    if (err) state.error = err.message || 'Something went wrong.';
     draw();
   })();
 }
@@ -949,7 +1009,7 @@ function needFull(e) {
         const at = state.saves, ids = readsOf(e).map(r => r.row_id);
         const [w, en, log, tags, wt, ser, cr] = await Promise.all([sb.all('works', `select=*&row_id=eq.${work}`), sb.all('entries', `select=*&row_id=eq.${e.row_id}`),
           ids.length ? sb.all('log', `select=${LOG_COLS}&read=in.(${ids})`) : [], sb.all('tags', 'select=row_id,name'), sb.all('work_tags', `select=row_id,work,tag&work=eq.${work}`),
-          e.w.series ? sb.all('series', `select=row_id,series,wiki&series=eq.${encodeURIComponent(e.w.series)}`) : [],
+          e.w.series ? sb.all('series', `select=row_id,series,wiki,released&series=eq.${encodeURIComponent(e.w.series)}`) : [],
           e.w.kind === 'book' ? [] : sb.all('credits', `select=row_id,work,person,role,sort_order&work=eq.${work}`)]);
         const who = [...new Set(cr.map(c => c.person))], people = who.length ? await sb.all('people', `select=row_id,name&row_id=in.(${who})`) : [];
         if (run !== state.run || lib !== state.lib) { if (state.fullLoading === work) state.fullLoading = null; if (run === state.run) draw(); return; }
@@ -976,7 +1036,7 @@ const byEach = (a, b) => a.filter(Boolean).join(b || ' · ');
 const KIND = {
   book: { done: 'Finished', one: 'book', many: 'books', search: 'books, authors or series', recent: 'Recently finished', last: 'Last finished', times: 'Each read', plan: 'Reading list',
     filters: { All: null, Read: e => has(e, 'Finished'), 'Reading list': e => ['Want', 'To read'].includes(e.status), Owned: e => e.owned, Series: e => e.w.series },
-    who: e => e.w.creators, next: e => e.w.creators },
+    who: e => e.w.creators, next: e => e.w.creators, insights: s => bookInsights(s) },
   film: { done: 'Watched', one: 'film', time: 'viewing', many: 'films', search: 'films, directors or genres', recent: 'Recently watched', last: 'Last watched', times: 'My viewings', plan: 'Watchlist',
     filters: { All: null, Watched: e => has(e, 'Watched'), Watchlist: e => e.status === 'Watchlist', Owned: e => e.owned, 'Can\'t find it': e => e.cant_find },
     who: e => byEach([e.w.creators, e.w.year]), next: e => e.cant_find ? 'Can\'t find it' : e.w.where_to_find || e.w.year, readWho: r => r.how,
@@ -1134,11 +1194,221 @@ function sectionPage(s) {
     h('div', { class: 'tools' }, h('label', { class: 'search' }, magnifier(), h('input', { type: 'search', 'data-f': 'q', 'aria-label': 'Search ' + K.search, placeholder: 'Search ' + K.search, value: ui.q, oninput: ev => { ui.q = ev.target.value; ui.shown = 24; drawResults(s); } })),
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Show' }, filters.map(f => h('button', { class: 'chip', 'data-f': 'filter' + f, 'aria-pressed': String(ui.filter === f), onclick: () => { ui.filter = f; ui.shown = 24; draw(); } }, f))),
       h('a', { class: 'btn', href: `#/${s.path}/add` }, 'Add ' + aOne(s))),
-    h('div', { id: 'secTop', hidden: !!ui.q.trim() || ui.filter !== 'All' }, s.kind === 'book' ? readingNow() : K.doing && onTheGo(s),
+    h('div', { id: 'secTop', hidden: !!ui.q.trim() || ui.filter !== 'All' }, s.kind === 'book' ? [todayLine(), readingNow()] : K.doing && onTheGo(s),
       soon.length ? block('Coming up', h('ul', { class: 'recent' }, soon.map(e => { const n = daysAway(e.w.next_air); return h('li', null, h('span', { class: 'd' }, niceDate(e.w.next_air)), titleLink(e.w), h('span', { class: 'who' }, 'Next episode or season'), h('span', { class: 'score' }, n <= 0 ? 'today' : n === 1 ? 'tomorrow' : n + ' days')); }))) : null,
       block(nextName, wait.length ? posters(s, wait, true) : h('p', { class: 'quiet' }, music ? 'Nothing waiting. Open an album and set its status to To listen.' : `Nothing in your Next 10 yet. Open a ${K.one} on your ${K.plan.toLowerCase()} and set its plan.`)),
       block(K.recent, !done.length ? h('p', { class: 'quiet' }, 'Nothing with a date yet.') : h('ul', { class: 'recent' }, done.map(r => { const e = of.get(r.entry); return h('li', null, h('span', { class: 'd' }, niceDate(r.finished)), titleLink(e.w), h('span', { class: 'who' }, (s.kind === 'book' ? e.w.creators : music ? byEach([e.w.creators, r.how]) : K.readWho(r)) || ''), scoreText(r.rating ?? (s.kind === 'tv' ? null : e.rating), s.kind) || h('span')); })))),
     h('section', { class: 'block', id: 'results', 'aria-label': K.many[0].toUpperCase() + K.many.slice(1) }, results(s))];
+}
+
+/* ---------- goals, the daily target and the streak ----------
+   Until switch day my real reading is logged in Our Library and the hub's log is a copy, so everything about days
+   stops at the last day copied. On switch day, set SWITCHED to true. */
+const SWITCHED = false;
+const DAY = 864e5, dayNo = s => Math.round(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / DAY), noDay = n => new Date(n * DAY).toISOString().slice(0, 10);
+const yearNow = () => new Date().getFullYear(), yearLen = y => dayNo(+y + 1 + '-01-01') - dayNo(y + '-01-01');
+const plural = (n, one, many = one + 's') => `${n0(n)} ${n === 1 ? one : many}`;
+/* Pages by day, and the last day the log can speak for. */
+function dayLog() {
+  const by = new Map(); let copied = '';
+  for (const l of rowsOf('log')) {
+    if (l.unit !== 'pages') continue;
+    if (l.legacy_book_id != null && l.date > copied) copied = l.date;
+    if (l.source !== 'deleted' && Number(l.amount) > 0) by.set(l.date, (by.get(l.date) || 0) + Number(l.amount));
+  }
+  const to = !SWITCHED && copied && copied < today() ? copied : today();
+  if (to !== today()) for (const d of [...by.keys()]) if (d > to) by.delete(d);
+  let first = to; for (const d of by.keys()) if (d < first) first = d;
+  return { by, to, first, behind: to !== today() };
+}
+/* Our Library's rule: days in a row with at least streakMinPages. Today doesn't break it until it's over. Days before the log began come from streakStartDate. */
+function streak(log) {
+  const min = Number(state.lib.old.streakMinPages) || 1, from = String(state.lib.old.streakStartDate || '').slice(0, 10), did = n => (log.by.get(noDay(n)) || 0) >= min;
+  let d = dayNo(log.to), n = 0; const first = dayNo(log.first);
+  if (!did(d)) d--;
+  while (d >= first && did(d)) { n++; d--; }
+  return d < first && /^\d{4}-\d\d-\d\d$/.test(from) && from < log.first ? n + first - dayNo(from) : n;
+}
+/* What a goal counts: every time through with a finish date, so rereads and rewatches count. */
+const GOALS = { book: 'books', film: 'films', album: 'albums', game: 'games' };
+function doneIn(kind, year) { const mine = new Set(titles(kind).map(e => e.row_id)); return rowsOf('reads').filter(r => r.status === 'Finished' && r.finished && mine.has(r.entry) && r.finished.slice(0, 4) === String(year)); }
+function goalOf(kind, year) {
+  const row = rowsOf('goals').find(g => g.kind === kind && g.year === year && g.unit === GOALS[kind]); if (row) return { target: Number(row.target), row };
+  const old = kind === 'book' && year === 2026 && Number(state.lib.old.yearBookGoal);          // the goal set in Our Library
+  return old > 0 ? { target: old } : null;
+}
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+/* A typical book: the average of what I've finished this year (last year's until there are three) and of my Next 10. */
+function usualLength(year) {
+  const byRow = new Map(titles('book').map(e => [e.row_id, e])), pages = y => doneIn('book', y).map(r => num(byRow.get(r.entry).w.pages)).filter(n => n > 0);
+  let read = pages(year); if (read.length < 3) read = pages(year - 1).concat(read);
+  const next = titles('book').filter(e => e.tier === 'Next 10' && SEC.book.wait.includes(e.status)).map(e => num(e.w.pages)).filter(n => n > 0);
+  return mean([mean(read), mean(next)].filter(n => n != null)) || 300;
+}
+/* Where a goal stands. For books, level is an even share of the year (it colours the days) and today is what's left over the days
+   left, so a good week lowers it. It never asks for more than half as much again as an even share: a slow spell nudges, it doesn't pile up. */
+function plan(kind, year, target) {
+  const start = dayNo(year + '-01-01'), len = yearLen(year), at = Math.min(Math.max(dayNo(today()) - start, -1), len - 1), done = doneIn(kind, year).length;     // at: today's place in the year, -1 before it starts
+  const left = at < 0 ? len : len - at, togo = Math.max(0, target - done), p = { done, togo, left, target, at, len, level: null, today: null, on: at >= 29 && done ? Math.round(done / (at + 1) * len) : null };
+  if (kind !== 'book' || !target) return p;
+  const size = usualLength(at < 0 ? yearNow() : year), log = dayLog();
+  p.size = Math.round(size); p.level = Math.max(1, Math.round(target * size / len));
+  const open = at < 0 ? [] : state.data.now.filter(x => x.e.w.kind === 'book').map(x => num(x.e.w.pages) && Math.max(0, num(x.e.w.pages) - pageOn(openRead(x.e)))).filter(n => n != null).sort((a, b) => a - b).slice(0, togo);
+  const pages = open.reduce((a, b) => a + b, 0) + (togo - open.length) * size + (at < 0 ? 0 : log.by.get(today()) || 0);
+  if (togo) p.today = Math.max(1, Math.min(Math.round(pages / left), Math.round(p.level * 1.5)));
+  return p;
+}
+const behindNote = log => log.behind && `Your reading log is copied up to ${niceDate(log.to)}. Until the switch, keep logging in Our Library.`;
+/* The quiet line at the top of Books. */
+function todayLine() {
+  const y = yearNow(), log = dayLog(), g = goalOf('book', y), p = g && plan('book', y, g.target), n = streak(log), read = log.by.get(today()) || 0, dec = new Date().getMonth() === 11 && !goalOf('book', y + 1);
+  return h('div', { class: 'today', role: 'group', 'aria-label': 'Goal and streak' },
+    p && p.today && h('span', null, h('b', null, log.behind ? n0(p.today) : `${n0(read)} of ${n0(p.today)}`), log.behind ? 'pages is today\'s target' : 'pages today'), p && !p.togo && h('span', null, h('b', null, 'Goal reached'), 'anything more is a bonus'),
+    p && h('span', null, h('b', null, `${n0(p.done)} of ${n0(p.target)}`), 'books this year'), n > 1 && h('span', null, h('b', null, n0(n)), 'days in a row'),
+    h('a', { class: 'textbtn', href: '#/goals' }, dec ? `Set your ${y + 1} goal` : g ? 'Goals' : `Set your ${y} goal`), log.behind && h('p', null, behindNote(log)));
+}
+const goalsUi = { year: null, draft: {}, bad: {} };
+function saveGoal(kind, year, typed) {
+  const t = String(typed).trim(), key = kind + year, n = Number(t); goalsUi.bad = {};
+  if (t && (!/^\d{1,4}$/.test(t) || n < 1)) { goalsUi.bad[key] = 'Type a whole number, or clear it for no goal.'; draw(); return; }
+  return save(() => {
+    const g = goalOf(kind, year), row = g && g.row;
+    if (!t) return row ? [del('goals', row)] : null;
+    return row ? Number(row.target) === n ? null : [upd('goals', row, { target: n })] : [ins('goals', { kind, year, target: n, unit: GOALS[kind] })];
+  }, t ? `${year} goal: ${n0(n)} ${n === 1 ? SEC[kind].one.toLowerCase() : GOALS[kind]}.` : `${year} goal cleared.`, () => { delete goalsUi.draft[key]; });
+}
+const rateText = (n, one) => n >= 6 ? `${(n / 7).toFixed(1).replace('.0', '')} ${one}s a day` : n >= .95 ? `${n.toFixed(1).replace('.0', '')} ${n.toFixed(1) === '1.0' ? one : one + 's'} a week` : `one ${one} every ${n * 52 / 12 >= .95 && n > .4 ? Math.round(7 / n) + ' days' : Math.max(2, Math.round(1 / n)) + ' weeks'}`;
+/* What a goal means, in words. It follows the number as it's typed. */
+function goalSays(kind, year, target) {
+  const one = SEC[kind].one.toLowerCase(), many = GOALS[kind], p = plan(kind, year, target), b = t => h('b', null, t);
+  if (!target) return [h('span', null, p.at < 0 ? 'No goal yet.' : `${plural(p.done, one)} so far. No goal set.`)];
+  const bar = p.at >= 0 && h('div', { class: 'goalbar', role: 'img', 'aria-label': `${p.done} of ${target}` }, h('i', { style: `width:${Math.min(100, p.done / target * 100).toFixed(1)}%` }));
+  if (p.at < 0) return [h('span', null, 'About ', b(rateText(target / p.len * 7, one)), p.level && [', or ', b(plural(p.level, 'page') + ' a day')], '.'), p.level && h('span', { class: 'quiet' }, `Going by ${n0(p.size)} pages for a typical book: what you've read lately and your Next 10.`)].filter(Boolean);
+  if (!p.togo) return [bar, h('span', null, b(`${n0(p.done)} of ${n0(target)}.`), ' Goal reached. Anything from here is a bonus.')];
+  const over = year < yearNow();
+  return [bar, h('span', null, b(`${n0(p.done)} of ${n0(target)}`), over ? ` ${many}.` : ` ${many}, with ${plural(p.left, 'day')} left.`, p.on != null && !over && ` At this pace you land on about ${n0(p.on)}.`), p.today && !over && h('span', null, 'Today\'s target: ', b(plural(p.today, 'page')), '.')].filter(Boolean);
+}
+/* The year in days, coloured by how much was read. A day with nothing stays plain. */
+function dayGrid(year, target) {
+  const log = dayLog(), level = target ? plan('book', year, target).level : null, y = String(year), read = [...log.by].filter(([d]) => d.startsWith(y)); if (!read.length) return null;
+  const tier = v => !v ? 0 : !level || v < level ? 1 : v < level * 2 ? 2 : v < level * 3 ? 3 : 4, from = log.first > y + '-01-01' ? log.first : y + '-01-01', to = log.to < y + '-12-31' ? log.to : y + '-12-31', span = dayNo(to) - dayNo(from) + 1;
+  return h('div', { class: 'days' }, h('h3', null, `Your ${y} in days`), h('p', { class: 'quiet' }, `You read on ${n0(read.length)} of ${plural(span, 'day')}${log.first > y + '-01-01' ? ` since ${niceDate(log.first)}` : ''}${log.behind && to === log.to ? `, up to ${niceDate(log.to)}` : ''}.`),
+    h('div', { role: 'img', 'aria-label': `Days read in ${y}: ${read.length} of ${span}` }, MONTHS.map((m, i) => h('div', { class: 'dayrow' }, h('span', null, m.slice(0, 3)), Array.from({ length: new Date(year, i + 1, 0).getDate() }, (_, k) => { const d = `${y}-${pad(i + 1)}-${pad(k + 1)}`, v = log.by.get(d) || 0, t = tier(v); return h('i', { class: t ? 't' + t : null, title: d >= from && d <= to && `${shortDay(fromIso(d))}: ${v ? plural(v, 'page') : 'nothing logged'}` }); })))),
+    h('div', { class: 'key' }, (level ? [['t1', 'Any reading'], ['t2', `${n0(level)}+ pages, an even share of the goal`], ['t3', `${n0(level * 2)}+`], ['t4', `${n0(level * 3)}+`]] : [['t1', 'Any reading']]).map(([c, t]) => h('span', null, h('i', { class: c }), t))));
+}
+function goalsPage() {
+  const now = yearNow(), head = h('div', { class: 'pagehead' }, h('h1', { class: 'cond' }, 'Goals'));
+  if (!state.data || !state.lib) { needLib(); return [head, notice(), !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading…')]; }
+  const year = goalsUi.year || now, years = [...new Set([...rowsOf('goals').map(g => g.year), now, now + 1])].sort();
+  return [head, notice(), h('div', { class: 'tools' }, chips(years.map(y => [y, String(y)]), year, y => { goalsUi.year = y; goalsUi.bad = {}; draw(); }, 'Year', 'gy')),
+    ...Object.keys(GOALS).map(kind => {
+      const key = kind + year, g = goalOf(kind, year), id = 'goal' + key, typed = () => { const v = goalsUi.draft[key]; return v == null ? g ? g.target : 0 : /^\d{1,4}$/.test(v.trim()) ? Number(v) : 0; };
+      const says = h('div', { class: 'say', 'data-says': kind }, goalSays(kind, year, typed())), grid = kind === 'book' && year <= now && dayGrid(year, g && g.target);
+      return h('section', { class: 'block', c: kind, 'aria-label': SEC[kind].label }, h('div', { class: 'goal' }, h('h2', null, SEC[kind].label),
+        h('form', { novalidate: true, onsubmit: ev => { ev.preventDefault(); saveGoal(kind, year, ev.target.target_.value); } }, h('input', { id, name: 'target_', type: 'text', inputmode: 'numeric', autocomplete: 'off', 'data-f': key, 'aria-label': `${SEC[kind].label} goal for ${year}`, placeholder: GOALS[kind], value: goalsUi.draft[key] ?? (g ? g.target : null),
+          oninput: ev => { goalsUi.draft[key] = ev.target.value; says.replaceChildren(...goalSays(kind, year, typed())); } }), h('button', { class: 'btn', type: 'submit', 'aria-label': `Save ${SEC[kind].label} goal` }, 'Save'), goalsUi.bad[key] && h('p', { class: 'bad', role: 'alert' }, goalsUi.bad[key])), says), grid);
+    }), h('p', { class: 'loading' }, 'Rereads, rewatches and replays count. TV\'s goal will be in hours, and comes with TV\'s Insights.')];
+}
+
+/* ---------- Books Insights ----------
+   Three general questions, three about my library. Each has a takeaway worked out from the data, and stays away until there's enough of it. */
+const insUi = { u1: 'Pages', range: '30', u2: 'Books', t1: false, t2: false };
+const insight = (title, take, body, picks) => h('section', { class: 'ins', 'aria-label': title }, h('div', { class: 'headrow' }, h('h2', null, title), picks && h('div', { class: 'picks' }, picks)), h('p', { class: 'take' }, take), body);
+const pick2 = (k, opts, label) => chips(opts, insUi[k], v => { insUi[k] = v; draw(); }, label, 'ins' + k);
+const asTable = (k, head, rows) => [h('button', { class: 'textbtn', 'data-f': 'ins' + k, 'aria-expanded': String(insUi[k]), onclick: () => { insUi[k] = !insUi[k]; draw(); } }, insUi[k] ? 'Hide the table' : 'Show as a table'),
+  insUi[k] && h('div', { class: 'instable', tabindex: 0, role: 'group', 'aria-label': 'Table' }, h('table', null, h('thead', null, h('tr', null, head.map(t => h('th', null, t)))), h('tbody', null, rows.map(r => h('tr', null, r.map(c => h('td', null, c)))))))];
+/* The nearest day or bar under the pointer or finger: read(i) gives [value, label], where(i) its place across, 0 to 1. */
+function hover(plot, n, where, read, mark) {
+  let tip, hair, last = -1; const off = () => { if (tip) { tip.remove(); if (hair) hair.remove(); if (mark) mark(last, false); } tip = hair = null; last = -1; };
+  const on = ev => {
+    const b = plot.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width; let i = 0; for (let k = 1; k < n; k++) if (Math.abs(where(k) - x) < Math.abs(where(i) - x)) i = k;
+    if (i === last) return; off(); last = i; const t = read(i), at = where(i) * b.width; if (mark) mark(i, true); else plot.append(hair = h('div', { class: 'hair', style: `left:${at}px` }));
+    plot.append(tip = h('div', { class: 'tip' }, h('b', null, t[0]), t.slice(1).map(l => h('div', null, l)))); const w = tip.offsetWidth / 2; tip.style.left = Math.max(w, Math.min(b.width - w, at)) + 'px';
+  };
+  plot.addEventListener('pointermove', on); plot.addEventListener('pointerdown', on); plot.addEventListener('pointerleave', off); return plot;
+}
+function howMuch(log, ends) {
+  const books = insUi.u1 === 'Books', to = dayNo(log.to), first = dayNo(log.first), inn = (m, a, b) => { let t = 0; for (let d = a; d <= b; d++) t += m.get(noDay(d)) || 0; return t; };
+  const fin = new Map(); for (const r of ends) fin.set(r.finished, (fin.get(r.finished) || 0) + 1);
+  let bins; const R = insUi.range, tod = fromIso(log.to), monthDay = (back, day) => dayNo(iso(new Date(tod.getFullYear(), tod.getMonth() - back, day)));
+  if (R === '12m') bins = Array.from({ length: 12 }, (_, i) => ({ a: monthDay(11 - i, 1), b: i === 11 ? to : monthDay(10 - i, 1) - 1 }));
+  else if (R === '90') bins = Array.from({ length: 13 }, (_, i) => ({ a: to - 90 + i * 7, b: to - 84 + i * 7 }));
+  else bins = Array.from({ length: +R }, (_, i) => ({ a: to - R + 1 + i, b: to - R + 1 + i }));
+  const a = bins[0].a, days = to - Math.max(a, first) + 1, d = n => fromIso(noDay(n));
+  for (const x of bins) { x.p = inn(log.by, x.a, x.b); x.f = inn(fin, x.a, x.b); x.v = books ? x.f : x.p; x.name = R === '12m' ? `${MONTHS[d(x.a).getMonth()]} ${d(x.a).getFullYear()}` : R === '90' ? `Week to ${shortDay(d(x.b))}` : shortDay(d(x.a)); }
+  const P = bins.reduce((n, x) => n + x.p, 0), F = bins.reduce((n, x) => n + x.f, 0), top = Math.max(...bins.map(x => x.v)), best = bins.find(x => x.v === top);
+  const pa = R === '12m' ? monthDay(23, 1) : a - (to - a + 1), pb = R === '12m' ? dayNo(iso(new Date(tod.getFullYear() - 1, tod.getMonth(), Math.min(tod.getDate(), new Date(tod.getFullYear() - 1, tod.getMonth() + 1, 0).getDate())))) : a - 1;
+  const was = books ? inn(fin, pa, pb) : inn(log.by, pa, pb), can = was > 0 && (books || first <= pa), change = can ? Math.round(((books ? F : P) / was - 1) * 100) : null;
+  let on = 0; for (let n = a; n <= to; n++) if (log.by.get(noDay(n))) on++;
+  const unit = R === '12m' ? 'month' : R === '90' ? 'week' : 'day', span = { 7: '7 days', 30: '30 days', 90: '13 weeks', '12m': '12 months' }[R], b = t => h('b', null, t);
+  const take = books ? F ? ['You finished ', b(plural(F, 'book')), ` in ${log.behind ? 'these' : 'the last'} ${span}`, F > 1 && days / F >= 1.5 ? `, about one every ${plural(Math.round(days / F), 'day')}.` : '.'] : [`Nothing finished in these ${span}.`]
+    : P ? ['You read on ', b(`${n0(on)} of ${plural(days, 'day')}`), `. Your biggest ${unit} was ${unit === 'week' ? 'the ' + best.name.toLowerCase().replace(/ to (\w)/, (_, c) => ' to ' + c.toUpperCase()) : best.name}, with `, b(plural(top, 'page')), '.'] : [`Nothing logged in these ${span}.`];
+  const cols = h('div', { class: 'cols', role: 'img', 'aria-label': `${books ? 'Books finished' : 'Pages'} by ${unit}` }, bins.map(x => h('i', { class: !x.v && 'no', style: !!x.v && `height:${Math.max(3, x.v / top * 100).toFixed(1)}%` }))), n = bins.length;
+  const spot = i => { const c = cols.children[i], w = cols.offsetWidth; return w ? (c.offsetLeft - cols.offsetLeft + c.offsetWidth / 2) / w : (i + .5) / n; };
+  return insight('How much have I been reading?', take, [h('div', { class: 'figs' }, [[n0(P), P === 1 ? 'page' : 'pages'], [n0(F), F === 1 ? 'book finished' : 'books finished'], [n0(Math.round(P / days)), 'pages a day'], change != null && [(change > 0 ? '+' : '') + change + '%', `${books ? 'books' : 'pages'}, on the ${R === '12m' ? 'year' : span} before`]].filter(Boolean).map(([v, l]) => h('div', null, h('b', { class: 'cond' }, v), h('span', null, l)))),
+    hover(h('div', { class: 'plot' }, cols), n, spot, i => [plural(bins[i].v, books ? 'book' : 'page'), bins[i].name], (i, yes) => cols.children[i] && cols.children[i].classList.toggle('at', yes)), h('div', { class: 'ends' }, h('span', null, bins[0].name), h('span', null, bins[n - 1].name)),
+    ...asTable('t1', [unit[0].toUpperCase() + unit.slice(1), 'Pages', 'Books finished'], [...bins].reverse().map(x => [x.name, n0(x.p), n0(x.f)]))],
+  [pick2('u1', pairs(['Pages', 'Books']), 'Count'), pick2('range', [['7', '7 days'], ['30', '30 days'], ['90', '90 days'], ['12m', '12 months']], 'Time range')]);
+}
+function thisYear(log, ends) {
+  const books = insUi.u2 === 'Books', now = yearNow(), has = y => books ? ends.some(r => r.finished.startsWith(y)) : [...log.by.keys()].some(d => d.startsWith(y)), y = has(String(now)) ? now : has(String(now - 1)) ? now - 1 : null;
+  const picks = [pick2('u2', pairs(['Books', 'Pages']), 'Count')], title = y === now || !y ? 'How is this year going?' : `How did ${y} go?`; if (!y) return null;
+  const sums = yr => { const s = dayNo(yr + '-01-01'), out = new Array(yearLen(yr)).fill(0); if (books) { for (const r of ends) if (r.finished.startsWith(yr)) out[dayNo(r.finished) - s]++; } else for (const [d, v] of log.by) if (d.startsWith(yr)) out[dayNo(d) - s] += v; for (let i = 1; i < out.length; i++) out[i] += out[i - 1]; return out; };
+  const len = yearLen(y), at = Math.min(len - 1, Math.max(0, dayNo(books ? today() : log.to) - dayNo(y + '-01-01'))), mine = sums(String(y)).slice(0, at + 1), n = mine[at], g = books && goalOf('book', y);
+  const prev = books ? ends.some(r => r.finished.startsWith(y - 1)) : log.first <= `${y - 1}-01-07`, ref = g ? Array.from({ length: len }, (_, i) => g.target * (i + 1) / len) : prev ? sums(String(y - 1)) : null, refName = g ? 'Goal pace' : String(y - 1), b = t => h('b', null, t);
+  const top = Math.max(n, ref ? ref[ref.length - 1] : 0, 1) * 1.08, X = i => 30 + i / (len - 1) * 380, Y = v => 170 - v / top * 150, path = a => a.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(''), gap = ref ? n - ref[Math.min(at, ref.length - 1)] : 0, word = books ? 'book' : 'page', on = Math.round(n / (at + 1) * len), done = at === len - 1;
+  const take = g ? [b(plural(n, 'book')), ` ${done ? 'against' : 'so far against'} a goal of ${n0(g.target)}.`, n >= g.target ? ' Goal reached.' : !done && at >= 29 && ` At this pace you land on about ${n0(on)}.`] : [b(plural(n, word)), y === now ? log.behind && !books ? ` up to ${niceDate(log.to)}` : ' so far' : ` in ${y}`, ref ? Math.abs(gap) < (books ? 1 : 50) ? `, level with ${done ? 'the year before' : 'the same point last year'}.` : `, ${n0(Math.abs(Math.round(gap)))} ${gap > 0 ? 'more' : 'fewer'} than ${done ? 'the year before' : 'by the same point last year'}.` : !books && log.first > `${y}-01-07` ? `. The log starts on ${niceDate(log.first)}.` : '.'];
+  const end = X(at) > 330 ? 'end' : 'start', lx = X(at) + (end === 'end' ? -10 : 10), chart = svg(`<svg viewBox="0 0 420 196" role="img" aria-label="${books ? 'Books finished' : 'Pages read'} through ${y}"><line x1="30" y1="170" x2="410" y2="170" stroke="var(--btnline)"/>${ref ? `<path d="${path(ref)}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 5"/>` : ''}<path d="${path(mine)}" fill="none" stroke="var(--chart)" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(at).toFixed(1)}" cy="${Y(n).toFixed(1)}" r="5" fill="var(--chart)" stroke="var(--bg)" stroke-width="2"/><text class="v" x="${lx.toFixed(1)}" y="${Math.max(12, Y(n) - 10).toFixed(1)}" text-anchor="${end}">${n0(n)}</text><text x="30" y="190">Jan</text><text x="410" y="190" text-anchor="end">Dec</text></svg>`);
+  const ends_ = Array.from({ length: 12 }, (_, m) => dayNo(`${y}-${pad(m + 1)}-01`) - dayNo(y + '-01-01') + new Date(y, m + 1, 0).getDate() - 1).filter((d, m, a) => !m || a[m - 1] < at);
+  const val = v => n0(Math.round(v)), refAt = i => ref[Math.min(i, ref.length - 1)];
+  return insight(title, take, [hover(h('div', { class: 'plot' }, chart), len, i => X(i) / 420, i => [i <= at ? plural(mine[i], word) : `${refName}: ${val(ref ? refAt(i) : 0)}`, shortDay(fromIso(noDay(dayNo(y + '-01-01') + i))), ...(ref && i <= at ? [`${refName}: ${val(refAt(i))}`] : [])]),
+    h('div', { class: 'key' }, h('span', null, h('i', { class: 'ln' }), books ? 'Finished' : 'Read'), ref && h('span', null, h('i', { class: 'ln ref' }), refName)),
+    ...asTable('t2', ['By the end of', books ? 'Books' : 'Pages', ...(ref ? [refName] : [])], ends_.map((d, m) => [MONTHS[m], val(mine[Math.min(d, at)]), ...(ref ? [val(refAt(d))] : [])]))], picks);
+}
+function howOld(read) {
+  const w = read.map(e => e.w).filter(x => num(x.year)); if (w.length < 5) return null;
+  const now = yearNow(), old = w.reduce((a, x) => x.year < a.year ? x : a), recent = w.filter(x => now - x.year < 15).length / w.length, dec = y => Math.floor(y / 10) * 10, last = dec(now); let from = Math.max(dec(old.year), last - 80); const n = new Map();
+  for (const x of w) { const k = Math.max(dec(x.year), from); n.set(k, (n.get(k) || 0) + 1); }
+  const rows = []; for (let k = from; k <= last; k += 10) rows.push([k === from && dec(old.year) < from ? `Before ${from + 10}` : k + 's', n.get(k) || 0]);
+  const top = Math.max(...rows.map(x => x[1])); return insight('How old are the books I read?', [h('b', null, Math.round(recent * 100) + '%'), ` came out in the last 15 years. Your oldest is `, titleLink(old), ', from ', h('b', null, String(old.year < 0 ? -old.year + ' BC' : old.year)), '.'],
+    rows.map(([l, v]) => h('div', { class: 'hrow dec' }, h('span', null, l), h('span', null, v ? h('u', { style: `width:${(v / top * 100).toFixed(1)}%` }) : null), h('span', null, n0(v)))));
+}
+function bestThemes(read) {
+  const by = new Map(), names = new Map(rowsOf('tags').map(t => [t.row_id, t.name])), rated = new Map(read.filter(e => num(e.rating) != null).map(e => [e.work, Number(e.rating)]));
+  for (const x of rowsOf('work_tags')) if (rated.has(x.work) && names.has(x.tag)) { if (!by.has(x.tag)) by.set(x.tag, []); by.get(x.tag).push(rated.get(x.work)); }
+  const all = [...by].filter(([, v]) => v.length >= 5).map(([t, v]) => ({ name: names.get(t), avg: mean(v), n: v.length })).sort((a, b) => b.avg - a.avg || b.n - a.n); if (all.length < 3) return null;
+  const show = all.length > 6 ? [...all.slice(0, 5), all[all.length - 1]] : all, low = all[all.length - 1], from = Math.min(3, Math.floor(low.avg)), one = v => v.toFixed(1), marks = Array.from({ length: 6 - from }, (_, i) => from + i);
+  return insight('Which themes rate highest?', [h('b', null, all[0].name), ` books average ${one(all[0].avg)}. `, h('b', null, low.name), ` is the one you rate lowest, at ${one(low.avg)}. Themes with five or more rated books.`],
+    [h('div', { class: 'hrow thm top' }, h('span'), h('em', null, marks.map(m => h('span', null, String(m)))), h('span', null, 'Books')), ...show.map(t => h('div', { class: 'hrow thm' }, h('span', null, t.name), h('span', { class: 'dotline' }, h('i', { style: `left:${((t.avg - from) / (5 - from) * 100).toFixed(1)}%` })), h('span', null, h('b', null, one(t.avg)), ` · ${n0(t.n)}`)))]);
+}
+function whatILove(read) {
+  const all = read.filter(e => num(e.rating) != null), love = all.filter(e => Number(e.rating) >= 4.5); if (love.length < 5 || all.length - love.length < 5) return null;
+  const mid = a => { a = a.filter(n => n != null).sort((x, y) => x - y); const k = a.length >> 1; return !a.length ? null : a.length % 2 ? a[k] : (a[k - 1] + a[k]) / 2; }, share = (l, fn) => Math.round(l.filter(fn).length / l.length * 100), now = yearNow();
+  const pages = l => mid(l.map(e => num(e.w.pages) || null)), age = l => mid(l.map(e => num(e.w.year) ? Math.max(0, now - e.w.year) : null)), gen = e => String(e.w.genre || '').trim();
+  const lift = [...new Set(love.map(gen).filter(Boolean))].filter(g => love.filter(e => gen(e) === g).length >= 3).map(g => ({ g, by: share(love, e => gen(e) === g) - share(all, e => gen(e) === g) })).sort((a, b) => b.by - a.by)[0];
+  const rows = [['Length (the middle book)', pages(love), pages(all), ' pages'], ['Age (years since it came out)', age(love), age(all), ' years'], ['Part of a series', share(love, e => e.w.series), share(all, e => e.w.series), '%'], lift && lift.by > 0 && [lift.g, share(love, e => gen(e) === lift.g), share(all, e => gen(e) === lift.g), '%']].filter(r => r && r[1] != null && r[2] != null);
+  const [p, a, s] = [['Length', 'longer', 'shorter'], ['Age', 'older', 'newer'], ['Part', 'more often part of a series', 'less often part of a series']].map(([k, up, dn]) => { const r = rows.find(x => x[0].startsWith(k)); return !r ? '' : r[1] > r[2] * 1.05 ? up : r[1] < r[2] * .95 ? dn : ''; }), says = [p && 'run ' + p, a && 'are ' + a, s && 'are ' + s].filter(Boolean);
+  return insight('What does a book I love look like?', [`The ${n0(love.length)} books you rate 4.5 and up `, !says.length ? 'look much like the rest.' : (says.length > 1 ? says.slice(0, -1).join(', ') + ' and ' : '') + says[says.length - 1] + '.'],
+    [h('div', { class: 'key' }, h('span', null, h('i', { style: 'background:var(--chart)' }), 'Loved (4.5 and up)'), h('span', null, h('i', { class: 'all' }), 'Everything rated')), ...rows.map(([l, x, y, u]) => { const top = u === '%' ? 100 : Math.max(x, y, 1), w = v => `width:${(v / top * 62).toFixed(1)}%`, t = v => n0(Math.round(v)) + (u === ' years' && Math.round(v) === 1 ? ' year' : u); return h('div', { class: 'love' }, h('div', null, l), h('span', null, h('u', { style: w(x) }), h('b', null, t(x))), h('span', null, h('u', { class: 'all', style: w(y) }), t(y))); })]);
+}
+function comeBack(read) {
+  const isRead = new Set(read.map(e => e.row_id)), group = key => { const m = new Map(); for (const e of titles('book')) { const name = key(e), k = cleanText(name); if (!k) continue; if (!m.has(k)) m.set(k, { name, all: [], read: [] }); const g = m.get(k); g.all.push(e); if (isRead.has(e.row_id)) g.read.push(e); } return [...m.values()]; };
+  const out = new Map(rowsOf('series').map(s => [cleanText(s.series), num(s.released)])), first = e => String(e.w.creators || '').split(/,|;| & | and /)[0].trim();
+  const series = group(e => e.w.series).filter(g => g.read.length > 1).map(g => ({ ...g, of: Math.max(g.all.length, out.get(cleanText(g.name)) || 0), sub: first(g.read[0]) }));
+  const authors = group(first).filter(g => { const c = new Map(); for (const e of g.read) { const k = cleanText(e.w.series); if (k) c.set(k, (c.get(k) || 0) + 1); } return g.read.length > 2 && Math.max(0, ...c.values()) < g.read.length * .6; }).map(g => ({ ...g, of: g.all.length, sub: 'author' }));   // an author I know through one series is that series
+  const top = [...series, ...authors].sort((a, b) => b.read.length - a.read.length || a.name.localeCompare(b.name)).slice(0, 6); if (top.length < 3) return null;
+  const g = top[0], when_ = readsWhen(g.read), months = when_.length > 1 ? Math.round((dayNo(when_[when_.length - 1]) - dayNo(when_[0])) / 30.4) : 0;
+  return insight('Which series and authors do I come back to?', [h('b', null, g.name), ' is your longest run: ', h('b', null, plural(g.read.length, 'book')), when_.length === g.read.length && months > 0 && months < 36 ? ` in ${plural(months, 'month')}.` : '.'],
+    top.map(x => h('div', { class: 'hrow ser' }, h('span', null, h('b', null, x.name), ' ', h('small', null, x.sub)), h('span', { class: 'sq', 'aria-hidden': 'true' }, Array.from({ length: Math.min(60, x.of) }, (_, i) => h('i', { class: i < x.read.length * Math.min(1, 60 / x.of) && 'on' }))), h('span', null, h('b', null, n0(x.read.length)), ` of ${n0(x.of)} read`))));
+}
+const readsWhen = list => list.map(e => { const r = rowsOf('reads').filter(x => x.entry === e.row_id && x.status === 'Finished' && x.finished).map(x => x.finished).sort(); return r[0]; }).filter(Boolean).sort();
+function bookInsights(s) {
+  const head = [h('div', { class: 'strip slim' }, h('a', { href: '#/' + s.path }, '← ' + s.label)), h('div', { class: 'pagehead', style: 'padding-top:28px' }, h('h1', { class: 'cond' }, 'Insights'))];
+  if (state.data && !state.lib) needLib(); else needCharts();
+  if (!state.data || !state.lib || !state.lib.charts) return [...head, notice(), !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading…')];
+  const mine = new Map(titles('book').map(e => [e.row_id, e])), ends = rowsOf('reads').filter(r => r.status === 'Finished' && r.finished && mine.has(r.entry)), done = new Set(rowsOf('reads').filter(r => r.status === 'Finished').map(r => r.entry)), read = [...mine.values()].filter(e => e.status === 'Finished' || done.has(e.row_id)), log = dayLog();
+  const pair = (a, b) => (a || b) && h('div', { class: 'pair' }, a, b), general = [log.by.size || ends.length ? howMuch(log, ends) : null, pair(thisYear(log, ends), howOld(read))].filter(Boolean), library = [pair(bestThemes(read), whatILove(read)), comeBack(read)].filter(Boolean);
+  return [...head, notice(), log.behind && h('div', { class: 'note' }, behindNote(log)), general.length ? h('div', { class: 'inslabel' }, 'General') : null, ...general, library.length ? h('div', { class: 'inslabel' }, 'My library') : null, ...library, !general.length && !library.length && h('p', { class: 'loading' }, 'Not enough here yet. Finish a few books and the charts turn up.')];
 }
 
 /* ---------- a title's page ---------- */
@@ -1830,7 +2100,7 @@ let at = location.hash, scrolls = {};
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.addEventListener('scroll', () => { if (at === location.hash) scrolls[at] = window.scrollY; }, { passive: true });
 window.addEventListener('hashchange', () => {
-  const from = /^(#\/\w+)\/(?:\d+|add)$/.exec(at), back = from && location.hash === from[1]; at = location.hash;
+  const from = /^(#\/\w+)\/(?:\d+|add|insights)$/.exec(at), back = from && location.hash === from[1]; at = location.hash;
   if ($('app').hidden) return;
   Object.assign(ui, { edit: null, form: null, logMsg: null, logShown: 8, open: {} });
   draw(); window.scrollTo(0, back ? scrolls[at] || 0 : 0); $('main').focus({ preventScroll: true });
