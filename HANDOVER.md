@@ -1,27 +1,28 @@
 # Entertainment Hub: handover
 
-Last rewritten: 27 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look and decisions: see `CLAUDE.md`.
+Last rewritten: 28 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look and decisions: see `CLAUDE.md`.
 
 ## Where things stand
 - **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`).
 - **Steps 3 and 4 are live** and checked by the owner. `07-save.sql` is run.
-- **Real reading is still logged in Our Library** until the switch. The hub's log is a copy from 21 Dec.
+- **The switch is built** (28 Dec). Ask whether the owner has run it (`docs/SETUP-SWITCH.md`). Until then real reading is in Our Library and the hub's log is a copy from 21 Dec.
 
 ## Done in the last stretch (26–27 Dec)
 - **Delete and TV specials:** live. 12 titles still have no match, under "Needs you" in Settings; two are 2027 albums with no name yet.
-- **Goals and Books Insights** (27 Dec): built, needs the owner's merge, no Supabase step.
+- **Goals and Books Insights:** live.
+- **The switch:** `10-switch.sql` previews, then `hub.catch_up(true)` runs once. The app reads its date from `hub.settings` (`switched`).
 
 ## Decisions the owner has made
 - Archive sheets per section in the owner's Drive folder "Entertainment Hub archive" replace backups in the sheets; the app's Download (SPEC section 8) is the ongoing copy.
 - TV tracks the season only; games: Playlist · Playing · Played · DNF, hours as the console's running total.
-- Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads, to be connected with Remote Control then.
+- Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads.
 
-## Next steps (in order, agreed 26 Dec)
-1. The phone quick screen (artboard Phone).
-2. Calibre covers: needs the owner's Mac on and connected.
-3. The switch (SPEC step 8). Worth suggesting first: Goals and Insights stop at 21 Dec until then.
+## Next steps (in order, switch moved first 28 Dec)
+1. A week after the switch, move `ourlibrary.au` here (SPEC section 9). First ask whether any family member uses Our Library: the hub is for one person.
+2. The phone quick screen (artboard Phone).
+3. Calibre covers: needs the owner's Mac on and connected.
 4. Lists, "released in a year" first (SPEC section 11).
-After the switch: "again", recommendations, "What changed this week", where a copy is kept (shelf or box).
+Then: "again", recommendations, "What changed this week", where a copy is kept (shelf or box).
 
 ## Gotchas
 - Supabase returns 1,000 rows at most per call. Read with `sb.all`, which checks the total and refuses a partial answer.
@@ -30,25 +31,23 @@ After the switch: "again", recommendations, "What changed this week", where a co
 - Signing out signs out every app in that browser (shared session `jcm-sb-session`).
 - cdnjs and Supabase are blocked in cloud sessions: the tests use the npm copy of SheetJS 0.18.5 and the fake.
 - `02-migrate.sql` and part 1 of the import clear data: both are locked; don't unlock them.
-- `shared.activity` still reads `books.reading_log`. Don't rebuild it over `hub.log` until switch day.
-- Owned films, shows and games came across with no format. Tapping a format names that copy instead of adding one.
+- The switch points `shared.activity` (The Brain) at `hub.log`. Don't run `my-book-library`'s `03-shared.sql` after it: that points it back.
 - The film review changed `entries.rating`, not the viewing's `reads.rating`; `rate()` leaves them apart where they differ.
 - `lookup` runs with Verify JWT off: it checks the owner itself (reads `hub.settings` with the caller's own sign-in). After changing it, the owner must paste and deploy it again.
 - The refresh is a clock in the database (`hub-refresh`, every 5 minutes) that calls `lookup` only when something is due. `lookup` has no database key: a random one made in `hub_private` opens two functions in `public`. What a source may change is decided only in `hub_private.fill_in`.
 - Add saves the title first, then cast, dates, seasons and tracks in saves of 50. `works.id` is the highest plus one.
-- `SWITCHED` (false) makes everything about days stop at the last day copied from Our Library (the newest `log` row with a `legacy_book_id`).
+- Until the switch, everything about days stops at the last day copied from Our Library (the newest `log` row with a `legacy_book_id`).
 - `reads.current` is the page for books and the % for games.
 - Deleting a time through deletes its `log` rows first (the database would only unlink them). `opposite()` rejoins them on Undo. More than 48 log rows is refused (`hub.save` takes 50 changes). A book's reads can't be deleted one by one.
-- Deleting a title moves it to `hub.deleted` (`09-delete.sql`), put back from Settings. The reading catch-up before the switch must skip books in there.
+- Deleting a title moves it to `hub.deleted` (`09-delete.sql`), put back from Settings. The catch-up skips books in there.
 - A TV special that TMDB files as a film has `tmdb` like `m:123`.
 - Don't name anything `history` in `app.html`: it hides the browser's own and breaks the email link sign-in.
 
 ## Open questions for the owner
 - Lego as a sixth section (not in the schema yet); the day colours in Goals; shared kit with the Life Hub (SPEC section 12). Ideas for later: section 11.
-- Delete the duplicate "tweaks and fixes" doc.
 
 ## Files that matter
-- `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–09`: schema, migration, import, audit, save, refresh, delete. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.
+- `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–10`: schema, migration, import, audit, save, refresh, delete, switch. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.
 
 ## Start the next session with
 > Repo: entertainment-hub. Task: the next step in HANDOVER. Size: medium. Read CLAUDE.md and HANDOVER.md first, tell me in 5 lines where things stand, and wait for my OK before anything big.
