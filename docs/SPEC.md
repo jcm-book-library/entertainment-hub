@@ -147,8 +147,8 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
   - Run `01-schema.sql`, then `02-migrate.sql`; compare the summary; lock it.
   - Add `hub` to Exposed schemas, and to the owner-only list in `control-room`.
   - Add `https://jcm-book-library.github.io/entertainment-hub/**` to the Auth redirect URLs.
-- **`shared.activity`** keeps reading `books.reading_log` until switch day, then is rebuilt over `hub.log`, so The Brain keeps getting pages.
-- **Domain `ourlibrary.au`:** stays on GitHub Pages, so DNS at VentraIP doesn't change. On switch day: remove `CNAME` from `my-book-library`, add it here and set the custom domain in this repo's Pages settings. Expect a few minutes' gap while the certificate is reissued.
+- **`shared.activity`** reads `books.reading_log` until the switch, which rebuilds it over `hub.log` with the same columns (`item_id` is then the hub's number). Anyone but the owner still gets their own rows from Our Library.
+- **Domain `ourlibrary.au`:** stays on GitHub Pages, so DNS at VentraIP doesn't change. A week after the switch: remove `CNAME` from `my-book-library`, add it here and set the custom domain in this repo's Pages settings. Expect a few minutes' gap while the certificate is reissued.
 - **Old app:** stays at its github.io address, read only, for a month, then it's archived.
 
 ## 10. Build order
@@ -158,8 +158,8 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 4. **Section pages and title pages** for all five, with Reading now and logging for books. Books first (done and live 23 Dec), then Films, TV, Music and Games (built 23 Dec). Characters, Sides and story notes on a book's page come later.
 5. **`lookup` and Add:** done and live (24 Dec). **The weekly refresh**, with a catch-up for what was already here: built (24 Dec).
 6. **Goals and Insights, books first:** built (27 Dec). Goals for books, films, albums and games; the daily target, the coloured days, the reading streak and Insights for books. Other sections' Insights come as their logs fill; TV's goal (in hours) comes with TV's.
-7. **Phone quick screen**, then **Calibre covers.**
-8. **The switch.** Catch up the reading log: a one-off copy of what Our Library has gained since the 21 Dec migration (real logging stays there until then; pages tried out in the hub are cleared first). Set `SWITCHED` to true in `app.html`, so the streak, the target and the charts run to today. Use both apps side by side for a week, then **switch the domain**. Lists come next (section 11).
+7. **The switch:** built (28 Dec), run by the owner with `docs/SETUP-SWITCH.md`. `10-switch.sql` shows a preview, then `hub.catch_up(true)` brings over what Our Library has gained since 21 Dec, once. The whole log comes afresh; pages tried out in the hub on Our Library's books are cleared; for books changed there since, its status, page, dates, rating and plan win, and hub edits to other details stay. From then on reading is logged in the hub only. After a week, **move the domain** (section 9).
+8. **Phone quick screen**, then **Calibre covers**, then Lists (section 11).
 9. **After the move:** the disc and vinyl stocktake with barcode scanning, the gigs back catalogue from setlist.fm, Lego.
 10. **Family**, no sooner than six months.
 

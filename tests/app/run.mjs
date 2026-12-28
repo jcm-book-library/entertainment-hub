@@ -23,7 +23,6 @@ async function open({ width = 1280, w = makeFake(), signedIn = true, hash = '', 
   page.on('dialog', d => { w.errors.push('dialog'); d.dismiss(); });
   await ctx.route('**/*', async r => {
     const u = r.request().url();
-    if (w.switched && u.split('#')[0] === base) return r.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('SWITCHED = false', 'SWITCHED = true') });
     if (u.startsWith(base)) return r.continue();
     if (u.includes('.supabase.co/')) { try { return await w.handle(r); } catch (e) { w.errors.push('fake: ' + e.message); return r.abort(); } }
     if (u.startsWith('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/') && !noXlsx) return r.fulfill({ path: XLSX_FILE, contentType: 'text/javascript' });
@@ -449,7 +448,7 @@ scenario('insights: early January', async start => {
   const { page } = await start({ w: charted(), hash: '#/books/insights', clock: '2027-01-03T09:00:00+11:00' }); await page.waitForSelector('.ins'); ok((await text(page, '.ins h2')).includes('How did 2026 go?'), 'last year until this one has something'); await page.goto(base + '#/goals'); await page.waitForSelector('.goal'); eq(await text(page, '.tools .chip'), ['2027', '2028'], 'years');
 });
 scenario('goals: after the switch', async start => {
-  const w = charted(); w.switched = true; w.db.log.push({ ...w.db.log.at(-1), row_id: 9001, date: '2026-12-22', amount: 40, source: 'app', legacy_book_id: null }); const { page } = await start({ w, hash: '#/books' }); await page.waitForSelector('.today'); const now = async () => (await text(page, '.today'))[0];
+  const w = charted(); w.db.settings.push({ row_id: 9002, key: 'switched', value: '2026-12-21', note: null }); w.db.log.push({ ...w.db.log.at(-1), row_id: 9001, date: '2026-12-22', amount: 40, source: 'app', legacy_book_id: null }); const { page } = await start({ w, hash: '#/books' }); await page.waitForSelector('.today'); const now = async () => (await text(page, '.today'))[0];
   ok(/^0 of 90 ?pages today/.test(await now()) && /27 ?days in a row/.test(await now()) && !(await now()).includes('copied'), 'runs to today, and today doesn\'t break the streak', await now());
   const row = page.locator('.rn', { hasText: 'Piranesi' }); await row.locator('input').fill('98'); await row.locator('button').click(); await said(page, 'Logged 30 pages'); ok(/^30 of 90 ?pages today/.test(await now()) && /28 ?days in a row/.test(await now()), 'logging counts at once', await now());
 });

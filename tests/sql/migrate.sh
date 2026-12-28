@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql, 05-audit.sql, 06-reaudit.sql and 07 to 09 on a throwaway local Postgres 16, with a
+# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql, 05-audit.sql, 06-reaudit.sql and 07 to 10 on a throwaway local Postgres 16, with a
 # stand-in for Supabase (auth.users, auth.uid() from the JWT "sub" setting, anon/authenticated
 # roles, the supabase_realtime publication and shared.owners).
 # Loads a copy of Our Library's books schema (books-schema.sql), fills it with awkward rows,
@@ -492,9 +492,90 @@ eq "delete: back even when its number is taken and what it pointed at has gone" 
 got=$(as_me "$O" "select hub.restore_title($GONE)"); case "$got" in *"already been put back"*) echo "PASS delete: only put back once"; pass=$((pass+1));; *) echo "FAIL twice -> $got"; fail=$((fail+1));; esac
 got=$(as_me "$X" "select hub.delete_title($W1)"); case "$got" in *"no longer in the hub"*) echo "PASS delete: not someone else's title"; pass=$((pass+1));; *) echo "FAIL other's delete -> $got"; fail=$((fail+1));; esac
 
+# 10-switch.sql: Our Library moves on for a week, the hub is played with, then the catch-up. Preview changes nothing; the switch runs once.
+$PSQL <<SQL
+create function shared.is_owner() returns boolean language sql stable security definer set search_path = '' as \$\$ select exists (select 1 from shared.owners where user_id = (select auth.uid())) \$\$;
+grant usage on schema shared to authenticated; grant execute on function shared.is_owner() to authenticated;
+create view shared.activity with (security_invoker = true) as select l.date as date, 'books'::text as app, l.book_id::text as item_id, coalesce(nullif(l.title, ''), b.title) as title, l.pages as amount, 'pages'::text as unit,
+  nullif(l.logged_at, '')::timestamp as logged_at, l.source as source, null::text as note from books.reading_log l left join books.books b on b.user_id = l.user_id and b.id = l.book_id where l.pages > 0 and coalesce(l.source, '') <> 'deleted';
+grant select on shared.activity to authenticated;
+SQL
+bw() { one "select work from hub.legacy_books where legacy_id = $1"; }
+WLONG=$(bw 1); WTIDE=$WLONG; WQUIET=$(bw 9); WPAPER=$(bw 5); WNIGHT=$(bw 29); WSLOW=$(bw 33); WCAFE=$(bw 65); WBRIT=$(bw 37); WAKI=$(bw 41)
+$PSQL <<SQL
+-- in Our Library, since
+insert into books.reading_log (user_id,date,pages,book_id,title,page_reached,logged_at,source,minutes) values
+ ('$O','2026-12-24',60,1,'The Long Tide',180,'2026-12-24 21:00','app',45), ('$O','2026-12-26',160,1,'The Long Tide',340,'2026-12-26 21:00','app',null),
+ ('$O','2026-12-27',50,9,'Quiet Engines',50,'2026-12-27 20:00','app',null), ('$O','2026-12-27',30,73,'Brand New','30','2026-12-27 22:00','app',null), ('$O','2026-12-27',12,77,'The Glass Archive',12,null,'app',null);
+update books.reading_log set pages = 0, source = 'deleted' where user_id = '$O' and date = '2026-11-01' and book_id = 1;
+update books.books set status = 'Finished', current_page = 340, finish_date = '2026-12-26', rating = 4.5, loaned = null, loanee = null where user_id = '$O' and id = 1;
+update books.books set status = 'Reading', current_page = 50, start_date = '2026-12-27', tier = null where user_id = '$O' and id = 9;
+update books.books set tier = 'Someday', notes = 'From OL', publisher = 'OL Press' where user_id = '$O' and id = 5;
+insert into books.books (user_id,id,title,author,status,current_page,pages,start_date,theme1,copies,added) values ('$O',73,'Brand New','Nia Fresh','Reading',30,200,'2026-12-27','Fresh','Kobo','2026-12-25'), ('$O',77,'The Glass Archive','Gus Hale','Reading',12,380,'2026-12-27',null,'Physical',null), ('$O',81,'Added In Hub','Ann Author','TBR',null,111,null,null,'Kobo',null);
+insert into books.wishlist (user_id,id,added,title,author,format,stage,gift) values ('$O','WL0020','2026-12-26','New Wish','Wendy Want','Book','To buy',false);
+delete from books.wishlist where user_id = '$O' and id = 'WL0004';
+insert into books.quotes (user_id,quote,from_title,author,book_id,page) values ('$O','A new line',null,null,1,300);
+insert into books.ratings (user_id,date,book_id,title,category,gut,final) values ('$O','2026-12-26',1,'The Long Tide','Fantasy',4,4.5);
+update books.reading_lists set book_id = 21 where user_id = '$O' and id = 'RL0001'; insert into books.reading_lists (user_id,id,list,sort_order,title,author) values ('$O','RL0005','Summer',2,'Listed Late','Lee Late');
+update books.settings set value = '15' where user_id = '$O' and key = 'streakMinPages'; insert into books.settings (user_id,key,value) values ('$O','yearBookGoal','60');
+-- in the hub, since: a rating and a page change on books Our Library left alone, a plan on one it changed, pages tried out, a book of its own
+update hub.entries set rating = 3.5, notes = 'hub note' where work = $WCAFE; update hub.works set publisher = 'Hub Press', pages = 281, locked = '{pages}' where row_id = $WPAPER; update hub.entries set tier = 'Next 10', notes = 'hub words' where work = $WPAPER;
+insert into hub.reads (user_id,entry,status,started,current) select '$O', row_id, 'Reading', '2026-12-23', 20 from hub.entries where work = $WQUIET;
+insert into hub.log (user_id,date,read,amount,source) select '$O', '2026-12-23', max(r.row_id), 20, 'app' from hub.reads r join hub.entries e on e.row_id = r.entry where e.work = $WQUIET;
+insert into hub.log (user_id,date,read,amount,source) select '$O', '2026-12-23', max(r.row_id), 500, 'app' from hub.reads r join hub.entries e on e.row_id = r.entry where e.work = $WSLOW;
+update hub.reads set current = 300 where legacy_id = 33; update hub.entries set status = 'Reading' where work in ($WQUIET, $WSLOW);
+insert into hub.works (user_id,id,kind,title,creators) values ('$O',930001,'book','Added In Hub','Ann Author'), ('$O',930002,'book','Only In Hub','Olga Only');
+insert into hub.entries (user_id,work,status,why) select '$O', row_id, case id when 930001 then 'To read' else 'Reading' end, 'hub why' from hub.works where id in (930001, 930002);
+insert into hub.reads (user_id,entry,status,current) select '$O', e.row_id, 'Reading', 9 from hub.entries e join hub.works w on w.row_id = e.work where w.id = 930002;
+insert into hub.log (user_id,date,read,amount,source) select '$O', '2026-12-23', max(r.row_id), 9, 'app' from hub.reads r join hub.entries e on e.row_id = r.entry join hub.works w on w.row_id = e.work where w.id = 930002;
+insert into hub.lists (user_id,name) values ('$O','Hub list'); insert into hub.list_items (user_id,list,work) select '$O', row_id, $WPAPER from hub.lists where name = 'Hub list';
+SQL
+as_me "$O" "select hub.delete_title($WBRIT)" >/dev/null                   # deleted in the hub, then read again in Our Library
+$PSQL -c "insert into books.reading_log (user_id,date,pages,book_id,source) values ('$O','2026-12-25',33,37,'app'); update books.books set status = 'Reading' where user_id = '$O' and id = 37" >/dev/null
+hubsum() { one "select md5(string_agg(t, '|' order by t)) from (select 'w'||to_jsonb(x)::text t from hub.works x union all select 'e'||to_jsonb(x)::text from hub.entries x union all select 'r'||to_jsonb(x)::text from hub.reads x union all select 'l'||to_jsonb(x)::text from hub.log x
+  union all select 'c'||to_jsonb(x)::text from hub.copies x union all select 'i'||to_jsonb(x)::text from hub.list_items x union all select 's'||to_jsonb(x)::text from hub.settings x union all select 'q'||to_jsonb(x)::text from hub.quotes x union all select 'b'||to_jsonb(x)::text from hub.legacy_books x union all select 'v'||pg_get_viewdef('shared.activity')) y"; }
+othersum() { one "select md5(string_agg(to_jsonb(e)::text || w.title, '|' order by e.row_id)) from hub.entries e join hub.works w on w.row_id = e.work where w.kind <> 'book'"; }
+B1=$(books_sum); H1=$(hubsum); O1=$(othersum)
+$PSQL -f supabase/10-switch.sql >/dev/null; $PSQL -f supabase/10-switch.sql > "$DIR/switch-preview.txt"
+eq "switch: the preview changes nothing" "select '$(hubsum)' = '$H1'" "t"
+eq "switch: the preview matches, and says it's one" "select $(grep -c '⚠' "$DIR/switch-preview.txt") || '/' || $(grep -c 'PREVIEW: nothing has changed' "$DIR/switch-preview.txt")" "0/1"
+got=$(as_me "$O" "select count(*) from hub.catch_up(true)"); case "$got" in *"permission denied"*) echo "PASS switch: the app can't run it"; pass=$((pass+1));; *) echo "FAIL switch open -> $got"; fail=$((fail+1));; esac
+$PSQL -c "select * from hub.catch_up(true)" > "$DIR/switch.txt"
+eq "switch: every row matches" "select $(grep -c '⚠' "$DIR/switch.txt") || '/' || $(grep -c 'SWITCHED' "$DIR/switch.txt")" "0/1"
+eq "switch: Our Library's data untouched" "select '$(books_sum)' = '$B1'" "t"
+eq "switch: films, TV, music and games untouched" "select '$(othersum)' = '$O1'" "t"
+st() { echo "select concat_ws('|', e.status, coalesce(e.tier, '-'), coalesce(e.rating::text, '-'), (select string_agg(concat_ws(' ', r.status, r.started, r.finished, 'p' || r.current), ', ' order by r.row_id) from hub.reads r where r.entry = e.row_id), (select sum(l.amount) from hub.log l join hub.reads r on r.row_id = l.read where r.entry = e.row_id)) from hub.entries e where e.work = $1"; }
+eq "switch: the book finished since, tried-out pages and deleted ones out" "$(st $WLONG)" "Finished|-|4.5|Finished 2026-10-20 2026-12-26 p340|300"
+eq "switch: the book started since keeps one read" "$(st $WQUIET)" "Reading|-|-|Reading 2026-12-27 p50|50"
+eq "switch: a book only tried out goes back" "$(st $WSLOW)" "Paused|-|-|Paused 2026-07-01 p90"
+eq "switch: a hub rating on a book left alone stays" "select rating || notes from hub.entries where work = $WCAFE" "3.5hub note"
+eq "switch: Our Library's plan wins, the hub's details and words stay" "select concat_ws('|', e.tier, w.publisher, w.pages, replace(e.notes, E'\n', '/')) from hub.entries e join hub.works w on w.row_id = e.work where w.row_id = $WPAPER" "One day|Hub Press|281|hub words//From OL"
+eq "switch: a new book, with tag and copy" "select concat_ws('|', w.creators, e.status, r.current, (select string_agg(t.name, ',') from hub.work_tags x join hub.tags t on t.row_id = x.tag where x.work = w.row_id), (select string_agg(format, ',') from hub.copies c where c.entry = e.row_id)) from hub.works w join hub.entries e on e.work = w.row_id join hub.reads r on r.entry = e.row_id where w.title = 'Brand New'" "Nia Fresh|Reading|30|Fresh|Kobo"
+eq "switch: a third time through joins its book" "$(st "$(bw 13)")" "Reading|-|5|Finished 2025-03-02 2025-03-20 p380, Finished 2026-09-02 2026-09-20 p380, Reading 2026-12-27 p12|302"
+eq "switch: added in both, one title" "select count(*) || '|' || min(w.pages) || '|' || min(e.why) || '|' || (select count(*) from hub.legacy_books where legacy_id = 81) from hub.works w join hub.entries e on e.work = w.row_id where w.title = 'Added In Hub'" "1|111|hub why|1"
+eq "switch: a book only in the hub keeps its pages" "select e.status || sum(l.amount) from hub.log l join hub.reads r on r.row_id = l.read join hub.entries e on e.row_id = r.entry join hub.works w on w.row_id = e.work where w.id = 930002 group by e.status" "Reading9"
+eq "switch: deleted in the hub stays deleted, and is named" "select (select count(*) from hub.works where title = 'Brittle Crown') || '|' || (select count(*) from hub.log where legacy_book_id = 37) || '|' || $(grep -c 'used in Our Library since.*1 .*Brittle Crown' "$DIR/switch.txt")" "0|0|1"
+eq "switch: no read without a title, no log row twice" "select (select count(*) from hub.log where unit = 'pages' and legacy_book_id is not null) + (select count(*) from hub.log where unit = 'pages' and title is not null) = (select count(*) from books.reading_log where user_id = '$O' and book_id is distinct from 37)" "t"
+eq "switch: the loan is back" "select count(*) from hub.copies c join hub.entries e on e.row_id = c.entry where e.work = $WLONG and c.lent" "0"
+eq "switch: wishlist, one in and one out" "select string_agg(w.title || ' ' || e.status || coalesce(' ' || e.stage, ''), ',' order by w.title) from hub.works w join hub.entries e on e.work = w.row_id where w.title in ('New Wish', 'Wait For It', 'Kobo Find')" "Kobo Find Want Download,New Wish Want Buy,Wait For It Removed"
+eq "switch: quote and rating breakdown" "select (select count(*) from hub.quotes where quote = 'A new line' and work = $WLONG) || '/' || (select count(*) from hub.quotes where from_title = 'Dune') || '/' || (select count(*) from hub.rating_details where work = $WLONG and read is not null) || '/' || (select count(*) from hub.rating_details)" "1/1/1/2"
+eq "switch: lists by book id, the hub's own kept" "select string_agg(l.name || ':' || w.title, ',' order by l.name, i.sort_order) from hub.list_items i join hub.lists l on l.row_id = i.list join hub.works w on w.row_id = i.work where l.name <> 'D list'" "Classics:Hobbit,Classics:Hobbit,Classics:Dune,Hub list:Paper Towns Revisited,Summer:Kobo Find,Summer:Listed Late"
+eq "switch: the name-only copy a list had goes" "select count(*) from hub.works w where w.title = 'The Hobbit' and not exists (select 1 from hub.entries e where e.work = w.row_id)" "0"
+eq "switch: streak setting and next year's goal" "select (select value from hub.settings where key = 'streakMinPages') || '/' || (select target from hub.goals where kind = 'book' and year = 2027)" "15/60"
+eq "switch: a copy of before is kept, for nobody signed in" "select jsonb_array_length(kept -> 'log') > 5 from hub_private.before_switch" "t"
+denied "switch: and the app can't see it" "set role authenticated; select * from hub_private.before_switch"
+got=$(as_me "$O" "select count(*) || '/' || sum(amount) from shared.activity"); W=$(one "select count(*) || '/' || sum(amount) from hub.log where unit = 'pages' and amount > 0 and coalesce(source, '') <> 'deleted' and user_id = '$O'")
+[ "$got" = "SET
+SET
+$W" ] || [ "$(echo "$got" | tail -1)" = "$W" ] && { echo "PASS switch: The Brain reads the hub's log, once"; pass=$((pass+1)); } || { echo "FAIL activity -> $got want $W"; fail=$((fail+1)); }
+got=$(as_me "$X" "select count(*) || '/' || sum(amount) from shared.activity"); case "$got" in *"1/10"*) echo "PASS switch: someone else's reading still comes from Our Library"; pass=$((pass+1));; *) echo "FAIL other's activity -> $got"; fail=$((fail+1));; esac
+H2=$(hubsum); got=$($PSQL -c "select * from hub.catch_up(true)" 2>&1 || true); case "$got" in *"already made"*) echo "PASS switch: only once"; pass=$((pass+1));; *) echo "FAIL switch twice -> $got"; fail=$((fail+1));; esac
+got=$($PSQL -f supabase/10-switch.sql 2>&1 || true); eq "switch: pasting it again changes nothing" "select '$(hubsum)' = '$H2'" "t"
+
 echo "--- import report ---"; cat "$DIR/import-report.txt"
 echo "--- import summary ---"; cat "$DIR/import-summary.txt"
 echo "--- audit preview ---"; cat "$DIR/audit-preview.txt"
+echo "--- switch ---"; cat "$DIR/switch.txt"
 echo "--- summary as the owner sees it (first run's re-run) ---"
 cat "$DIR/summary.txt"
 echo "$pass passed, $fail failed"

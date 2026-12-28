@@ -950,7 +950,7 @@ const saveField = (e, f, value, was) => save(() => {
 /* ---------- loading a section, then a title ---------- */
 async function fetchLib() {
   const [reads, copies, log, goals, old] = await Promise.all([sb.all('reads', 'select=row_id,entry,status,started,finished,rating,current,season,close,how,platform,completionist,hours,legacy_id'), sb.all('copies'),
-    sb.all('log', 'select=' + LOG_COLS), sb.all('goals', 'select=row_id,kind,year,target,unit'), sb.all('settings', 'select=row_id,key,value&key=in.(streakStartDate,streakMinPages,yearBookGoal)')]);
+    sb.all('log', 'select=' + LOG_COLS), sb.all('goals', 'select=row_id,kind,year,target,unit'), sb.all('settings', 'select=row_id,key,value&key=in.(streakStartDate,streakMinPages,yearBookGoal,switched)')]);
   return { reads, copies, log, goals, old: Object.fromEntries(old.map(x => [x.key, x.value])), tags: [], work_tags: [], series: [], credits: [], people: [], full: new Set(), charts: false };
 }
 const LOG_COLS = 'row_id,read,date,amount,unit,reached,minutes,logged_at,source,title,legacy_book_id';   // every column, so Undo puts a deleted entry back whole
@@ -1190,8 +1190,8 @@ function sectionPage(s) {
 
 /* ---------- goals, the daily target and the streak ----------
    Until switch day my real reading is logged in Our Library and the hub's log is a copy, so everything about days
-   stops at the last day copied. On switch day, set SWITCHED to true. */
-const SWITCHED = false;
+   stops at the last day copied. The switch (supabase/10-switch.sql) leaves its date in the settings. */
+const switched = () => !!state.lib.old.switched;
 const DAY = 864e5, dayNo = s => Math.round(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / DAY), noDay = n => new Date(n * DAY).toISOString().slice(0, 10);
 const yearNow = () => new Date().getFullYear(), yearLen = y => dayNo(+y + 1 + '-01-01') - dayNo(y + '-01-01');
 const plural = (n, one, many = one + 's') => `${n0(n)} ${n === 1 ? one : many}`;
@@ -1203,7 +1203,7 @@ function dayLog() {
     if (l.legacy_book_id != null && l.date > copied) copied = l.date;
     if (l.source !== 'deleted' && Number(l.amount) > 0) by.set(l.date, (by.get(l.date) || 0) + Number(l.amount));
   }
-  const to = !SWITCHED && copied && copied < today() ? copied : today();
+  const to = !switched() && copied && copied < today() ? copied : today();
   if (to !== today()) for (const d of [...by.keys()]) if (d > to) by.delete(d);
   let first = to; for (const d of by.keys()) if (d < first) first = d;
   return { by, to, first, behind: to !== today() };

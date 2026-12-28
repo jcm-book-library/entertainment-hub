@@ -13,6 +13,7 @@ Live: https://jcm-book-library.github.io/entertainment-hub/ (owner sign-in only)
 | `docs/SPEC.md` | The plan: decisions, data model, screens, build order. |
 | `supabase/01-schema.sql` | The `hub` schema in Supabase (`jcm-apps`): tables, own-rows RLS, live sync. |
 | `supabase/02-migrate.sql` | Copies Our Library (`books.*`) into `hub.*` and prints a check summary. Only reads `books`. |
+| `supabase/10-switch.sql` | Shows what the switch would bring over from Our Library; `docs/SETUP-SWITCH.md` has the steps. |
 | `supabase/03-check.sql` | Shows the check summary again. Reads only. |
 | `supabase/07-save.sql` | `hub.save`, the one function the app saves through: all of a change or none. Changes no data itself. |
 | `supabase/functions/lookup/` | The search behind Add, as a Supabase Edge Function. Set-up: `docs/SETUP-LOOKUP.md`. |
