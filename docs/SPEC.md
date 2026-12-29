@@ -171,9 +171,9 @@ Ideas from using the app. Not scheduled; add new ones here.
     - "Last year" means 2026 behind 2027; 2025 doesn't matter. So the long view is the calendar year, January to December, filling up over 2026.
     - It's mostly for seeing whether they're keeping up. 100 pages a day is the aim, 50 a good middle, more is a bonus. **Never right or wrong:** green for any pages, purple from 50, pink from 100. Not too much colour overall.
     - Every bar reads as pages a day (a week's bar is its average), so 50 and 100 mean the same in each view.
-    - A second chart for Insights: every day as a thin bar, like a cricketer's career scores, with the average, fifties and hundreds.
+    - A second chart for Insights: every day as a thin bar, like a cricketer's career scores, with the average, fifties and hundreds. The whole career is plain green; picking one year shows it in the three colours, with that year's own figures (owner, 29 Dec).
     - Mock-ups made 29 Dec, waiting on the owner's picks.
-    - Picked so far: the front strip as mocked (today; this month with pages a day; books with a tick once reached; days in a row; Update goals), and the small bars beside a book in the three colours. The main graph: three colours, 2026 as a grey line (its 7-day average), seen on 30 days. Still to pick: days or weeks for 90 days, weeks or months for the year, the career chart, and whether the strip is on Home as well as Books.
+    - Picked so far: the front strip as mocked (today; this month with pages a day; books with a tick once reached; days in a row; Update goals), and the small bars beside a book in the three colours. The main graph: three colours, 2026 as a grey line (its 7-day average), seen on 30 days. Still to pick: days or weeks for 90 days, weeks or months for the year, the career chart's line, and whether the strip is on Home as well as Books.
   - **Today and this month** on the front page (pages), in view while updating a page number. To confirm: Home, Books or both.
   - **A reached goal is a tick** beside it, not "Goal reached, anything more is a bonus".
   - **The goals link says** "Set goals" or "Update goals", with no year.
