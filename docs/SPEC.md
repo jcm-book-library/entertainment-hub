@@ -168,7 +168,11 @@ Ideas from using the app. Not scheduled; add new ones here.
 - **After the first weeks of real use** (owner, 29 Dec; one bigger update, early January, once more notes are in):
   - **"How much have I been reading?" gets redrawn**, closer to Our Library's "Pages per day": 7 days, 30 days, 90 days, 12 months (no "This year"). This year in green, with the same days last year faint behind in blue or purple. A labelled scale up the side and dates along the bottom. Pages and Books stay as two views.
     - The problem now: bars change from days to weeks to months, and only hovering says so. Mock up first and go through it with the owner.
-    - To check: how far back the daily log goes, as last year can only show where there is one.
+    - "Last year" means 2026 behind 2027; 2025 doesn't matter. So the long view is the calendar year, January to December, filling up over 2026.
+    - It's mostly for seeing whether they're keeping up. 100 pages a day is the aim, 50 a good middle, more is a bonus. **Never right or wrong:** green for any pages, purple from 50, pink from 100. Not too much colour overall.
+    - Every bar reads as pages a day (a week's bar is its average), so 50 and 100 mean the same in each view.
+    - A second chart for Insights: every day as a thin bar, like a cricketer's career scores, with the average, fifties and hundreds.
+    - Mock-ups made 29 Dec, waiting on the owner's picks.
   - **Today and this month** on the front page (pages), in view while updating a page number. To confirm: Home, Books or both.
   - **A reached goal is a tick** beside it, not "Goal reached, anything more is a bonus".
   - **The goals link says** "Set goals" or "Update goals", with no year.
