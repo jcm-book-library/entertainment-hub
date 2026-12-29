@@ -173,6 +173,7 @@ Ideas from using the app. Not scheduled; add new ones here.
     - Every bar reads as pages a day (a week's bar is its average), so 50 and 100 mean the same in each view.
     - A second chart for Insights: every day as a thin bar, like a cricketer's career scores, with the average, fifties and hundreds.
     - Mock-ups made 29 Dec, waiting on the owner's picks.
+    - Picked so far: the front strip as mocked (today; this month with pages a day; books with a tick once reached; days in a row; Update goals), and the small bars beside a book in the three colours. Still to pick: the main graph and the career chart.
   - **Today and this month** on the front page (pages), in view while updating a page number. To confirm: Home, Books or both.
   - **A reached goal is a tick** beside it, not "Goal reached, anything more is a bonus".
   - **The goals link says** "Set goals" or "Update goals", with no year.
