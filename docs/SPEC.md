@@ -165,6 +165,13 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 
 ## 11. Improvements for later
 Ideas from using the app. Not scheduled; add new ones here.
+- **After the first weeks of real use** (owner, 29 Dec; one bigger update, early January, once more notes are in):
+  - **"How much have I been reading?" gets redrawn**, closer to Our Library's "Pages per day": 7 days, 30 days, 90 days, 12 months (no "This year"). This year in green, with the same days last year faint behind in blue or purple. A labelled scale up the side and dates along the bottom. Pages and Books stay as two views.
+    - The problem now: bars change from days to weeks to months, and only hovering says so. Mock up first and go through it with the owner.
+    - To check: how far back the daily log goes, as last year can only show where there is one.
+  - **Today and this month** on the front page (pages), in view while updating a page number. To confirm: Home, Books or both.
+  - **A reached goal is a tick** beside it, not "Goal reached, anything more is a bonus".
+  - **The goals link says** "Set goals" or "Update goals", with no year.
 - **Again** (owner, 24 Dec): on any title I've finished, in all five sections, a tick that says I want to watch, read, play or listen to it again. Ticked titles show in their own spot on that section's page, with favourites and up next, not only behind a filter. The title stays Watched or Finished, with everything it had.
   - Doing it again adds one to its tally (seen 3 times); it isn't a separate record or list. The title shows the date and rating of the latest time. Earlier ones stay on its page.
   - To decide: whether finishing it clears the tick by itself; what shows when the latest time has no rating.

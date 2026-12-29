@@ -1,11 +1,11 @@
 # Entertainment Hub: handover
 
-Last rewritten: 28 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look and decisions: see `CLAUDE.md`.
+Last rewritten: 29 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look and decisions: see `CLAUDE.md`.
 
 ## Where things stand
 - **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`).
 - **Steps 3 and 4 are live** and checked by the owner. `07-save.sql` is run.
-- **The switch is built** (28 Dec). Ask whether the owner has run it (`docs/SETUP-SWITCH.md`). Until then real reading is in Our Library and the hub's log is a copy from 21 Dec.
+- **The switch is done** (merged 28 Dec): the owner logs only in the hub.
 
 ## Done in the last stretch (26–27 Dec)
 - **Delete and TV specials:** live. 12 titles still have no match, under "Needs you" in Settings; two are 2027 albums with no name yet.
@@ -18,7 +18,8 @@ Last rewritten: 28 Dec 2026. **Rewrite this file at the end of each session; don
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads.
 
 ## Next steps (in order, switch moved first 28 Dec)
-1. A week after the switch, move `ourlibrary.au` here (SPEC section 9). First ask whether any family member uses Our Library: the hub is for one person.
+1. A week after the switch, move `ourlibrary.au` here (SPEC section 9). Only the owner uses Our Library.
+   With it: the January update, notes at the top of SPEC section 11. Mock up the chart first.
 2. The phone quick screen (artboard Phone).
 3. Calibre covers: needs the owner's Mac on and connected.
 4. Lists, "released in a year" first (SPEC section 11).
