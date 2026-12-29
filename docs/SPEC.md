@@ -179,6 +179,10 @@ Ideas from using the app. Not scheduled; add new ones here.
   - **Today and this month** on the front page (pages), in view while updating a page number. To confirm: Home, Books or both.
   - **A reached goal is a tick** beside it, not "Goal reached, anything more is a bonus".
   - **The goals link says** "Set goals" or "Update goals", with no year.
+- **Insights for films next** (owner, 29 Dec): they've been tracked well. TV, games and music in 2028, once there's a year of stats. Watch out: many older film dates are when it was rated, not watched (see Lists below).
+- **The year's must list, in Goals** (owner, 29 Dec): beside "100 books", the particular ones I have to get to this year: 20 books, 10 shows, some films, games, albums. It gives the goals some meat.
+  - Suggested, not yet agreed: it keeps its titles and ticks them off when finished that year, where Next 10 and This year only hold what's still waiting. Pick from This year first. It would be the first of the new Lists, linked by id.
+  - To decide: how it sits with This year, so a title isn't kept in two places by hand; whether titles can be swapped during the year; what happens to the unfinished ones in December.
 - **Again** (owner, 24 Dec): on any title I've finished, in all five sections, a tick that says I want to watch, read, play or listen to it again. Ticked titles show in their own spot on that section's page, with favourites and up next, not only behind a filter. The title stays Watched or Finished, with everything it had.
   - Doing it again adds one to its tally (seen 3 times); it isn't a separate record or list. The title shows the date and rating of the latest time. Earlier ones stay on its page.
   - To decide: whether finishing it clears the tick by itself; what shows when the latest time has no rating.
