@@ -173,7 +173,9 @@ Ideas from using the app. Not scheduled; add new ones here.
     - Every bar reads as pages a day (a week's bar is its average), so 50 and 100 mean the same in each view.
     - A second chart for Insights: every day as a thin bar, like a cricketer's career scores, with the average, fifties and hundreds. The whole career is plain green; picking one year shows it in the three colours, with that year's own figures (owner, 29 Dec).
     - Mock-ups made 29 Dec, waiting on the owner's picks.
-    - Picked so far: the front strip as mocked (today; this month with pages a day; books with a tick once reached; days in a row; Update goals), and the small bars beside a book in the three colours. The main graph: three colours, 2026 as a grey line (its 7-day average), seen on 30 days. Still to pick: days or weeks for 90 days, weeks or months for the year, the career chart's line, and whether the strip is on Home as well as Books.
+    - Picked so far: the front strip as mocked (today; this month with pages a day; books with a tick once reached; days in a row; Update goals), and the small bars beside a book in the three colours. The main graph: three colours, 2026 as a grey line (its 7-day average), seen on 30 days. 90 days in days, the year in weeks.
+    - **Each has its own job and place** (owner, 29 Dec): the strip at the front, a glance while logging (Home and Books); the main graph first in Books Insights, the general picture; the career chart further down Insights, the long look back.
+    - Taken as defaults, not yet confirmed: the strip on both pages, those bar sizes, and the career's white line as form (average of the last 30 days).
   - **Today and this month** on the front page (pages), in view while updating a page number. To confirm: Home, Books or both.
   - **A reached goal is a tick** beside it, not "Goal reached, anything more is a bonus".
   - **The goals link says** "Set goals" or "Update goals", with no year.
