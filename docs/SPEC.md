@@ -179,6 +179,7 @@ Ideas from using the app. Not scheduled; add new ones here.
   - **Today and this month** on the front page (pages), in view while updating a page number. To confirm: Home, Books or both.
   - **A reached goal is a tick** beside it, not "Goal reached, anything more is a bonus".
   - **The goals link says** "Set goals" or "Update goals", with no year.
+  - **Filter by plan** (owner looked for it, 30 Dec): a section's plan list sorts Next 10, This year, One day but never says which is which. Buttons to show just one, with a count, or headings between them. The must list needs this to pick from.
 - **Insights for films next** (owner, 29 Dec): they've been tracked well. TV, games and music in 2028, once there's a year of stats. Watch out: many older film dates are when it was rated, not watched (see Lists below).
 - **The year's must list, in Goals** (owner, 29 Dec): beside "100 books", the particular ones I have to get to this year: 20 books, 10 shows, some films, games, albums. It gives the goals some meat.
   - Suggested, not yet agreed: it keeps its titles and ticks them off when finished that year, where Next 10 and This year only hold what's still waiting. Pick from This year first. It would be the first of the new Lists, linked by id.
