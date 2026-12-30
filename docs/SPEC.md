@@ -182,8 +182,10 @@ Ideas from using the app. Not scheduled; add new ones here.
   - **Filter by plan:** built (30 Dec): Next 10, This year, One day and No plan, each with a count, on every section's plan list.
 - **Insights for films next** (owner, 29 Dec): they've been tracked well. TV, games and music in 2028, once there's a year of stats. Watch out: many older film dates are when it was rated, not watched (see Lists below).
 - **The year's must list, in Goals** (owner, 29 Dec): beside "100 books", the particular ones I have to get to this year: 20 books, 10 shows, some films, games, albums. It gives the goals some meat.
-  - Suggested, not yet agreed: it keeps its titles and ticks them off when finished that year, where Next 10 and This year only hold what's still waiting. Pick from This year first. It would be the first of the new Lists, linked by id.
-  - To decide: how it sits with This year, so a title isn't kept in two places by hand; whether titles can be swapped during the year; what happens to the unfinished ones in December.
+  - **One list for everything** (owner, 30 Dec), books, films, shows, games and albums together. It keeps its titles and ticks them off when finished that year (rereads count); Next 10 and This year only hold what's still waiting.
+  - The owner is marking titles now with the note "2027 Must". Fill the list from those notes when it's built.
+  - It's the first of the new Lists, all one structure: a name and lines, each a hub title (by id) or plain text, with three switches: tick off, ranked, year. That covers must lists, best of, guides and reading lists. Suggested, mocked up 30 Dec, waiting on the owner's picks.
+  - Suggested: swap titles freely; in December the unfinished ones are offered to the next year, one at a time; guides start as typed lines.
 - **Again** (owner, 24 Dec): on any title I've finished, in all five sections, a tick that says I want to watch, read, play or listen to it again. Ticked titles show in their own spot on that section's page, with favourites and up next, not only behind a filter. The title stays Watched or Finished, with everything it had.
   - Doing it again adds one to its tally (seen 3 times); it isn't a separate record or list. The title shows the date and rating of the latest time. Earlier ones stay on its page.
   - To decide: whether finishing it clears the tick by itself; what shows when the latest time has no rating.
