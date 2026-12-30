@@ -441,6 +441,16 @@ for (const width of [390, 1280]) scenario(`insights: books ${width}`, async star
   ok((await insightOf(page, QUESTIONS[2]).innerText()).includes('1818'), 'the oldest'); const th = await insightOf(page, QUESTIONS[3]).innerText(); ok(!th.includes('Rare'), 'four books is too few for a theme'); ok(/run|are|look/.test(await insightOf(page, QUESTIONS[4]).locator('.take').innerText()), 'what I love'); ok(/14 of 20 read/.test(await insightOf(page, QUESTIONS[5]).innerText()), 'series against what is out');
   ok(await sideways(page) <= 0, 'still no sideways'); await shot(page, `insights-more-${width}`); eq(w.writes, [], 'reading the charts writes nothing');
 });
+for (const width of [390, 1280]) scenario(`plan buttons ${width}`, async start => {
+  const w = shelf(); const wait = w.db.entries.filter(e => e.status === 'To read' || e.status === 'Want').filter(e => !e.tier && w.db.works.find(x => x.row_id === e.work).kind === 'book'); wait[0].tier = 'This year'; wait[1].tier = 'This year'; wait[2].tier = 'One day';
+  const { page } = await start({ w, width, hash: '#/books' }); await page.waitForSelector('#results'); eq(await page.locator('.plans').count(), 0, 'only on the reading list'); await page.click('.chip:text-is("Reading list")');
+  const plans = () => text(page, '.plans .chip'), press = t => page.locator('.plans .chip', { hasText: t }).click(), n = async () => (await text(page, '#results h2'))[0];
+  const total = wait.length + 1; eq(await plans(), [`Everything ${total}`, 'Next 10 1', 'This year 2', 'One day 1', `No plan ${total - 4}`], 'each with its count');
+  await press('This year'); eq(await n(), 'This year 2', 'named'); eq(await page.locator('#results .posters li').count(), 2, 'just those'); eq(await page.locator('.plans [aria-pressed=true]').innerText(), 'This year 2', 'pressed'); ok(await page.evaluate(() => document.activeElement.dataset.f === 'planThis year'), 'focus stays');
+  await page.click('.chip:text-is("List")'); eq(await page.locator('#results .blist li').count(), 2, 'as a list'); await shot(page, `plans-${width}`); await page.fill('.search input', 'zzzz'); eq((await plans())[2], 'This year 0', 'counts follow the search'); await page.fill('.search input', '');
+  await press('No plan'); eq(await n(), `No plan ${total - 4}`, 'no plan'); await page.click('.chip:text-is("Owned")'); eq(await page.locator('.plans').count(), 0, 'gone elsewhere'); await page.click('.chip:text-is("Reading list")'); eq(await n(), `Reading list ${total}`, 'back to all');
+  await page.goto(base + '#/tv'); await page.click('.chip:text-is("Watchlist")'); await press('One day'); ok((await page.locator('#results').innerText()).includes('Nothing here is set to One day. Open a show'), 'empty says so'); ok(await sideways(page) <= 0, 'no sideways'); eq(w.writes, [], 'writes nothing');
+});
 scenario('insights: too little to say', async start => {
   const { page } = await start({ hash: '#/books/insights' }); await page.waitForSelector('.ins'); eq(await text(page, '.ins h2'), QUESTIONS.slice(0, 2), 'the rest stay hidden'); await page.goto(base + '#/films/insights'); await page.waitForSelector('#results'); eq(await text(page, 'h1'), ['Films'], 'no charts for films yet');
 });

@@ -119,6 +119,7 @@ main:focus{outline:none}
 .search:focus-within{outline:2px solid var(--accent)}
 .search input{flex:1;min-width:0;height:44px;background:none;border:0;color:var(--fg);font-size:16px;outline:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.plans{margin-bottom:18px}.plans small{font-size:13px;font-weight:400;color:var(--muted)}
 .chip{min-height:44px;min-width:52px;padding:0 16px;border-radius:22px;border:1px solid var(--btnline);background:none;color:var(--fg);font-size:14px;font-weight:500;cursor:pointer}
 .chip:hover{background:var(--field)}
 .chip[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
@@ -1049,7 +1050,7 @@ function answers(kind, k) {
 }
 
 /* ---------- a section's page ---------- */
-const newUi = () => ({ q: '', filter: 'All', sort: {}, list: false, shown: 24, page: {}, pct: {}, notYet: new Set(), rating: {}, logMsg: null, edit: null, form: null, logShown: 8, open: {}, nowAll: false, add: null, match: null });
+const newUi = () => ({ q: '', filter: 'All', plan: null, sort: {}, list: false, shown: 24, page: {}, pct: {}, notYet: new Set(), rating: {}, logMsg: null, edit: null, form: null, logShown: 8, open: {}, nowAll: false, add: null, match: null });
 let ui = newUi(), uis = {};                                     // each section keeps its own search, filter and view
 const titleHref = w => `#/${SEC[w.kind].path}/${w.id}`;
 const titleLink = (w, cls, text) => h('a', { class: cls, href: titleHref(w) }, text || w.title);
@@ -1153,15 +1154,17 @@ function posters(s, list, numbered) {
     h('span', { class: 'pt' }, e.w.title), h('span', { class: 'ps' }, numbered ? KIND[s.kind].next(e) || '' : [e.rating != null ? `${Number(e.rating)}/${s.scale}` : e.status, timesText(s, e)].filter(Boolean).join(' · '))))));
 }
 const listRows = (s, list) => h('ul', { class: 'blist' }, list.map(e => h('li', null, h('span', { class: 'bt' }, titleLink(e.w), timesText(s, e) && h('small', null, ' ' + timesText(s, e))), h('span', { class: 'ba' }, KIND[s.kind].who(e) || ''), h('span', { class: 'br' }, scoreText(e.rating, s.kind) || e.status), h('span', { class: 'bf' }, e.last ? niceDate(e.last) : ''))));
+const PLANS = { 'Next 10': e => e.tier === 'Next 10', 'This year': e => e.tier === 'This year', 'One day': e => e.tier === 'One day', 'No plan': e => !e.tier };
 /* Search, a filter or a sort redraws only this part, so typing is never interrupted. */
 function results(s) {
-  const K = KIND[s.kind], all = pick(s, factsOf(s)), shown = all.slice(0, ui.shown), show = l => (ui.list ? listRows : posters)(s, l), groups = [];
+  const K = KIND[s.kind], found = pick(s, factsOf(s)), onPlan = ui.filter === K.plan, all = onPlan && ui.plan ? found.filter(PLANS[ui.plan]) : found, shown = all.slice(0, ui.shown), show = l => (ui.list ? listRows : posters)(s, l), groups = [];
   if (ui.filter === 'Series') for (const e of shown) { const g = groups[groups.length - 1]; if (g && cleanText(g.name) === cleanText(e.w.series)) g.list.push(e); else groups.push({ name: e.w.series, list: [e] }); }
   const refresh = fn => () => { fn(); drawResults(s); };
-  return [h('div', { class: 'headrow' }, h('h2', null, ui.q.trim() ? 'Found' : ui.filter === 'All' ? 'All ' + K.many : ui.filter, ' ', h('small', { role: 'status' }, n0(all.length))),
+  return [h('div', { class: 'headrow' }, h('h2', null, ui.q.trim() ? 'Found' : ui.filter === 'All' ? 'All ' + K.many : onPlan && ui.plan || ui.filter, ' ', h('small', { role: 'status' }, n0(all.length))),
     h('div', { class: 'viewby' }, ui.filter !== 'Series' && h('label', null, 'Sort ', (() => { const box = h('select', { 'data-f': 'sort', onchange: ev => { ui.sort[ui.filter] = ev.target.value; ui.shown = 24; drawResults(s); } }, Object.entries(SORTS).filter(([k]) => (k !== 'plan' || ui.filter === K.plan) && (k !== 'year' || s.kind !== 'book')).map(([k, t]) => h('option', { value: k }, t || K.last))); box.value = sortNow(s); return box; })()),
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Show as' }, [[false, 'Posters'], [true, 'List']].map(([v, t]) => h('button', { class: 'chip', 'data-f': 'view' + t, 'aria-pressed': String(ui.list === v), onclick: refresh(() => { ui.list = v; }) }, t))))),
-    !all.length ? h('p', { class: 'quiet' }, ui.q.trim() ? `Nothing here matches “${ui.q.trim()}”${ui.filter === 'All' ? '' : ' in ' + ui.filter}. ` : 'Nothing here yet. ', h('a', { href: `#/${s.path}/add`, onclick: () => { if (!ui.add) ui.add = newAdd(); if (!ui.add.pick && ui.q.trim()) Object.assign(ui.add, { q: ui.q.trim(), results: null, msg: '' }); } }, 'Add ' + aOne(s))) : groups.length ? groups.map(g => h('div', { class: 'group' }, h('h3', null, g.name), show(g.list))) : show(shown),
+    onPlan && h('div', { class: 'chips plans', role: 'group', 'aria-label': 'Plan' }, [null, ...Object.keys(PLANS)].map(t => h('button', { class: 'chip', 'data-f': 'plan' + (t || 'All'), 'aria-pressed': String(ui.plan === t), onclick: refresh(() => { ui.plan = t; ui.shown = 24; }) }, t || 'Everything', ' ', h('small', null, n0(t ? found.filter(PLANS[t]).length : found.length))))),
+    !all.length && found.length ? h('p', { class: 'quiet' }, ui.plan === 'No plan' ? 'Everything here has a plan.' : `Nothing here is set to ${ui.plan}. Open ${K.one === 'album' ? 'an' : 'a'} ${K.one} and set its plan.`) : !all.length ? h('p', { class: 'quiet' }, ui.q.trim() ? `Nothing here matches “${ui.q.trim()}”${ui.filter === 'All' ? '' : ' in ' + ui.filter}. ` : 'Nothing here yet. ', h('a', { href: `#/${s.path}/add`, onclick: () => { if (!ui.add) ui.add = newAdd(); if (!ui.add.pick && ui.q.trim()) Object.assign(ui.add, { q: ui.q.trim(), results: null, msg: '' }); } }, 'Add ' + aOne(s))) : groups.length ? groups.map(g => h('div', { class: 'group' }, h('h3', null, g.name), show(g.list))) : show(shown),
     all.length > shown.length && h('div', { class: 'showmore' }, h('span', { class: 'quiet' }, `Showing ${n0(shown.length)} of ${n0(all.length)}`), h('button', { class: 'btn', 'data-f': 'more', onclick: refresh(() => { ui.shown += 24; }) }, 'Show more'))].flat().filter(Boolean);
 }
 function drawResults(s) {
@@ -1179,7 +1182,7 @@ function sectionPage(s) {
   const block = (title, body) => h('section', { class: 'block', 'aria-label': title }, h('h2', null, title), body);
   return [head, notice(),
     h('div', { class: 'tools' }, h('label', { class: 'search' }, magnifier(), h('input', { type: 'search', 'data-f': 'q', 'aria-label': 'Search ' + K.search, placeholder: 'Search ' + K.search, value: ui.q, oninput: ev => { ui.q = ev.target.value; ui.shown = 24; drawResults(s); } })),
-      h('div', { class: 'chips', role: 'group', 'aria-label': 'Show' }, filters.map(f => h('button', { class: 'chip', 'data-f': 'filter' + f, 'aria-pressed': String(ui.filter === f), onclick: () => { ui.filter = f; ui.shown = 24; draw(); } }, f))),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Show' }, filters.map(f => h('button', { class: 'chip', 'data-f': 'filter' + f, 'aria-pressed': String(ui.filter === f), onclick: () => { ui.filter = f; ui.plan = null; ui.shown = 24; draw(); } }, f))),
       h('a', { class: 'btn', href: `#/${s.path}/add` }, 'Add ' + aOne(s))),
     h('div', { id: 'secTop', hidden: !!ui.q.trim() || ui.filter !== 'All' }, s.kind === 'book' ? [todayLine(), readingNow()] : K.doing && onTheGo(s),
       soon.length ? block('Coming up', h('ul', { class: 'recent' }, soon.map(e => { const n = daysAway(e.w.next_air); return h('li', null, h('span', { class: 'd' }, niceDate(e.w.next_air)), titleLink(e.w), h('span', { class: 'who' }, 'Next episode or season'), h('span', { class: 'score' }, n <= 0 ? 'today' : n === 1 ? 'tomorrow' : n + ' days')); }))) : null,
