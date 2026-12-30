@@ -81,7 +81,7 @@ Where a title is in its life (coming soon, out, where to find it) is the release
 ## 4. Screens
 Every page is mocked up on the "Entertainment Hub sketches" canvas.
 - **Home:** a summary across all five. A fixed top (what I'm in the middle of, what's coming up this week), then three modules picked fresh each day from a pool (last finished, next up, on this day, a gem from the collection, a soundtrack pairing and more).
-- **Section pages:** one flat layout for all five, no tab menu inside. Header (colour, date, emblem), one toolbar (search, filters, Add), the watchlist or next up, recently finished, then everything (about 24, Show more). Posters by default, List for reading through words.
+- **Section pages:** (changed 31 Dec: each has tabs, see the January update in section 11.) First built as one flat layout for all five, no tab menu inside. Header (colour, date, emblem), one toolbar (search, filters, Add), the watchlist or next up, recently finished, then everything (about 24, Show more). Posters by default, List for reading through words.
 - **Books, Reading now:** every current book on one compact line: ring with %, title, author, series position, page X of Y, pages to go, average a day, approximate finish, 14 days of bars, and an On page box with Log.
 - **Logging pages:** type the page reached and tap Log. A lower page corrects the last entry, or just moves the page when it goes back further; never negative pages. The last page offers Finished with a rating. Average a day and finish date follow Our Library's rule (pages reached over days since started, last 14 days for a longer read).
 - **Saving:** every change goes through `hub.save` (`supabase/07-save.sql`): all or nothing, refused if the value changed on another device, with Undo.
@@ -165,8 +165,9 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 
 ## 11. Improvements for later
 Ideas from using the app. Not scheduled; add new ones here.
-- **The January update: layout and title pages** (owner, 30 Dec; mocked up 30 Dec, waiting on the owner's OK before building). It takes in the graph, strip, must list and Lists items below, and other small saved changes where they fit.
+- **The January update: layout and title pages** (owner, 30 Dec; mocked up and approved 30 Dec; part 1, everything in this item but the year's list, the graph, the strip and the blurb, is built). It takes in the graph, strip, must list and Lists items below, and other small saved changes where they fit.
   - **Each section gets tabs: Home, Library, Lists, Goals, Insights.** Home is where you land: on the go, Next 10, recently finished, that section's part of the year's list. Library is searching and filtering. The reading list (with the plan buttons) and Series move to Lists.
+  - Films and Music have nothing half finished, so their Home leads with Recently Watched and Recently Played. The owner may prefer Recently Bought in Music; that needs a bought date on copies. Film, TV, music and game Insights stay hidden until there's something to show.
   - **The hub's Home has the summary** of Goals and the year's list. Seeing it all and editing happen inside each section.
   - "2027 Must" is called **2027 Shortlist**. TV's goal counts **seasons** (about 20), so shows still running count.
   - **Title pages, all sections: capitals in headings and labels.** Marking something finished asks for the day, today by default, or not sure (no date).
