@@ -165,6 +165,25 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 
 ## 11. Improvements for later
 Ideas from using the app. Not scheduled; add new ones here.
+- **After the first weeks of real use** (owner, 29 Dec; one bigger update, early January, once more notes are in):
+  - **"How much have I been reading?" gets redrawn**, closer to Our Library's "Pages per day": 7 days, 30 days, 90 days, 12 months (no "This year"). This year in green, with the same days last year faint behind in blue or purple. A labelled scale up the side and dates along the bottom. Pages and Books stay as two views.
+    - The problem now: bars change from days to weeks to months, and only hovering says so. Mock up first and go through it with the owner.
+    - "Last year" means 2026 behind 2027; 2025 doesn't matter. So the long view is the calendar year, January to December, filling up over 2026.
+    - It's mostly for seeing whether they're keeping up. 100 pages a day is the aim, 50 a good middle, more is a bonus. **Never right or wrong:** green for any pages, purple from 50, pink from 100. Not too much colour overall.
+    - Every bar reads as pages a day (a week's bar is its average), so 50 and 100 mean the same in each view.
+    - A second chart for Insights: every day as a thin bar, like a cricketer's career scores, with the average, fifties and hundreds. The whole career is plain green; picking one year shows it in the three colours, with that year's own figures (owner, 29 Dec).
+    - Mock-ups made 29 Dec, waiting on the owner's picks.
+    - Picked so far: the front strip as mocked (today; this month with pages a day; books with a tick once reached; days in a row; Update goals), and the small bars beside a book in the three colours. The main graph: three colours, 2026 as a grey line (its 7-day average), seen on 30 days. 90 days in days, the year in weeks.
+    - **Each has its own job and place** (owner, 29 Dec): the strip at the front, a glance while logging (Home and Books); the main graph first in Books Insights, the general picture; the career chart further down Insights, the long look back.
+    - Taken as defaults, not yet confirmed: the strip on both pages, those bar sizes, and the career's white line as form (average of the last 30 days).
+  - **Today and this month** on the front page (pages), in view while updating a page number. To confirm: Home, Books or both.
+  - **A reached goal is a tick** beside it, not "Goal reached, anything more is a bonus".
+  - **The goals link says** "Set goals" or "Update goals", with no year.
+  - **Filter by plan:** built (30 Dec): Next 10, This year, One day and No plan, each with a count, on every section's plan list.
+- **Insights for films next** (owner, 29 Dec): they've been tracked well. TV, games and music in 2028, once there's a year of stats. Watch out: many older film dates are when it was rated, not watched (see Lists below).
+- **The year's must list, in Goals** (owner, 29 Dec): beside "100 books", the particular ones I have to get to this year: 20 books, 10 shows, some films, games, albums. It gives the goals some meat.
+  - Suggested, not yet agreed: it keeps its titles and ticks them off when finished that year, where Next 10 and This year only hold what's still waiting. Pick from This year first. It would be the first of the new Lists, linked by id.
+  - To decide: how it sits with This year, so a title isn't kept in two places by hand; whether titles can be swapped during the year; what happens to the unfinished ones in December.
 - **Again** (owner, 24 Dec): on any title I've finished, in all five sections, a tick that says I want to watch, read, play or listen to it again. Ticked titles show in their own spot on that section's page, with favourites and up next, not only behind a filter. The title stays Watched or Finished, with everything it had.
   - Doing it again adds one to its tally (seen 3 times); it isn't a separate record or list. The title shows the date and rating of the latest time. Earlier ones stay on its page.
   - To decide: whether finishing it clears the tick by itself; what shows when the latest time has no rating.
