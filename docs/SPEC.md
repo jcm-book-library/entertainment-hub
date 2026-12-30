@@ -165,6 +165,14 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 
 ## 11. Improvements for later
 Ideas from using the app. Not scheduled; add new ones here.
+- **The January update: layout and title pages** (owner, 30 Dec; mock up before building). It takes in the graph, strip, must list and Lists items below, and other small saved changes where they fit.
+  - **Each section gets tabs: Home, Library, Lists, Goals, Insights.** Home is where you land: on the go, Next 10, recently finished, that section's part of the year's list. Library is searching and filtering. The reading list (with the plan buttons) and Series move to Lists.
+  - **The hub's Home has the summary** of Goals and the year's list. Seeing it all and editing happen inside each section.
+  - The owner wants another name for "2027 Must". TV gets a goal (about 8 series; seasons or whole shows to be confirmed).
+  - **Title pages, all sections: capitals in headings and labels.** Marking something finished asks for the day, today by default (found with a film watched months ago).
+  - "Your book": Recommended By, then Reason (was Why), then Notes. Book copies: Kobo, Download (was PDF), Physical, Subscription. A Favourite filter.
+  - "About this": essentials first with the synopsis, a break, then the rest, in every section. Book: Title, Author, Pages, Synopsis; then Year, Form, Type, Genre, Publisher, Series, Number In Series, ISBN, Award Winner. The other sections' orders were proposed in chat, to be confirmed.
+  - "Details from the web": "Details sourced from ..." in place of the sentence; buttons "Refresh Information" and "Incorrect? Try Again".
 - **After the first weeks of real use** (owner, 29 Dec; one bigger update, early January, once more notes are in):
   - **"How much have I been reading?" gets redrawn**, closer to Our Library's "Pages per day": 7 days, 30 days, 90 days, 12 months (no "This year"). This year in green, with the same days last year faint behind in blue or purple. A labelled scale up the side and dates along the bottom. Pages and Books stay as two views.
     - The problem now: bars change from days to weeks to months, and only hovering says so. Mock up first and go through it with the owner.
