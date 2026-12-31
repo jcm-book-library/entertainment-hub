@@ -160,7 +160,7 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 6. **Goals and Insights, books first:** built (27 Dec). Goals for books, films, albums and games; the daily target, the coloured days, the reading streak and Insights for books. Other sections' Insights come as their logs fill; TV's goal (in hours) comes with TV's.
 7. **The switch:** built (28 Dec), run by the owner with `docs/SETUP-SWITCH.md`. `10-switch.sql` shows a preview, then `hub.catch_up(true)` brings over what Our Library has gained since 21 Dec, once. The whole log comes afresh; pages tried out in the hub on Our Library's books are cleared; for books changed there since, its status, page, dates, rating and plan win, and hub edits to other details stay. From then on reading is logged in the hub only. After a week, **move the domain** (section 9).
 8. **Phone quick screen**, then **Calibre covers**, then Lists (section 11).
-9. **After the move:** the disc and vinyl stocktake with barcode scanning, the gigs back catalogue from setlist.fm, Lego.
+9. **After the move:** the disc and vinyl stocktake with barcode scanning (section 11), the gigs back catalogue from setlist.fm, Lego.
 10. **Family**, no sooner than six months.
 
 ## 11. Improvements for later
@@ -208,6 +208,11 @@ Ideas from using the app. Not scheduled; add new ones here.
   - Those who do join, with their own sign-in, can recommend to each other, and can look at what's been recommended to them any time.
   - The full layout may be too much for some of them: a simpler way in, or only the sections they want.
   - To decide: how the message goes out; whether it waits for my OK before sending; whether they can answer ("seen it", "loved it"). Names and contact details live in the database only, never in this repo.
+- **How To Watch: built 31 Dec** (`12-watch.sql`), films and TV. How I Watched is Plex, Streaming (then its service), Cinema, Plane, Physical or FTA. A title not finished yet has How To Watch: as many ways as apply, filled in when it's logged, and a filter on the Watchlist. Owned Copies shows once Physical is ticked or a copy is owned; owning a disc ticks Physical. **Next:** TMDB lists what each service has in Australia (from JustWatch, to be credited); show it as a suggestion to tap, never saved by itself.
+- **The stocktake** (owner, 31 Dec; after the move to Ballarat, before the discs go on display, are sold or go into storage): scan every barcode, and Owned Copies fills itself in. **The scan is the final word on what's owned.**
+  - A copy already there isn't added twice: the scan gives it its barcode, format and the day it was seen. A title not in the hub yet is added.
+  - A barcode nothing recognises, or a box set, is put aside to sort out by hand. It never guesses.
+  - Copies the scan didn't find are listed at the end, to remove or keep. Nothing is removed by itself.
 - **Where it is** (owner, 27 Dec; before or with the stocktake in step 9): each physical copy, in every section, says **On shelf** or **Boxed**. Boxed adds a box number and a place, like "Box 4, spare room cupboard".
   - It belongs to the copy (`hub.copies`), not the title, and shows only on physical ones. Needs new columns, so one Supabase step for the owner.
   - Worth having with it: pick a box already used rather than typing it again; move a whole box to a new place in one go; see everything in a box; search "Box 4".

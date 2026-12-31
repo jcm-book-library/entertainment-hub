@@ -11,7 +11,9 @@ Last rewritten: 31 Dec 2026. **Rewrite this file at the end of each session; don
 Three parts, each its own PR:
 1. **Tabs, title pages, the day it was finished: live.** TV's goal counts seasons.
 2. **Reading graph, career chart, front strip: live.**
-3. **2027 Shortlist, Lists, Bought On, album blurbs: built.** The owner's steps: `docs/SETUP-LISTS.md` (paste `lookup`, then `11-lists.sql`). The app works without them, minus the new parts.
+3. **2027 Shortlist, Lists, Bought On, album blurbs: live.** `11-lists.sql` is run (57 titles on the Shortlist).
+
+**How To Watch and streaming services: built**, films and TV. The owner's step: `docs/SETUP-WATCH.md` (`12-watch.sql`). Without it, `state.watch` is false.
 
 ## Decisions the owner has made
 - The app's Download (SPEC section 8) is the ongoing backup; the Drive archive sheets are frozen.
@@ -19,10 +21,11 @@ Three parts, each its own PR:
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads.
 
 ## Next steps
-1. Ask how part 3 went: is the Shortlist right, do blurbs arrive (Wikipedia was only tested with a stand-in), are the old Our Library lists' books right?
-2. A week after the switch, move `ourlibrary.au` here (SPEC section 9). Only the owner uses Our Library.
-3. The phone quick screen (artboard Phone).
-4. Calibre covers: needs the owner's Mac on and connected.
+1. Ask: do album blurbs arrive (Wikipedia was only tested with a stand-in), and are the old Our Library lists' books right?
+2. Suggest services from TMDB under How To Watch (SPEC section 11).
+3. About 4 Jan, move `ourlibrary.au` here (SPEC section 9). Only the owner uses Our Library.
+4. The phone quick screen (artboard Phone).
+5. Calibre covers: needs the owner's Mac on. After the move: the barcode stocktake.
 Then: "again", recommendations, "What changed this week", where a copy is kept (shelf or box).
 
 ## Gotchas
@@ -49,7 +52,7 @@ Then: "again", recommendations, "What changed this week", where a copy is kept (
 - Lego as a sixth section (not in the schema yet); shared kit with the Life Hub (SPEC section 12). Ideas for later: section 11.
 
 ## Files that matter
-- `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–11`: schema to lists. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.
+- `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–12`: schema to how to watch. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.
 
 ## Start the next session with
 > Repo: entertainment-hub. Task: the next step in HANDOVER. Size: medium. Read CLAUDE.md and HANDOVER.md first, tell me in 5 lines where things stand, and wait for my OK before anything big.

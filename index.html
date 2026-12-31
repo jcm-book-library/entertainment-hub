@@ -128,6 +128,7 @@ main:focus{outline:none}
 .search:focus-within{outline:2px solid var(--accent)}
 .search input{flex:1;min-width:0;height:44px;background:none;border:0;color:var(--fg);font-size:16px;outline:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.services{padding:12px 0 0;display:flex;flex-direction:column;gap:10px}.services form.askrow{max-width:320px;flex-flow:row nowrap}.services .askrow input{flex:1;min-width:0;height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font-size:16px;padding:0 12px}
 .plans{margin-bottom:18px}.plans small{font-size:13px;font-weight:400;color:var(--muted)}
 .chip{min-height:44px;min-width:52px;padding:0 16px;border-radius:22px;border:1px solid var(--btnline);background:none;color:var(--fg);font-size:14px;font-weight:500;cursor:pointer}
 .chip:hover{background:var(--field)}
@@ -561,11 +562,14 @@ async function pool(items, width, fn) {
 const state = { data: null, raw: null, lib: null, libLoading: null, fullLoading: null, saves: 0, error: '', loading: null, at: 0, run: 0, saved: null };
 const WORK_COLS = 'row_id,id,kind,title,creators,year,release_date,next_air,pages,hours_main,hours_complete,cover,where_to_find,series,series_num,genre,tmdb,imdb,igdb,mbid,ol_work';
 const ENTRY_COLS = 'row_id,work,status,tier,tier_order,stage,rating,hooked,cant_find,added,favourite';
+/* Columns that arrive with supabase/12-watch.sql: asked for, and done without if it hasn't been run. */
+const newer = (table, cols, more) => sb.all(table, `select=${cols},${more}`).catch(x => { if (x.code !== '42703') throw x; state.watch = false; return sb.all(table, 'select=' + cols); });
 async function fetchHome() {
+  state.watch = true;
   const from = iso(plusDays(0)), to = iso(plusDays(7));
   const [works, entries, open, done, dates, last] = await Promise.all([
     sb.all('works', 'select=' + WORK_COLS),
-    sb.all('entries', 'select=' + ENTRY_COLS),
+    newer('entries', ENTRY_COLS, 'watch_on'),
     sb.all('reads', 'select=row_id,entry,status,started,current,season,hours&status=eq.Reading'),
     sb.api('reads?select=row_id,entry,finished,rating,season&status=eq.Finished&finished=not.is.null&order=finished.desc,row_id.desc&limit=40'),
     sb.all('release_dates', `select=row_id,work,kind,date&date=gte.${from}&date=lte.${to}`),
@@ -772,7 +776,7 @@ function save(build, said, after, isUndo, back = {}) {
       if (e.code === 'signin') { signedOut('You\'ve been signed out. Sign in again to carry on.'); return; }
       toast(e.code === 'PT409' ? 'That has changed since you opened it, so nothing was saved. Here\'s the latest.'
         : e.code === '23505' ? 'Something else was saved at the same moment, so this wasn\'t. Try again.'
-        : e.code === '42703' ? 'This part isn\'t switched on yet. In Supabase, open the SQL Editor and run 11-lists.sql.'
+        : e.code === '42703' ? 'This part isn\'t switched on yet. In Supabase, open the SQL Editor and run 12-watch.sql.'
         : e.code === 'PGRST202' ? 'Saving isn\'t switched on yet. In Supabase, open the SQL Editor and run 07-save.sql.'
         : e.code === 'offline' ? 'Couldn\'t reach Supabase, so that may not have saved. Check the page below before trying again.'
         : 'Not saved. ' + (e.message || 'Something went wrong.'));
@@ -896,10 +900,10 @@ function setStatus(e, status, rating, date) {
     if (status !== 'Want' && row.stage) ent.stage = null;
     if (rating != null) ent.rating = rating;
     ops.push(upd('entries', row, ent));
-    if (status === s.now) ops.push(r ? upd('reads', r, { status: 'Reading' }) : ins('reads', { entry: e.row_id, status: 'Reading', started: t, ...(kind === 'tv' ? { season: nextSeason(e) } : kind === 'game' ? { platform: lastConsole(e) } : {}) }));
+    if (status === s.now) ops.push(r ? upd('reads', r, { status: 'Reading' }) : ins('reads', { entry: e.row_id, status: 'Reading', started: t, ...(kind === 'tv' ? { season: nextSeason(e), ...watched(e) } : kind === 'game' ? { platform: lastConsole(e) } : {}) }));
     else if (status === KIND[kind].done) {
       const set = { status: 'Finished', finished: end, ...(kind === 'book' && of ? { current: of } : {}), ...(rating != null ? { rating } : {}) };
-      if (r) ops.push(upd('reads', r, set)); else if (kind !== 'tv' || !readsOf(e).length) ops.push(ins('reads', { entry: e.row_id, ...set }));   // a show can be finished with its seasons already logged
+      if (r) ops.push(upd('reads', r, set)); else if (kind !== 'tv' || !readsOf(e).length) ops.push(ins('reads', { entry: e.row_id, ...set, ...watched(e) }));   // a show can be finished with its seasons already logged
     } else if (r) ops.push(upd('reads', r, status === 'DNF' ? { status, finished: end } : { status: 'Paused' }));
     else if (status === 'DNF' && kind === 'film') ops.push(ins('reads', { entry: e.row_id, status, finished: end }));
     return ops.filter(o => o.op !== 'update' || Object.keys(o.set).some(k => o.set[k] !== o.was[k]));
@@ -928,7 +932,7 @@ function logTime(e, f) {
     if (row.tier) Object.assign(ent, { tier: null, tier_order: null });
     if (row.stage) ent.stage = null;
     if (f.rating != null && num(row.rating) !== f.rating && (!last || !last.finished || (f.date && f.date >= last.finished))) ent.rating = f.rating;   // my rating is the latest viewing's
-    return [ins('reads', { entry: e.row_id, status: 'Finished', finished: f.date || null, how: f.how, rating: f.rating }), ...(Object.keys(ent).length ? [upd('entries', row, ent)] : [])];
+    return [ins('reads', { entry: e.row_id, status: 'Finished', finished: f.date || null, how: f.how, ...(f.service ? { service: f.service } : {}), rating: f.rating }), ...(Object.keys(ent).length ? [upd('entries', row, ent)] : [])];
   }, `${e.w.title}: ${e.w.kind === 'film' ? 'viewing' : 'listen'} logged.`, () => { ui.form = null; });
 }
 /* The end of a season: on to the next, a pause, or the end of the show. */
@@ -938,8 +942,8 @@ function finishSeason(e, f, then) {
   if ((f.msg = dayWrong(f.date, onOrPaused(e)))) { draw(); return; }
   return save(() => {
     const r = onOrPaused(e), row = rowById('entries', e.row_id); if (!r) throw fail('There\'s no season on the go.');
-    const ops = [upd('reads', r, { status: 'Finished', finished: f.date || null, close: f.close, ...(score != null ? { rating: score } : {}) })];
-    if (then === 'Watching') ops.push(ins('reads', { entry: e.row_id, status: 'Reading', started: today(), season: r.season != null ? r.season + 1 : null }));
+    const ops = [upd('reads', r, { status: 'Finished', finished: f.date || null, close: f.close, ...(score != null ? { rating: score } : {}) }), ...((r.how || null) !== f.how || (r.service || null) !== f.service ? [put_('reads', r, { how: f.how, ...(state.watch ? { service: f.service } : {}) })] : [])];
+    if (then === 'Watching') ops.push(ins('reads', { entry: e.row_id, status: 'Reading', started: today(), season: r.season != null ? r.season + 1 : null, ...howSet(f) }));
     if (row.status !== then) ops.push(upd('entries', row, { status: then }));
     return ops;
   }, `${e.w.title}: ${seasonName(f.season)} finished.`, () => { ui.form = null; });
@@ -994,7 +998,7 @@ const saveField = (e, f, value, was) => save(() => {
 
 /* ---------- loading a section, then a title ---------- */
 async function fetchLib() {
-  const [reads, copies, log, goals, lists, list_items, old] = await Promise.all([sb.all('reads', 'select=row_id,entry,status,started,finished,rating,current,season,close,how,platform,completionist,hours,legacy_id'), sb.all('copies'),
+  const [reads, copies, log, goals, lists, list_items, old] = await Promise.all([newer('reads', 'row_id,entry,status,started,finished,rating,current,season,close,how,platform,completionist,hours,legacy_id', 'service'), sb.all('copies'),
     sb.all('log', 'select=' + LOG_COLS), sb.all('goals', 'select=row_id,kind,year,target,unit'), sb.all('lists'), sb.all('list_items'), sb.all('settings', 'select=row_id,key,value&key=in.(streakStartDate,streakMinPages,yearBookGoal,switched)')]);
   return { reads, copies, log, goals, lists, list_items, old: Object.fromEntries(old.map(x => [x.key, x.value])), tags: [], work_tags: [], series: [], credits: [], people: [], full: new Set(), charts: false };
 }
@@ -1071,12 +1075,12 @@ const KIND = {
     who: e => e.w.creators, next: e => e.w.creators, insights: s => bookInsights(s) },
   film: { done: 'Watched', one: 'film', time: 'viewing', many: 'films', search: 'films, directors or genres', recent: 'Recently Watched', last: 'Last Watched', times: 'My Viewings', plan: 'Watchlist',
     filters: { All: null, Watched: e => has(e, 'Watched'), Watchlist: e => e.status === 'Watchlist', Owned: e => e.owned, Favourites: e => e.favourite, 'Can\'t Find It': e => e.cant_find },
-    who: e => byEach([e.w.creators, e.w.year]), next: e => e.cant_find ? 'Can\'t find it' : e.w.where_to_find || e.w.year, readWho: r => r.how,
-    formats: ['DVD', 'Blu-ray', '4K', 'Digital'], how: ['Plex', 'Streaming', 'Cinema', 'Plane', 'Disc'] },
+    who: e => byEach([e.w.creators, e.w.year]), next: e => e.cant_find ? 'Can\'t find it' : watchText(e.watch_on) || e.w.where_to_find || e.w.year, readWho: r => r.service || r.how,
+    formats: ['DVD', 'Blu-ray', '4K', 'Digital'], how: ['Plex', 'Streaming', 'Cinema', 'Plane', 'Physical', 'FTA'] },
   tv: { done: 'Finished', one: 'show', time: 'season', many: 'shows', search: 'shows or genres', recent: 'Recently Finished', last: 'Last Finished', times: 'Seasons', plan: 'Watchlist', doing: 'Watching',
     filters: { All: null, Watching: e => e.status === 'Watching', Watchlist: e => e.status === 'Watchlist', Finished: e => e.status === 'Finished', Owned: e => e.owned, Favourites: e => e.favourite },
-    who: e => byEach([e.w.year, e.w.genre]), next: e => e.cant_find ? 'Can\'t find it' : e.w.where_to_find || e.w.year, readWho: r => byEach([r.season != null && 'Season ' + r.season, r.how]),
-    formats: ['DVD', 'Blu-ray', '4K', 'Digital'], how: ['Plex', 'Streaming', 'Disc'] },
+    who: e => byEach([e.w.year, e.w.genre]), next: e => e.cant_find ? 'Can\'t find it' : watchText(e.watch_on) || e.w.where_to_find || e.w.year, readWho: r => byEach([r.season != null && 'Season ' + r.season, r.service || r.how]),
+    formats: ['DVD', 'Blu-ray', '4K', 'Digital'], how: ['Plex', 'Streaming', 'Plane', 'Physical', 'FTA'] },
   album: { done: 'Listened', one: 'album', time: 'listen', many: 'albums', search: 'albums, artists or genres', recent: 'Recently Played', last: 'Last Played', times: 'Each Listen', plan: 'Queue',
     filters: { All: null, Queue: e => e.status === 'To listen', Listened: e => has(e, 'Listened'), Want: e => e.status === 'Want' || e.wanted, Owned: e => e.owned, Vinyl: e => e.vinyl, Favourites: e => e.favourite, Soundtracks: e => /soundtrack|score/i.test(e.w.genre || '') },
     who: e => e.w.creators, next: e => e.w.creators, readWho: r => r.how,
@@ -1093,11 +1097,52 @@ function answers(kind, k) {
   return [...base, ...[...n].sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0])];
 }
 
+/* ---------- where I watch (supabase/12-watch.sql) ----------
+   A way, and for Streaming its service. A viewing has one of each (how, service); How To Watch is a list (watch_on) of ways and services together. */
+const WAYS = ['Plex', 'Streaming', 'Cinema', 'Plane', 'Physical', 'FTA'], SERVICES = ['Netflix', 'HBO Max', 'Stan', 'Apple TV', 'Disney+', 'Prime', 'BINGE', 'Paramount+', 'ABC iView', 'SBS On Demand', 'Tubi'];
+const screen = e => ['film', 'tv'].includes(e.w.kind), notDone = e => !['Watched', 'Finished', 'DNF'].includes(e.status), servicesIn = l => (l || []).filter(x => !WAYS.includes(x));
+const watchText = l => !l || !l.length ? '' : [...WAYS.filter(x => l.includes(x) && (x !== 'Streaming' || !servicesIn(l).length)), ...servicesIn(l)].join(', ');
+const onDisc = c => !c.wanted && !/digital|subscription|streaming/i.test(c.format || '');
+/* What's ticked for a title: my picks, and Physical if I own a disc. */
+const waysOf = e => [...new Set([...((rowById('entries', e.row_id) || e).watch_on || []), ...(rowsOf('copies').some(c => c.entry === e.row_id && onDisc(c)) ? ['Physical'] : [])])];
+/* When there's only one way to watch it, that's how it was watched. */
+function watched(e) {
+  const l = screen(e) && notDone(e) ? waysOf(e) : [], x = l.length === 1 && l[0]; return !x ? {} : WAYS.includes(x) ? { how: x } : { how: 'Streaming', service: x };
+}
+function allServices() {
+  const n = new Map(), add = x => { const k = SERVICES.find(y => y.toLowerCase() === x.toLowerCase()); if (!k) n.set(x, (n.get(x) || 0) + 1); };
+  for (const r of rowsOf('reads')) if (r.service) add(r.service); for (const e of rowsOf('entries')) servicesIn(e.watch_on).forEach(add);
+  return [...SERVICES, ...[...n].sort((a, b) => b[1] - a[1]).map(x => x[0])];
+}
+/* The ways, and under Streaming its services, with a box for one that isn't there. `on` is what's ticked. */
+function wayPick({ key, label, ways, on, way, service }) {
+  const mine = servicesIn(on.services), open = on.ways.includes('Streaming') || mine.length > 0, list = allServices(), row = (vals, sel, tap, name, k) => h('div', { class: 'chips', role: 'group', 'aria-label': name }, vals.map(v => h('button', { class: 'chip', type: 'button', 'data-f': k + v, 'aria-pressed': String(sel(v)), onclick: () => tap(v) }, v)));
+  return [row(ways, v => on.ways.includes(v) || (v === 'Streaming' && open), way, label, key + ':'),
+    open && state.watch && h('div', { class: 'services' }, h('p', { class: 'quiet' }, 'Which service?'), row([...list, ...mine.filter(x => !list.includes(x))], v => mine.includes(v), service, 'Service', key + ':s:'),
+      h('form', { class: 'askrow', novalidate: true, onsubmit: ev => { ev.preventDefault(); const t = ev.target.other.value.trim(); if (!t || WAYS.some(x => x.toLowerCase() === t.toLowerCase())) return; ev.target.reset(); const x = list.find(y => y.toLowerCase() === t.toLowerCase()) || t; if (!mine.includes(x)) service(x); } },
+        h('input', { type: 'text', name: 'other', maxlength: 40, autocomplete: 'off', 'data-f': key + ':other', 'aria-label': 'Another service', placeholder: 'Another service' }), h('button', { class: 'textbtn', type: 'submit' }, 'Add')))].filter(Boolean);
+}
+/* One way and one service, kept as { how, service } on f, for the questions asked when something is watched. */
+const oneWay = (f, kind, key) => wayPick({ key, label: 'How you watched it', ways: answers(kind, 'how'), on: { ways: f.how ? [f.how] : [], services: f.service ? [f.service] : [] },
+  way: v => { f.how = f.how === v ? null : v; f.service = null; draw(); }, service: v => { f.service = f.service === v ? null : v; f.how = 'Streaming'; draw(); } });
+const howSet = f => f.how ? { how: f.how, ...(f.service ? { service: f.service } : {}) } : {};
+/* Tap a way or a service on a list of them. Naming a service answers which streaming it is; Streaming off takes its services too. */
+const flipWay = (l, v) => v === 'Streaming' ? l.includes(v) || servicesIn(l).length ? l.filter(x => WAYS.includes(x) && x !== v) : [...l, v] : l.includes(v) ? l.filter(x => x !== v) : [...l, v];
+const flipService = (l, v) => { const next = l.includes(v) ? l.filter(x => x !== v) : [...l.filter(x => x !== 'Streaming'), v]; return l.includes(v) && !servicesIn(next).length ? [...next, 'Streaming'] : next; };
+const watchWays = kind => KIND[kind].how.filter(x => x !== 'Plane');
+function watchLine(e) {
+  if (!state.watch || !notDone(e)) return null;
+  const l = waysOf(e), stored = () => rowById('entries', e.row_id).watch_on || [], put = (fn, said) => save(() => { const row = rowById('entries', e.row_id), next = fn(stored()); return [put_('entries', row, { watch_on: next.length ? next : null, ...(next.length && row.cant_find ? { cant_find: false } : {}) })]; }, said);
+  return line('watch', 'How To Watch', watchText(l) || null, null, () => [...wayPick({ key: 'watch', label: 'How To Watch', ways: watchWays(e.w.kind), on: { ways: l, services: l },
+    way: v => v === 'Physical' && l.includes(v) && rowsOf('copies').some(c => c.entry === e.row_id && onDisc(c)) ? toast('You own a copy, so Physical stays on. Change that in Owned Copies.') : put(x => flipWay(x, v), 'How To Watch saved.'), service: v => put(x => flipService(x, v), 'How To Watch saved.') }),
+    doneBtn(stored().length > 0 && (() => put(() => [], 'How To Watch cleared.')))]);
+}
+
 /* ---------- a section's page ---------- */
 const cap = t => t[0].toUpperCase() + t.slice(1);
 /* Lists has the plan list and no search; Library has the search and the filters. */
 const filterOn = s => ui.tab === 'lists' ? KIND[s.kind].plan : ui.filter, wordsOn = () => ui.tab === 'lists' ? '' : ui.q.trim();
-const newUi = () => ({ q: '', filter: 'All', plan: null, sort: {}, list: false, shown: 24, page: {}, pct: {}, notYet: new Set(), rating: {}, day: {}, dayMsg: {}, tab: '', series: null, seriesAll: false, logMsg: null, edit: null, form: null, logShown: 8, open: {}, nowAll: false, add: null, match: null, onList: null, listEdit: false, listQ: '', listNew: null, cutList: false, shortEdit: false });
+const newUi = () => ({ q: '', filter: 'All', plan: null, way: null, sort: {}, list: false, shown: 24, page: {}, pct: {}, notYet: new Set(), rating: {}, day: {}, dayMsg: {}, tab: '', series: null, seriesAll: false, logMsg: null, edit: null, form: null, logShown: 8, open: {}, nowAll: false, add: null, match: null, onList: null, listEdit: false, listQ: '', listNew: null, cutList: false, shortEdit: false });
 let ui = newUi(), uis = {};                                     // each section keeps its own search, filter and view
 const titleHref = w => `#/${SEC[w.kind].path}/${w.id}`;
 const titleLink = (w, cls, text) => h('a', { class: cls, href: titleHref(w) }, text || w.title);
@@ -1109,9 +1154,9 @@ const byTitle = (a, b) => a.sortKey.localeCompare(b.sortKey);
 const mineToKeep = c => !['Subscription', 'Borrowed'].includes(c.format);       // the rest are only on loan to me
 function factsOf(s) {
   const reads = new Map(), copies = rowsOf('copies'), set = fn => new Set(copies.filter(fn).map(c => c.entry)), book = s.kind === 'book';
-  const owned = set(c => !c.wanted && mineToKeep(c)), wanted = set(c => c.wanted), vinyl = set(c => !c.wanted && /vinyl/i.test(c.format || ''));
+  const owned = set(c => !c.wanted && mineToKeep(c)), wanted = set(c => c.wanted), vinyl = set(c => !c.wanted && /vinyl/i.test(c.format || '')), disc = set(onDisc);
   for (const r of rowsOf('reads')) if (r.status === 'Finished') { const x = reads.get(r.entry) || { n: 0, last: '' }; x.n++; if ((r.finished || '') > x.last) x.last = r.finished; reads.set(r.entry, x); }
-  return titles(s.kind).map(e => { const x = reads.get(e.row_id) || { n: 0, last: '' }, w = e.w; return { ...e, times: x.n, last: x.last, owned: owned.has(e.row_id), wanted: wanted.has(e.row_id), vinyl: vinyl.has(e.row_id), sortKey: cleanText(w.title).replace(/^(the|a|an) /, ''), find: cleanText([w.title, w.creators, w.series, ...(book ? [] : [w.genre, w.year])].join(' ')) }; });
+  return titles(s.kind).map(e => { const x = reads.get(e.row_id) || { n: 0, last: '' }, w = e.w; return { ...e, on: [...new Set([...(e.watch_on || []), ...(disc.has(e.row_id) ? ['Physical'] : [])])], times: x.n, last: x.last, owned: owned.has(e.row_id), wanted: wanted.has(e.row_id), vinyl: vinyl.has(e.row_id), sortKey: cleanText(w.title).replace(/^(the|a|an) /, ''), find: cleanText([w.title, w.creators, w.series, ...(book ? [] : [w.genre, w.year])].join(' ')) }; });
 }
 const sortNow = s => ui.sort[filterOn(s)] || (filterOn(s) === KIND[s.kind].plan ? 'plan' : 'finished');
 function planOrder(s) {
@@ -1174,18 +1219,18 @@ const cancelBtn = () => h('button', { class: 'textbtn', type: 'button', onclick:
 const formMsg = f => f.msg && h('p', { class: 'bad', role: 'alert' }, f.msg);
 function seasonForm(e, r) {
   const f = formOf(e), id = 'fin' + e.row_id;
-  if (!f) return h('div', null, h('button', { class: 'btn', 'data-f': 'do' + e.row_id, 'aria-label': `Finish ${seasonName(r.season)} of ${e.w.title}`, onclick: () => openForm(e, { season: r.season, close: null, score: '', date: today() }) }, 'Finish ' + seasonName(r.season)));
+  if (!f) return h('div', null, h('button', { class: 'btn', 'data-f': 'do' + e.row_id, 'aria-label': `Finish ${seasonName(r.season)} of ${e.w.title}`, onclick: () => openForm(e, { season: r.season, close: null, score: '', date: today(), how: r.how || null, service: r.service || null, ...(r.how ? {} : watched(e)) }) }, 'Finish ' + seasonName(r.season)));
   return h('div', { class: 'ask open', role: 'group', 'aria-label': 'Finish ' + seasonName(f.season) }, h('label', { class: 'day' }, 'Finished on', h('input', { type: 'date', max: today(), 'data-f': id + 'd', value: f.date || null, oninput: ev => { f.date = ev.target.value; } })), h('p', null, 'How did you watch it? All of this is optional.'),
-    chips(pairs(['Binged', 'Steady']), f.close, toggle(f, 'close'), 'How it went', id),
+    oneWay(f, 'tv', id + 'h'), chips(pairs(['Binged', 'Steady']), f.close, toggle(f, 'close'), 'How it went', id),
     h('label', null, 'Season score', h('input', { name: 'score', type: 'text', inputmode: 'decimal', autocomplete: 'off', 'data-f': id + 's', value: f.score || null, oninput: ev => { f.score = ev.target.value; } }), '/10'), formMsg(f), h('p', null, 'Save it, and then:'),
     h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => finishSeason(e, f, 'Watching') }, 'Start ' + (f.season != null ? 'season ' + (f.season + 1) : 'the next one')), h('button', { class: 'btn', onclick: () => finishSeason(e, f, 'Paused') }, 'Pause the show'), h('button', { class: 'btn', onclick: () => finishSeason(e, f, 'Finished') }, 'Show finished'), cancelBtn()));
 }
 function timeForm(e) {
   const f = formOf(e), film = e.w.kind === 'film', id = 'log' + e.row_id;
-  if (!f) return h('div', null, h('button', { class: 'btn', 'data-f': 'do' + e.row_id, onclick: () => openForm(e, { date: today(), how: null, rating: null }) }, film ? 'Log a viewing' : 'Log a listen'));
+  if (!f) return h('div', null, h('button', { class: 'btn', 'data-f': 'do' + e.row_id, onclick: () => openForm(e, { date: today(), how: null, service: null, rating: null, ...watched(e) }) }, film ? 'Log a viewing' : 'Log a listen'));
   return h('div', { class: 'ask open', role: 'group', 'aria-label': film ? 'Log a viewing' : 'Log a listen' },
     h('label', null, film ? 'Watched on' : 'Listened on', h('input', { type: 'date', max: today(), 'data-f': id + 'd', value: f.date || null, oninput: ev => { f.date = ev.target.value; } })), formMsg(f),
-    chips(pairs(answers(e.w.kind, 'how')), f.how, toggle(f, 'how'), 'How', id), film && h('p', null, 'Rating, if you like'), film && chips(RATE.film.taps.map(v => [v, String(v)]), f.rating, toggle(f, 'rating'), 'Rating', id + 'r'),
+    film ? oneWay(f, 'film', id) : chips(pairs(answers(e.w.kind, 'how')), f.how, toggle(f, 'how'), 'How', id), film && h('p', null, 'Rating, if you like'), film && chips(RATE.film.taps.map(v => [v, String(v)]), f.rating, toggle(f, 'rating'), 'Rating', id + 'r'),
     h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => logTime(e, f) }, film ? 'Save viewing' : 'Save listen'), cancelBtn()));
 }
 /* A card's boxes and button, then any question they open, across the whole card. */
@@ -1198,7 +1243,7 @@ function onTheGo(s) {
   return h('section', { class: 'block', 'aria-label': K.doing }, h('div', { class: 'headrow' }, h('h2', null, K.doing), h('span', { class: 'quiet' }, `${all.length} ${all.length === 1 ? K.one : K.many}`)),
     !all.length ? h('p', { class: 'quiet' }, `Nothing on the go. Open a ${K.one} and set its status to ${s.now}.`) : h('ul', { class: 'now' }, now.map(({ e }) => {
       const w = e.w, r = openRead(e), p = progressOf({ e, r: r || {} });
-      return h('li', { c: w.kind }, cover(w), h('div', { class: 'txt' }, titleLink(w, 'ttl'), h('span', { class: 'sub' }, byEach([p.text, r && (r.how || r.platform), r && r.started && 'since ' + niceDate(r.started)]) || 'No dates yet'),
+      return h('li', { c: w.kind }, cover(w), h('div', { class: 'txt' }, titleLink(w, 'ttl'), h('span', { class: 'sub' }, byEach([p.text, r && (r.service || r.how || r.platform), r && r.started && 'since ' + niceDate(r.started)]) || 'No dates yet'),
         p.part != null && ring(p.part)), ...doNow(e, r));
     })), all.length > now.length && h('button', { class: 'textbtn more', onclick: () => { ui.nowAll = true; draw(); } }, `Show ${all.length - now.length} more`));
 }
@@ -1210,12 +1255,18 @@ function posters(s, list, numbered) {
 const listRows = (s, list) => h('ul', { class: 'blist' }, list.map(e => h('li', null, h('span', { class: 'bt' }, titleLink(e.w), timesText(s, e) && h('small', null, ' ' + timesText(s, e))), h('span', { class: 'ba' }, KIND[s.kind].who(e) || ''), h('span', { class: 'br' }, scoreText(e.rating, s.kind) || e.status), h('span', { class: 'bf' }, e.last ? niceDate(e.last) : ''))));
 const PLANS = { 'Next 10': e => e.tier === 'Next 10', 'This year': e => e.tier === 'This year', 'One day': e => e.tier === 'One day', 'No plan': e => !e.tier };
 /* Search, a filter or a sort redraws only this part, so typing is never interrupted. */
+/* The ways and services in use on a list, in their usual order. */
+function wayCounts(list) {
+  const n = new Map(); for (const e of list) for (const x of e.on) n.set(x, (n.get(x) || 0) + 1);
+  const order = [...WAYS, ...allServices()], at = x => order.indexOf(x) < 0 ? 99 : order.indexOf(x); return [...n].sort((a, b) => at(a[0]) - at(b[0]));
+}
 function results(s) {
-  const K = KIND[s.kind], filter = filterOn(s), q = wordsOn(), found = pick(s, factsOf(s)), onPlan = filter === K.plan, all = onPlan && ui.plan ? found.filter(PLANS[ui.plan]) : found, shown = all.slice(0, ui.shown), refresh = fn => () => { fn(); drawResults(s); };
+  const K = KIND[s.kind], filter = filterOn(s), q = wordsOn(), found = pick(s, factsOf(s)), onPlan = filter === K.plan, planned = onPlan && ui.plan ? found.filter(PLANS[ui.plan]) : found, ways = onPlan && KIND[s.kind].how && s.kind !== 'album' ? wayCounts(planned) : [], way = ways.some(x => x[0] === ui.way) ? ui.way : null, all = way ? planned.filter(e => e.on.includes(way)) : planned, shown = all.slice(0, ui.shown), refresh = fn => () => { fn(); drawResults(s); };
   return [h('div', { class: 'headrow' }, h('h2', null, q ? 'Found' : filter === 'All' ? 'All ' + cap(K.many) : onPlan && ui.plan || filter, ' ', h('small', { role: 'status' }, n0(all.length))),
     h('div', { class: 'viewby' }, h('label', null, 'Sort ', (() => { const box = h('select', { 'data-f': 'sort', onchange: ev => { ui.sort[filter] = ev.target.value; ui.shown = 24; drawResults(s); } }, Object.entries(SORTS).filter(([k]) => (k !== 'plan' || onPlan) && (k !== 'year' || s.kind !== 'book')).map(([k, t]) => h('option', { value: k }, t || K.last))); box.value = sortNow(s); return box; })()),
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Show as' }, [[false, 'Posters'], [true, 'List']].map(([v, t]) => h('button', { class: 'chip', 'data-f': 'view' + t, 'aria-pressed': String(ui.list === v), onclick: refresh(() => { ui.list = v; }) }, t))))),
     onPlan && h('div', { class: 'chips plans', role: 'group', 'aria-label': 'Plan' }, [null, ...Object.keys(PLANS)].map(t => h('button', { class: 'chip', 'data-f': 'plan' + (t || 'All'), 'aria-pressed': String(ui.plan === t), onclick: refresh(() => { ui.plan = t; ui.shown = 24; }) }, t || 'Everything', ' ', h('small', null, n0(t ? found.filter(PLANS[t]).length : found.length))))),
+    ways.length > 0 && h('div', { class: 'chips plans', role: 'group', 'aria-label': 'How To Watch' }, [[null, planned.length], ...ways].map(([t, n]) => h('button', { class: 'chip', 'data-f': 'way' + (t || 'Any'), 'aria-pressed': String(way === t), onclick: refresh(() => { ui.way = t; ui.shown = 24; }) }, t || 'Anywhere', ' ', h('small', null, n0(n))))),
     !all.length && found.length ? h('p', { class: 'quiet' }, ui.plan === 'No plan' ? 'Everything here has a plan.' : `Nothing here is set to ${ui.plan}. Open ${K.one === 'album' ? 'an' : 'a'} ${K.one} and set its plan.`) : !all.length ? h('p', { class: 'quiet' }, q ? `Nothing here matches “${q}”${filter === 'All' ? '' : ' in ' + filter}. ` : 'Nothing here yet. ', h('a', { href: `#/${s.path}/add`, onclick: () => { if (!ui.add) ui.add = newAdd(); if (!ui.add.pick && q) Object.assign(ui.add, { q, results: null, msg: '' }); } }, 'Add ' + aOne(s))) : (ui.list ? listRows : posters)(s, shown),
     all.length > shown.length && h('div', { class: 'showmore' }, h('span', { class: 'quiet' }, `Showing ${n0(shown.length)} of ${n0(all.length)}`), h('button', { class: 'btn', 'data-f': 'more', onclick: refresh(() => { ui.shown += 24; }) }, 'Show more'))].flat().filter(Boolean);
 }
@@ -1659,6 +1710,7 @@ const MINE = [
   { k: 'tier', label: 'Plan', table: 'entries', when: waiting_, opts: e => [...pairs(['Next 10', 'This year', 'One day']), ...(e.tier ? [[null, 'None']] : [])] },
   { k: 'short', special: true },
   { k: 'stage', label: 'Want Stage', table: 'entries', when: e => e.status === 'Want', opts: e => [...pairs(['Inbox', 'Download', 'Buy', 'Borrow']), ...(e.stage ? [[null, 'None']] : [])] },
+  { k: 'watch', when: screen, special: true },
   { k: 'cant_find', label: 'Can\'t Find It', table: 'entries', when: only('film', 'tv'), flag: true },
   { k: 'copies', label: 'Copies', special: true }, { k: 'tags', label: 'Tags', special: true },
   { k: 'buy_link', label: 'Buy Link', table: 'entries', when: e => e.status === 'Want' || (e.w.kind !== 'book' && wants(e)), link: true }, { k: 'buy_shop', label: 'Shop', table: 'entries', when: e => e.status === 'Want' || (e.w.kind !== 'book' && wants(e)) },
@@ -1667,7 +1719,7 @@ const wants = e => rowsOf('copies').some(c => c.entry === e.row_id && c.wanted);
 const F = {
   title: { k: 'title', label: 'Title', must: true }, year: { k: 'year', label: 'Year', num: 'whole' }, genre: { k: 'genre', label: 'Genre' }, synopsis: { k: 'synopsis', label: 'Synopsis', long: true },
   out: { k: 'release_date', label: 'Release Date', date: true }, state: { k: 'release_state', label: 'Release', opts: e => [...pairs(['In development', 'Announced', 'Coming soon', 'Out', 'Cancelled']), ...(e.w.release_state ? [[null, 'None']] : [])] },
-  where: { k: 'where_to_find', label: 'Where To Find It', still: true }, based: { k: 'based_on', label: 'Based On' }, source: { k: 'source_title', label: 'Title It\'s Based On' },
+  where: { k: 'where_to_find', label: 'Where To Find It', still: true }, network: { k: 'where_to_find', label: 'Network', still: true }, based: { k: 'based_on', label: 'Based On' }, source: { k: 'source_title', label: 'Title It\'s Based On' },
   imdb: { k: 'imdb', label: 'IMDb', fix: x => (/\btt\d+\b/.exec(x) || [])[0], say: 'Paste the IMDb link, or its id, like tt0816692.', href: v => /^tt\d+$/.test(v) && `https://www.imdb.com/title/${v}/` }, imdbScore: { k: 'imdb_score', label: 'IMDb Score', still: true, show: v => `${Number(v)}/10` }
 };
 /* What matters first, then a gap (null), then the rest. */
@@ -1675,13 +1727,15 @@ const maker = label => ({ k: 'creators', label }), ABOUT = {
   book: [F.title, maker('Author'), { k: 'pages', label: 'Pages', num: 'whole', min: 1 }, F.synopsis, null, F.year, { k: 'form', label: 'Form' }, { k: 'type', label: 'Type', opts: () => pairs(['Book', 'Graphic novel', 'Comic']) }, F.genre, { k: 'publisher', label: 'Publisher' },
     { k: 'series', label: 'Series' }, { k: 'series_num', label: 'Number In Series', num: 'any' }, { k: 'isbn', label: 'ISBN' }, { k: 'award', label: 'Award Winner', flag: true }],
   film: [F.title, maker('Director'), F.year, { k: 'runtime', label: 'Runtime', num: 'whole', min: 1, show: v => n0(v) + ' min' }, F.where, F.synopsis, null, F.genre, F.state, F.out, F.based, F.source, F.imdb, F.imdbScore],
-  tv: [F.title, { k: 'show_state', label: 'Show', opts: e => [...pairs(['Returning', 'Ended', 'Cancelled']), ...(e.w.show_state ? [[null, 'None']] : [])] }, { k: 'next_air', label: 'Next On', date: true }, F.where, F.synopsis, null, F.year, F.genre, F.state, F.out, F.based, F.source, F.imdb, F.imdbScore],
+  tv: [F.title, { k: 'show_state', label: 'Show', opts: e => [...pairs(['Returning', 'Ended', 'Cancelled']), ...(e.w.show_state ? [[null, 'None']] : [])] }, { k: 'next_air', label: 'Next On', date: true }, F.network, F.synopsis, null, F.year, F.genre, F.state, F.out, F.based, F.source, F.imdb, F.imdbScore],
   album: [F.title, maker('Artist'), F.year, F.genre, { ...F.synopsis, label: 'About' }, null, { k: 'label', label: 'Label' }, F.state, F.out],
   game: [F.title, { k: 'studio', label: 'Studio' }, { k: 'hours_main', label: 'Hours To Beat', num: 'any' }, { k: 'hours_complete', label: 'Hours For Everything', num: 'any' }, F.synopsis, null, F.year, F.genre, { k: 'publisher', label: 'Publisher' }, F.state, F.out]
 };
 for (const list of Object.values(ABOUT)) for (const f of list) if (f) f.table = 'works';
 const editOf = key => ui.edit && ui.edit.key === key ? ui.edit : null;
 const startEdit = (key, was) => { ui.edit = { key, was: was ?? null, draft: was == null ? '' : String(was), msg: '' }; draw(); const f = $('main').querySelector(`[data-f="${key}:in"]`) || $('main').querySelector(`.field.on .chip[aria-pressed=true], .field.on .chip`); if (f) f.focus(); clearOfToast(); };
+/* A change to a column a row in memory may not have yet. */
+const put_ = (table, row, set) => ({ op: 'update', table, id: row.row_id, set, was: Object.fromEntries(Object.keys(set).map(k => [k, row[k] ?? null])) });
 /* Keep an open editor, Save button included, above the message bar. */
 const clearOfToast = () => { const f = $('main').querySelector('.field.on'); if (f) f.scrollIntoView({ block: 'nearest' }); };
 const stopEdit = () => { const key = ui.edit && ui.edit.key; ui.edit = null; draw(); const b = key && $('main').querySelector(`[data-f="${key}"]`); if (b) b.focus(); };
@@ -1692,7 +1746,7 @@ function line(key, label, shown, was, editor, extra) {
   return h('div', { class: 'field' + (ed ? ' on' : ''), onkeydown: ed && (ev => { if (ev.key === 'Escape') { ev.stopPropagation(); stopEdit(); } }) }, h('span', { class: 'fl' }, label),
     ed ? h('div', { class: 'fe' }, editor(ed)) : h('div', { class: 'fv' }, h('button', { class: 'val' + (shown == null ? ' none' : ''), 'data-f': key, 'aria-label': `${label}: ${shown == null ? 'not set' : String(shown).slice(0, 200)}. Change`, onclick: () => startEdit(key, was) }, shown == null ? 'Add' : longText(key, String(shown))), extra));
 }
-const doneBtn = () => h('button', { class: 'textbtn', type: 'button', onclick: stopEdit }, 'Close');
+const doneBtn = clear => h('div', { class: 'acts' }, h('button', { class: 'textbtn', type: 'button', onclick: stopEdit }, 'Close'), clear && h('button', { class: 'btn', type: 'button', 'data-f': 'clear', onclick: clear }, 'Clear'));
 function typed(ed, { type = 'text', long, mode, max, list, onsave }) {
   const key = ed.key, attrs = { name: 'v', 'data-f': key + ':in', 'aria-label': 'New value', autocomplete: 'off', inputmode: mode, max, list, oninput: ev => { ed.draft = ev.target.value; }, 'aria-invalid': ed.msg && 'true' };
   const input = long ? h('textarea', { ...attrs, rows: 6 }) : h('input', { type, ...attrs }); input.value = ed.draft;
@@ -1700,7 +1754,7 @@ function typed(ed, { type = 'text', long, mode, max, list, onsave }) {
 }
 function field(e, f) {
   if (f.when && !f.when(e)) return null;
-  if (f.k === 'copies') return copiesLine(e); if (f.k === 'short') return shortLine(e); if (f.k === 'tags') return tagsLine(e); if (f.k === 'rating') return ratingLine('entries:rating', 'My Rating', e, e.rating, v => rate(e, v));
+  if (f.k === 'copies') return copiesLine(e); if (f.k === 'short') return shortLine(e); if (f.k === 'watch') return watchLine(e); if (f.k === 'tags') return tagsLine(e); if (f.k === 'rating') return ratingLine('entries:rating', 'My Rating', e, e.rating, v => rate(e, v));
   const row = f.table === 'works' ? e.w : e, v = row[f.k] === '' ? null : row[f.k], raw = row[f.k], key = f.table + ':' + f.k;
   if (f.flag) return h('div', { class: 'field' }, h('span', { class: 'fl' }, f.label), h('div', { class: 'fv' }, h('button', { class: 'val' + (v ? '' : ' none'), 'data-f': key, 'aria-pressed': String(!!v), 'aria-label': f.label, onclick: () => saveField(e, f, !v, raw) }, v ? 'Yes' : 'No')));
   if (f.still) return v == null ? null : still(f.label, f.show ? f.show(v) : v);
@@ -1721,7 +1775,7 @@ const still = (label, v) => h('div', { class: 'field' }, h('span', { class: 'fl'
 /* A rating on the section's own scale: tapped or typed. */
 function ratingLine(key, label, e, now, set) {
   const kind = e.w.kind, R = RATE[kind], v = num(now);
-  return line(key, label, v != null ? `${v}/${SEC[kind].scale}` : null, now, ed => R.taps ? [chips([...R.taps.map(x => [x, String(x)]), ...(v != null ? [[null, 'Clear']] : [])], v ?? undefined, x => x === v ? stopEdit() : set(x), label, key), doneBtn()]
+  return line(key, label, v != null ? `${v}/${SEC[kind].scale}` : null, now, ed => R.taps ? [chips(R.taps.map(x => [x, String(x)]), v ?? undefined, x => x === v ? stopEdit() : set(x), label, key), doneBtn(v != null && (() => set(null)))]
     : typed(ed, { mode: kind === 'game' ? 'numeric' : 'decimal', onsave: t => { const x = readScore(kind, t); if (x === undefined) return R.say; if (x === v) { stopEdit(); return ''; } set(x); } }));
 }
 const BOOK_FORMATS = ['Kobo', 'Download', 'Physical', 'Borrowed'], formatOf = c => /^pdf$/i.test(c.format || '') ? 'Download' : c.format;     // Download was called PDF
@@ -1738,7 +1792,9 @@ function copiesLine(e) {
     !book && list.filter(c => !c.format).slice(0, 1).map(c => h('button', { class: 'chip', type: 'button', 'data-f': key + ':?', 'aria-pressed': 'true', 'aria-label': 'Format not known. Remove', onclick: () => save(() => [del('copies', c)], 'Copy removed.') }, 'Format not known ✕'))), doneBtn()];
   const onIt = c => name(c) + (c.platform && !book ? ` (${c.platform})` : '') + (c.edition && !book ? `, ${c.edition}` : '') + (c.lent ? ` (lent${c.lent_to ? ' to ' + c.lent_to : ''})` : '');
   const shown = [...have.map(onIt), ...(book ? want.map(c => 'want ' + name(c)) : [])].join(', ') || null;
-  return [line('copies', 'Copies', shown, null, () => group('copies', 'Copies', have, tapHave)),
+  /* On a film or show I haven't seen, copies wait until I own one or tick Physical. */
+  const own = screen(e) ? 'Owned Copies' : 'Copies', away = screen(e) && state.watch && notDone(e) && !have.length && !waysOf(e).includes('Physical') && !editOf('copies');
+  return [!away && line('copies', own, shown, null, () => group('copies', own, have, tapHave)),
     !book && line('want', 'Want To Buy', want.map(c => c.format || 'Yes').join(', ') || null, null, () => group('want', 'Want to buy', want, tapWant)),
     physical && line('lent', 'Lent To', physical.lent ? physical.lent_to || 'Someone' : null, physical.lent_to, ed => typed(ed, { onsave: t => {
       if (t === (physical.lent ? physical.lent_to || '' : '') && (t || !physical.lent)) { stopEdit(); return ''; }
@@ -1777,11 +1833,15 @@ function readLines(e) {
       if (v === ed.was) { stopEdit(); return ''; }
       put(k, label, v, ed.was); } }));
     const number = (k, label, re) => line(key(k), label, r[k] != null ? String(Number(r[k])) : null, r[k], ed => typed(ed, { mode: 'decimal', onsave: t => { if (t && !re.test(t)) return 'Type a number.'; const v = t ? Number(t) : null; if (v === num(ed.was)) { stopEdit(); return ''; } put(k, label, v, ed.was); } }));
-    const tap = (k, label, opts) => line(key(k), label, r[k], r[k], () => [chips([...pairs([...new Set([...opts, r[k]].filter(Boolean))]), ...(r[k] ? [[null, 'Clear']] : [])], r[k] ?? undefined, v => v === r[k] ? stopEdit() : put(k, label, v, r[k]), label, key(k)), doneBtn()]);
+    const tap = (k, label, opts) => line(key(k), label, r[k], r[k], () => [chips(pairs([...new Set([...opts, r[k]].filter(Boolean))]), r[k] ?? undefined, v => v === r[k] ? stopEdit() : put(k, label, v, r[k]), label, key(k)), doneBtn(r[k] && (() => put(k, label, null, r[k])))]);
+    /* Streaming stays open for its service; anything else is the whole answer. */
+    const setHow = (how, service, stay) => save(() => [put_('reads', r, { how, ...(state.watch ? { service } : {}) })], 'How I Watched saved.', () => { if (!stay) ui.edit = null; });
+    const howLine = () => line(key('how'), 'How I Watched', byEach([r.how, r.service], ', ') || null, r.how, () => [...wayPick({ key: key('how'), label: 'How I Watched', ways: [...new Set([...answers(kind, 'how'), r.how].filter(Boolean))], on: { ways: r.how ? [r.how] : [], services: r.service ? [r.service] : [] },
+      way: v => v === r.how ? stopEdit() : setHow(v, null, v === 'Streaming' && state.watch), service: v => v === r.service ? stopEdit() : setHow('Streaming', v) }), doneBtn(r.how && (() => setHow(null, null)))]);
     const end = closed(r), one = ['film', 'album'].includes(kind), stopped = r.status === 'DNF';
     return h('li', null, h('h3', null, kind === 'tv' && r.season != null ? `Season ${r.season} · ${word(r)}` : word(r)),
       kind === 'tv' && number('season', 'Season', /^\d{1,3}$/), !one && date('started', 'Started'), end && date('finished', stopped ? 'Stopped' : kind === 'film' ? 'Watched On' : kind === 'album' ? 'Listened On' : 'Finished'),
-      kind === 'tv' && end && tap('close', 'How It Went', ['Binged', 'Steady', 'DNF']), K.how && tap('how', kind === 'album' ? 'Played On' : 'How I Watched', answers(kind, 'how')),
+      kind === 'tv' && end && tap('close', 'How It Went', ['Binged', 'Steady', 'DNF']), K.how && (kind === 'album' ? tap('how', 'Played On', answers(kind, 'how')) : howLine()),
       kind === 'game' && [tap('platform', 'Console', answers(kind, 'platform')), r.status !== 'Finished' && line(key('current'), 'Progress', r.current != null ? Number(r.current) + '%' : null, r.current, ed => typed(ed, { mode: 'numeric', onsave: t => { const v = readPct(t); if (v === undefined) return SAY_PCT; if (v === num(ed.was)) { stopEdit(); return ''; } put('current', 'Progress', v, ed.was); } })), end && number('hours', 'Hours', /^\d{1,5}(\.\d{1,2})?$/), h('div', { class: 'field' }, h('span', { class: 'fl' }, 'Completed It All'), h('div', { class: 'fv' }, h('button', { class: 'val' + (r.completionist ? '' : ' none'), 'data-f': key('completionist'), 'aria-label': 'Completed it all', 'aria-pressed': String(!!r.completionist), onclick: () => put('completionist', 'Completed it all', !r.completionist, r.completionist) }, yesNo(r.completionist))))],
       end && ratingLine(key('rating'), 'Rating', e, r.rating, v => rate(e, v, r)), K.time && deleteLine(e, r));
   }));
@@ -1974,7 +2034,7 @@ const toCheck = () => { const t = $('main').querySelector('#check h2'); if (t) {
 function startPick(s, d, manual, anyway) {
   const w = d.work, a = ui.add, last = s.wait[s.wait.length - 1];
   a.pick = { manual, anyway, work: w, covers: d.covers && d.covers.length ? d.covers : w.cover ? [w.cover] : [], cover: w.cover || null, credits: d.credits || [], seasons: d.seasons || [], release_dates: d.release_dates || [], tracks: d.tracks || [], missed: d.missed || [],
-    draft: Object.fromEntries(CHECK[s.kind].map(f => [f.k, w[f.k] == null ? '' : String(w[f.k])])), status: last, tier: null, date: '', rating: null, score: '', season: '1', platform: null, copies: [], tags: [], tag: '', ideas: [], msg: '', saving: false };
+    draft: Object.fromEntries(CHECK[s.kind].map(f => [f.k, w[f.k] == null ? '' : String(w[f.k])])), status: last, tier: null, date: '', rating: null, score: '', season: '1', platform: null, watch: [], how: null, service: null, copies: [], tags: [], tag: '', ideas: [], msg: '', saving: false };
   draw(); toCheck(); ideas(s, a.pick);
 }
 async function pickIt(s, r, anyway) {
@@ -2027,13 +2087,14 @@ async function addIt(s) {
   await save(() => {
     const twin = inHub(kind, c.work), old = twin && (twin.sure || !p.anyway) ? twin : null; if (live(old)) throw fail(`${old.w.title} is already in the hub.`);
     const ops = [], put = o => ops.push(o) - 1, wi = old ? null : put(ins('works', { id, kind, ...c.work, locked: c.locked })), work = old ? [{ work: old.w.row_id }] : [{}, { work: wi }]; if (old) where = old.w.id;
-    const mine = { status: p.status, tier: s.wait.includes(p.status) ? p.tier : null, ...(rating != null ? { rating } : {}) };
+    const mine = { status: p.status, tier: s.wait.includes(p.status) ? p.tier : null, ...(rating != null ? { rating } : {}) }, on_ = !done && p.watch.length ? { watch_on: p.watch } : {};
     /* Taken out of the hub before: it comes back, with its old notes and dates. */
-    const ei = old && old.en ? (put(upd('entries', old.en, mine)), null) : put(ins('entries', { ...work[0], ...mine, added: today() }, work[1]));
+    const ei = old && old.en ? (put(put_('entries', old.en, { ...mine, ...on_ })), null) : put(ins('entries', { ...work[0], ...mine, ...on_, added: today() }, work[1]));
     const on = (table, set) => put(ei == null ? ins(table, { entry: old.en.row_id, ...set }) : ins(table, set, { entry: ei }));
     const console_ = kind === 'game' && p.platform ? { platform: p.platform } : {}, part = season ? { season: Number(season) } : {};
-    if (now) on('reads', { status: 'Reading', started: today(), ...part, ...console_ });
-    if (done) on('reads', { status: p.status === 'DNF' ? 'DNF' : 'Finished', finished: p.date || null, ...(kind !== 'tv' && rating != null ? { rating } : {}), ...(kind === 'book' && p.status !== 'DNF' && c.work.pages ? { current: c.work.pages } : {}), ...part, ...console_ });
+    const one = p.watch.length === 1 && p.watch[0], seen = !['film', 'tv'].includes(kind) ? {} : done ? howSet(p) : one ? WAYS.includes(one) ? { how: one } : { how: 'Streaming', service: one } : {};
+    if (now) on('reads', { status: 'Reading', started: today(), ...part, ...console_, ...seen });
+    if (done) on('reads', { status: p.status === 'DNF' ? 'DNF' : 'Finished', finished: p.date || null, ...(kind !== 'tv' && rating != null ? { rating } : {}), ...(kind === 'book' && p.status !== 'DNF' && c.work.pages ? { current: c.work.pages } : {}), ...part, ...console_, ...seen });
     for (const format of p.copies) on('copies', { format, ...console_ });
     const has = old ? new Set(rowsOf('work_tags').filter(x => x.work === old.w.row_id).map(x => x.tag)) : new Set();
     for (const name of p.tags) { const t = tags.find(x => x.name.toLowerCase() === name.toLowerCase()); if (t ? has.has(t.row_id) : false) continue; if (t) put(ins('work_tags', { ...work[0], tag: t.row_id }, work[1])); else { const ti = put(ins('tags', { name })); put(ins('work_tags', { ...work[0] }, { ...(work[1] || {}), tag: ti })); } }
@@ -2098,7 +2159,7 @@ function checker(s, p) {
 }
 const checkedLoose = (s, p) => ({ ...p.work, title: p.draft.title, creators: p.draft.creators ?? p.work.creators, year: /^\d{4}$/.test(p.draft.year) ? Number(p.draft.year) : null });
 function placer(s, p) {
-  const kind = s.kind, K = KIND[kind], wait = s.wait.includes(p.status), done = isDone(s, p.status), now = p.status === s.now, set = (k, v) => { p[k] = v; p.msg = ''; draw(); }, twin = inHub(kind, checkedLoose(s, p)), blocked = live(twin) && (twin.sure || !p.anyway);
+  const kind = s.kind, tvOrFilm = ['film', 'tv'].includes(kind), K = KIND[kind], wait = s.wait.includes(p.status), done = isDone(s, p.status), now = p.status === s.now, set = (k, v) => { p[k] = v; p.msg = ''; draw(); }, twin = inHub(kind, checkedLoose(s, p)), blocked = live(twin) && (twin.sure || !p.anyway);
   const part = (label, ...kids) => h('div', { class: 'part' }, h('p', { class: 'fl' }, label), kids.flat()), all = rowsOf('tags').filter(t => !p.tags.some(x => x.toLowerCase() === t.name.toLowerCase())), hints = p.ideas.filter(t => !p.tags.includes(t));
   const flip = (k, v) => { p[k] = p[k].includes(v) ? p[k].filter(x => x !== v) : [...p[k], v]; draw(); }, many = (list, on, tap, label, key) => h('div', { class: 'chips', role: 'group', 'aria-label': label }, list.map(v => h('button', { class: 'chip', type: 'button', 'data-f': key + v, 'aria-pressed': String(on.includes(v)), onclick: () => tap(v) }, v)));
   return [part('Status', chips(pairs(s.statuses.filter(x => x !== 'Paused')), p.status, v => set('status', v), 'Status', 'ps')),
@@ -2106,7 +2167,9 @@ function placer(s, p) {
     kind === 'tv' && (now || done) && part(now ? 'Season you\'re on' : 'Last season you watched', h('input', { type: 'text', inputmode: 'numeric', 'data-f': 'pseason', 'aria-label': 'Season', value: p.season || null, oninput: ev => { p.season = ev.target.value; } })),
     done && part(p.status === 'DNF' ? 'Stopped on (blank if you don\'t know)' : 'When (blank if you don\'t know)', h('input', { type: 'date', max: today(), 'data-f': 'pdate', 'aria-label': 'Date', value: p.date || null, oninput: ev => { p.date = ev.target.value; } })),
     done && part(`Rating out of ${s.scale}, if you like`, RATE[kind].taps ? chips(RATE[kind].taps.map(v => [v, String(v)]), p.rating, v => set('rating', p.rating === v ? null : v), 'Rating', 'pr') : h('input', { type: 'text', inputmode: 'decimal', 'data-f': 'pscore', 'aria-label': 'Rating', value: p.score || null, oninput: ev => { p.score = ev.target.value; } })),
-    part('Copies', many(kind === 'book' ? BOOK_FORMATS : K.formats, p.copies, v => flip('copies', v), 'Copies', 'pc')),
+    tvOrFilm && state.watch && !done && part('How To Watch', wayPick({ key: 'pw', label: 'How To Watch', ways: watchWays(kind), on: { ways: p.watch, services: p.watch }, way: v => set('watch', flipWay(p.watch, v)), service: v => set('watch', flipService(p.watch, v)) })),
+    tvOrFilm && done && p.status !== 'DNF' && part('How I Watched', oneWay(p, kind, 'ph')),
+    (!tvOrFilm || !state.watch || done || p.copies.length > 0 || p.watch.includes('Physical')) && part(tvOrFilm ? 'Owned Copies' : 'Copies', many(kind === 'book' ? BOOK_FORMATS : K.formats, p.copies, v => flip('copies', v), tvOrFilm ? 'Owned Copies' : 'Copies', 'pc')),
     kind === 'game' && (now || done || p.copies.length > 0) && part('Console', chips(pairs(answers(kind, 'platform')), p.platform, v => set('platform', p.platform === v ? null : v), 'Console', 'pp')),
     part('Tags', p.tags.length + hints.length > 0 && many([...p.tags, ...hints], p.tags, v => { if (p.tags.includes(v)) flip('tags', v); else { p.tag = v; p.msg = ''; keepTag(p); draw(); } }, 'Tags', 'pg'), h('datalist', { id: 'addTags' }, all.map(t => h('option', { value: t.name }))),
       h('form', { class: 'askrow', novalidate: true, onsubmit: ev => { ev.preventDefault(); p.msg = ''; keepTag(p); draw(); } }, h('input', { type: 'text', list: 'addTags', autocomplete: 'off', 'data-f': 'ptag', 'aria-label': 'Another tag', placeholder: 'Another tag', value: p.tag || null, oninput: ev => { p.tag = ev.target.value; } }), h('button', { class: 'textbtn', type: 'submit' }, 'Add tag'))),
@@ -2187,11 +2250,11 @@ function sectionTabs(t) {
     tab('Book reads', perRead('book'), [oldId, title, ['Author', x => x.w.creators], ['Status', x => x.r.status], ['Started', x => x.r.started], ['Finished', x => x.r.finished], ['Rating', x => x.r.rating], ['Page', x => x.r.current]]),
     tab('Reading log', lib.map(l => ({ l, x: readItem.get(l.read) })), [['Date', x => x.l.date], ['Title', x => x.x ? x.x.w.title : x.l.title], ['Pages', x => x.l.amount], ['Page reached', x => x.l.reached], ['Minutes', x => x.l.minutes], ['Source', x => x.l.source]]),
     tab('Films', of('film'), [['Old id(s)', x => x.w.legacy_id], title, year, status, tier, order, ['Rating', x => x.e.rating], ['Old rating', x => x.e.old_rating], ['Last watched', x => x.done.finished], ['How watched', x => x.done.how], fav,
-      ['Director', x => x.w.creators || x.who('Director')], stars, ['Cinematographer', x => x.who('Cinematographer')], genre, state_, rel, ['Can\'t find it', x => yes(x.e.cant_find)], owned, buy, why, notes, ['Tags', x => x.tags], ['IMDb', x => x.w.imdb], hubId]),
-    tab('Viewings', perRead('film', r => r.status === 'Finished'), [oldId, title, year, ['Watched on', x => x.r.finished], ['How watched', x => x.r.how], ['Rating', x => x.r.rating]]),
+      ['Director', x => x.w.creators || x.who('Director')], stars, ['Cinematographer', x => x.who('Cinematographer')], genre, state_, rel, ['Can\'t find it', x => yes(x.e.cant_find)], owned, buy, why, notes, ['Tags', x => x.tags], ['IMDb', x => x.w.imdb], ['Service', x => x.done.service], ['How to watch', x => watchText(x.e.watch_on)], hubId]),
+    tab('Viewings', perRead('film', r => r.status === 'Finished'), [oldId, title, year, ['Watched on', x => x.r.finished], ['How watched', x => x.r.how], ['Service', x => x.r.service], ['Rating', x => x.r.rating]]),
     tab('TV', of('tv'), [oldId, title, year, status, tier, ['Rating', x => x.e.rating], ['Season on', x => x.read.season], ['Started', x => x.read.started], ['Finished', x => x.done.finished], ['How watched', x => x.read.how], fav, genre, stars,
-      ['Based on', x => x.w.based_on], ['Source title', x => x.w.source_title], state_, rel, owned, buy, why, notes, ['Tags', x => x.tags], ['IMDb', x => x.w.imdb], hubId]),
-    tab('Seasons watched', perRead('tv', r => r.season != null), [oldId, title, ['Season', x => x.r.season], ['Started', x => x.r.started], ['Finished', x => x.r.finished], ['How watched', x => x.r.how], ['Close', x => x.r.close], ['Rating', x => x.r.rating]]),
+      ['Based on', x => x.w.based_on], ['Source title', x => x.w.source_title], state_, rel, owned, buy, why, notes, ['Tags', x => x.tags], ['IMDb', x => x.w.imdb], ['Service', x => x.read.service], ['How to watch', x => watchText(x.e.watch_on)], hubId]),
+    tab('Seasons watched', perRead('tv', r => r.season != null), [oldId, title, ['Season', x => x.r.season], ['Started', x => x.r.started], ['Finished', x => x.r.finished], ['How watched', x => x.r.how], ['Service', x => x.r.service], ['Close', x => x.r.close], ['Rating', x => x.r.rating]]),
     tab('Episode log', perLog('tv'), [['Date', x => x.l.date], oldId, title, ['Season', x => x.r.season], ['Episode', x => x.l.reached]]),
     tab('Games', of('game'), [oldId, title, year, status, tier, order, ['Score', x => x.e.rating], ['Old rating', x => x.e.old_rating], ['Hooked', x => x.e.hooked == null ? null : x.e.hooked ? 'Yes' : 'No'], ['From memory', x => yes(x.e.from_memory)],
       ['Console', x => x.read.platform || uniq([...x.have, ...x.want].map(c => c.platform))], ['Started', x => x.read.started], ['Finished', x => x.done.finished], ['Hours', x => x.read.hours], ['Progress %', x => x.read.current], genre, state_,
