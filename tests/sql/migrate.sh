@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql, 05-audit.sql, 06-reaudit.sql and 07 to 11 on a throwaway local Postgres 16, with a
+# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql, 05-audit.sql, 06-reaudit.sql and 07 to 12 on a throwaway local Postgres 16, with a
 # stand-in for Supabase (auth.users, auth.uid() from the JWT "sub" setting, anon/authenticated
 # roles, the supabase_realtime publication and shared.owners).
 # Loads a copy of Our Library's books schema (books-schema.sql), fills it with awkward rows,
@@ -595,6 +595,21 @@ eq "lists: made by the app, with a typed line" "select concat_ws('|', l.ranked, 
 refused "lists: a line with nothing on it" "insert into hub.list_items (user_id, list, title) select '$O', max(row_id), ' ' from hub.lists"
 refused "lists: a second Shortlist for a year" "insert into hub.lists (user_id, name, year) values ('$O', 'Another', 2027)"
 got=$(as_me "$X" "select count(*) from hub.lists" | tail -1); eq "lists: nobody else sees them" "select '$got'" "0"
+
+# ---------- 12: how to watch ----------
+$PSQL -c "insert into hub.reads (user_id,entry,status,how) select '$O', e.row_id, 'Finished', h from hub.entries e, unnest(array['Disc','stan','Disney Plus','Plex','Projector']) h where e.work = $LF;
+insert into hub.reads (user_id,entry,status,how) select '$O', max(e.row_id), 'Finished', 'Disc' from hub.entries e join hub.works w on w.row_id = e.work where w.kind = 'album'" >/dev/null
+K3=$(as_me "$O" "select hub.delete_title((select max(row_id) from hub.works where kind = 'film' and row_id <> $LF))" | tail -1)
+hows() { one "select md5(string_agg(row_id || concat_ws('|', how, service), ',' order by row_id)) from hub.reads"; }
+$PSQL -f supabase/12-watch.sql > "$DIR/watch.txt"; HW=$(hows); $PSQL -f supabase/12-watch.sql >/dev/null
+eq "watch: says Ready, and names what it left" "select $(grep -c 'Ready.*Projector' "$DIR/watch.txt")" "1"
+eq "watch: old answers tidied" "select string_agg(distinct concat_ws('/', r.how, r.service), ',') from hub.reads r join hub.entries e on e.row_id = r.entry where e.work = $LF and r.how is not null and r.how in ('Physical', 'Projector', 'Streaming', 'Disc', 'stan') and (r.how <> 'Streaming' or r.service is not null)" "Physical,Projector,Streaming/Disney+,Streaming/Stan"
+eq "watch: albums left alone" "select count(*) from hub.reads r join hub.entries e on e.row_id = r.entry join hub.works w on w.row_id = e.work where w.kind = 'album' and r.how = 'Disc'" "1"
+eq "watch: run again, nothing changes" "select '$(hows)'" "$HW"
+as_me "$O" "select hub.restore_title($K3)" >/dev/null; eq "watch: a film deleted before this still goes back" "select count(*) from hub.deleted where row_id = $K3" "0"
+FE=$(one "select row_id from hub.entries where work = $LF"); as_me "$O" "select hub.save('[{\"op\":\"update\",\"table\":\"entries\",\"id\":$FE,\"set\":{\"watch_on\":[\"Plex\",\"Stan\"]},\"was\":{\"watch_on\":null}}]')" >/dev/null
+eq "watch: the app saves a list of ways" "select watch_on::text from hub.entries where row_id = $FE" "{Plex,Stan}"
+as_me "$O" "select hub.save('[{\"op\":\"update\",\"table\":\"entries\",\"id\":$FE,\"set\":{\"watch_on\":null},\"was\":{\"watch_on\":[\"Plex\",\"Stan\"]}}]')" >/dev/null; eq "watch: and clears it" "select watch_on is null from hub.entries where row_id = $FE" "t"
 
 echo "--- import report ---"; cat "$DIR/import-report.txt"
 echo "--- import summary ---"; cat "$DIR/import-summary.txt"
