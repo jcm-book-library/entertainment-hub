@@ -1,28 +1,28 @@
 # Entertainment Hub: handover
 
-Last rewritten: 29 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look and decisions: see `CLAUDE.md`.
+Last rewritten: 31 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look and decisions: see `CLAUDE.md`.
 
 ## Where things stand
 - **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`).
 - **Steps 3 and 4 are live** and checked by the owner. `07-save.sql` is run.
 - **The switch is done** (merged 28 Dec): the owner logs only in the hub.
 
-## Done in the last stretch (26–27 Dec)
-- **Delete and TV specials:** live. 12 titles still have no match, under "Needs you" in Settings; two are 2027 albums with no name yet.
-- **Goals and Books Insights:** live.
-- **The switch:** `10-switch.sql` previews, then `hub.catch_up(true)` runs once. The app reads its date from `hub.settings` (`switched`).
+## The January update (mocked up and approved 30 Dec; SPEC section 11)
+Three parts, each its own PR:
+1. **Tabs, title pages, the day it was finished: built**, no Supabase step. Goals moved from the menu into each section; TV's goal counts seasons.
+2. **Reading graph, front strip.** The mock-ups' rules are in SPEC section 11.
+3. **2027 Shortlist and Lists**, filled from books noted "2027 Must", then the album blurb. One Supabase file (`11-`): list columns, a day a copy was bought (for "recently bought" in Music), and PDF copies renamed Download (the app shows them as Download already).
 
 ## Decisions the owner has made
 - Archive sheets per section in the owner's Drive folder "Entertainment Hub archive" replace backups in the sheets; the app's Download (SPEC section 8) is the ongoing copy.
 - TV tracks the season only; games: Playlist · Playing · Played · DNF, hours as the console's running total.
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads.
 
-## Next steps (in order, switch moved first 28 Dec)
-1. A week after the switch, move `ourlibrary.au` here (SPEC section 9). Only the owner uses Our Library.
-   With it: the January update, notes at the top of SPEC section 11. Mock up the chart first.
-2. The phone quick screen (artboard Phone).
-3. Calibre covers: needs the owner's Mac on and connected.
-4. Lists, "released in a year" first (SPEC section 11).
+## Next steps
+1. Parts 2 and 3 above.
+2. A week after the switch, move `ourlibrary.au` here (SPEC section 9). Only the owner uses Our Library.
+3. The phone quick screen (artboard Phone).
+4. Calibre covers: needs the owner's Mac on and connected.
 Then: "again", recommendations, "What changed this week", where a copy is kept (shelf or box).
 
 ## Gotchas
@@ -37,7 +37,7 @@ Then: "again", recommendations, "What changed this week", where a copy is kept (
 - `lookup` runs with Verify JWT off: it checks the owner itself (reads `hub.settings` with the caller's own sign-in). After changing it, the owner must paste and deploy it again.
 - The refresh is a clock in the database (`hub-refresh`, every 5 minutes) that calls `lookup` only when something is due. `lookup` has no database key: a random one made in `hub_private` opens two functions in `public`. What a source may change is decided only in `hub_private.fill_in`.
 - Add saves the title first, then cast, dates, seasons and tracks in saves of 50. `works.id` is the highest plus one.
-- Until the switch, everything about days stops at the last day copied from Our Library (the newest `log` row with a `legacy_book_id`).
+- `ui.tab` is the tab last open in a section: `backTo()` returns there. Home has its own `ui`.
 - `reads.current` is the page for books and the % for games.
 - Deleting a time through deletes its `log` rows first (the database would only unlink them). `opposite()` rejoins them on Undo. More than 48 log rows is refused (`hub.save` takes 50 changes). A book's reads can't be deleted one by one.
 - Deleting a title moves it to `hub.deleted` (`09-delete.sql`), put back from Settings. The catch-up skips books in there.
@@ -45,7 +45,7 @@ Then: "again", recommendations, "What changed this week", where a copy is kept (
 - Don't name anything `history` in `app.html`: it hides the browser's own and breaks the email link sign-in.
 
 ## Open questions for the owner
-- Lego as a sixth section (not in the schema yet); the day colours in Goals; shared kit with the Life Hub (SPEC section 12). Ideas for later: section 11.
+- Lego as a sixth section (not in the schema yet); shared kit with the Life Hub (SPEC section 12). Ideas for later: section 11.
 
 ## Files that matter
 - `app.html`: the app (`index.html` is built). `tests/app/`: its tests. `docs/SPEC.md`: the plan. `supabase/01–10`: schema, migration, import, audit, save, refresh, delete, switch. `supabase/functions/lookup`: search. `tools/import/`: the archive import. `tests/sql/`: the database tests.

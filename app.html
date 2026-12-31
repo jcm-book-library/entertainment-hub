@@ -62,7 +62,7 @@ button,input{font:inherit}
 .navlink small{font-size:12px;font-weight:400;color:var(--railmuted);font-variant-numeric:tabular-nums}
 .navlink[aria-current] small{color:var(--railfg)}
 .rail .foot{margin-top:auto}
-.topbar{display:none}
+.topbar,.phonenav{display:none}
 main{flex:1;min-width:0;max-width:1180px;padding:36px 48px 104px}
 main:focus{outline:none}
 
@@ -73,8 +73,9 @@ main:focus{outline:none}
 .pagehead a:hover{color:var(--fg);text-decoration:underline}
 .block{padding:26px 0 30px;border-bottom:1px solid var(--line)}
 .block:last-child{border-bottom:0}
-.block>h2{margin-bottom:12px}
-.tiles{display:none}
+.block>h2{margin-bottom:12px;font-size:20px;font-weight:500}
+.goals5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 28px}
+.goals5 a{display:block;min-height:44px;color:var(--fg);text-decoration:none;font-size:14px}.goals5 a:hover span{text-decoration:underline}.goals5 b{display:block;font-size:24px;line-height:1.25;font-weight:700}.goals5 span,.goals5 small{color:var(--soft)}.goals5 small{display:block;font-size:13px;color:var(--muted)}.goals5 .goalbar{margin-top:6px}
 .now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
 .now li{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);min-width:0}
 .cover{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:2/3;background:color-mix(in srgb,var(--c) 34%,#0c0e12);color:#fff;padding:8px;display:flex;align-items:flex-end;font-size:12px;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere;transition:transform .25s ease,box-shadow .25s ease}
@@ -100,14 +101,9 @@ main:focus{outline:none}
 .score{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--soft)}
 .score b{font-size:15px;color:var(--fg)}
 .hooked{font-size:11px;font-weight:700;letter-spacing:.08em;border:1px solid var(--soft);border-radius:3px;padding:0 5px;color:var(--fg)}
-.next li{display:flex;align-items:center;gap:14px;min-height:48px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
-.next i{flex:0 0 6px;height:28px;border-radius:2px;background:var(--c)}
-.next b{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}
-.next span{color:var(--muted);text-align:right}
 
 /* Section pages */
 .strip{display:flex;align-items:center;justify-content:space-between;min-height:108px;padding:0 28px;background:color-mix(in srgb,var(--c) 7%,transparent);border-bottom:2px solid color-mix(in srgb,var(--c) 45%,transparent)}
-.strip p{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
 .strip h1{font-size:34px;line-height:1.2}
 .strip svg{stroke:var(--c);opacity:.75;transition:transform .4s ease}
 .strip:hover svg{transform:rotate(-6deg) scale(1.05)}
@@ -124,8 +120,7 @@ main:focus{outline:none}
 .chip:hover{background:var(--field)}
 .chip[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
 .headrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:12px}
-.headrow h2,#secTop h2,.halves h2{font-size:20px;font-weight:500;margin:0}
-#secTop .block>h2{margin-bottom:12px}
+.headrow h2,.halves h2{font-size:20px;font-weight:500;margin:0}
 .headrow small{font-size:14px;font-weight:400;color:var(--muted)}
 .viewby{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px;color:var(--soft)}
 .viewby select{height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font:inherit;padding:0 10px}
@@ -135,8 +130,8 @@ main:focus{outline:none}
 .rnring .ring{position:relative;margin:0;width:46px;height:46px;justify-content:center;font-size:11px;font-weight:700;color:var(--fg)}
 .rnring svg{position:absolute;inset:0;width:46px;height:46px}
 .rnbook{display:flex;flex-direction:column;gap:3px;min-width:0}
-a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
-.rows a{color:var(--fg);text-decoration:none}.rows a:hover,a.ttl:hover,.recent a:hover,.blist a:hover,.next a:hover{text-decoration:underline}
+a.ttl,.recent a,.blist a,.rnbook a{color:var(--fg);text-decoration:none}
+.rows a{color:var(--fg);text-decoration:none}.rows a:hover,a.ttl:hover,.recent a:hover,.blist a:hover{text-decoration:underline}
 .bars{display:flex;align-items:flex-end;gap:2px;height:22px}
 .bars i{width:6px;border-radius:1px;background:var(--btnline)} .bars i.on{background:var(--c)}
 .logform{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -147,10 +142,10 @@ a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
 .ask{grid-column:2/-1;display:flex;flex-direction:column;gap:12px;padding:8px 0 6px}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
 .posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 14px}
-.posters.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 18px}
+.posters.small{grid-template-columns:repeat(10,minmax(0,1fr));gap:16px 12px}
 .posters li{min-width:0}
 .posters a{display:flex;flex-direction:column;gap:5px;text-decoration:none;color:var(--fg)}
-.posters.five .cover{font-size:16px;padding:12px}
+.posters.small .cover{font-size:11px;padding:6px}.posters.small .pw .n{left:4px;top:4px;min-width:22px;padding:1px 5px;font-size:13px}.posters.small .pt{font-size:12px}.posters.small .ps{font-size:12px}
 .pw{position:relative}.pw .n{position:absolute;left:8px;top:8px;min-width:28px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.72);color:#fff;text-align:center;font-size:16px;pointer-events:none}
 .pt{font-size:13px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .ps{font-size:12px;color:var(--soft)}
@@ -221,7 +216,10 @@ a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
 .themes small{font-weight:400;color:var(--muted)}
 
 /* Goals and Insights */
-.strip .right{display:flex;align-items:center;gap:22px}.strip .right a{display:flex;align-items:center;min-height:44px;color:var(--c);font-size:14px;font-weight:500;text-decoration:none}.strip .right a:hover{text-decoration:underline}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;display:flex;align-items:center;min-height:50px;padding:0 16px;text-decoration:none;color:var(--soft);font-weight:500;font-size:15px;border-bottom:3px solid transparent}.tabs a:hover{color:var(--fg)}.tabs a[aria-current]{color:var(--fg);border-color:var(--c)}
+.series li{border-top:1px solid var(--line)}.series button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:48px;padding:8px 0;border:0;background:none;color:var(--fg);font:inherit;font-size:15px;text-align:left;cursor:pointer}.series b{font-weight:500}.series button:hover b{text-decoration:underline}.series span{color:var(--muted)}.series .posters{padding:8px 0 22px}
+.halves .gap{height:30px}.ask .day{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .today{display:flex;flex-wrap:wrap;align-items:center;gap:6px 36px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--soft)}
 .today b{font-size:18px;color:var(--fg);margin-right:5px}.today .textbtn{margin-left:auto;display:inline-flex;align-items:center;font-size:14px}.today p{flex:1 0 100%;color:var(--muted)}
 .goal{display:grid;grid-template-columns:120px 230px minmax(0,1fr);gap:12px 24px;align-items:start}
@@ -267,7 +265,7 @@ a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
 .signbox .msg{min-height:1.45em;color:var(--soft)}
 .signalt{display:flex;flex-wrap:wrap;gap:0 24px}
 
-@media (max-width:1150px) and (min-width:760px){ .rnhead{display:none} .rn{grid-template-columns:46px repeat(3,minmax(0,1fr)) 108px 216px} .rnbook{grid-column:2/-1} .rn .fig:nth-of-type(2){grid-column:2} .rn .fig::after{content:' ' attr(data-l);color:var(--muted)} .halves{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:1150px) and (min-width:760px){ .posters.small{grid-template-columns:repeat(5,minmax(0,1fr))} .rnhead{display:none} .rn{grid-template-columns:46px repeat(3,minmax(0,1fr)) 108px 216px} .rnbook{grid-column:2/-1} .rn .fig:nth-of-type(2){grid-column:2} .rn .fig::after{content:' ' attr(data-l);color:var(--muted)} .halves{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:999px){ .add{grid-template-columns:minmax(0,1fr);gap:28px;max-width:560px} }
 @media (max-width:1000px) and (min-width:760px){ main{padding:32px 28px 104px} .now{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:759px){
@@ -279,18 +277,16 @@ a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
   main{padding:8px 20px calc(104px + env(safe-area-inset-bottom))}
   .pagehead{padding-bottom:16px}
   .pagehead h1{font-size:26px}
-  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:18px 0 24px;border-bottom:1px solid var(--line)}
-  .tiles a{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:88px;padding:12px 14px;border-radius:12px;text-decoration:none;color:#fff;background:color-mix(in srgb,var(--c) 38%,#0c0e12)}
-  .tiles li:first-child{grid-column:1/-1}
-  .tiles b{font-size:20px;text-transform:uppercase;letter-spacing:.02em}
-  .tiles span{font-size:26px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+  .phonenav{display:flex;justify-content:space-between;gap:4px;padding:0 12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+  .phonenav a{flex:none;display:flex;align-items:center;min-height:46px;padding:0 8px;font-size:14px;font-weight:500;color:var(--soft);text-decoration:none;border-bottom:3px solid transparent}.phonenav a[aria-current]{color:var(--fg);border-color:var(--c,var(--fg))}
+  .goals5{grid-template-columns:repeat(2,minmax(0,1fr))}
   .now{grid-template-columns:minmax(0,1fr)}
   .rows li{grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:10px 0}
   .rows .d,.rows .n{font-size:13px} .rows b{grid-row:1;grid-column:1} .rows .kind{grid-row:1;grid-column:2;text-align:right}
   .rows .d{grid-row:2;grid-column:1} .rows .a{grid-row:2;grid-column:2;font-size:13px} .rows .n{grid-row:3;grid-column:1/-1}
   .fin{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
   .fin .cover{font-size:14px;padding:8px}
-  .strip{padding:0 18px;min-height:96px}
+  .strip{padding:0 18px;min-height:72px}.strip svg{height:44px;width:44px}
   .chip{padding:0 14px}
   .rnhead{display:none}
   .rn{grid-template-columns:46px repeat(3,minmax(0,1fr));gap:12px}
@@ -299,7 +295,7 @@ a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
   .rn .fig:nth-of-type(2){grid-column:2}
   .rn .bars{grid-column:1/-1} .rn .bars i{flex:1;width:auto}
   .rn .logform{grid-column:1/-1} .rn .logform input{flex:1}
-  .posters{grid-template-columns:repeat(3,minmax(0,1fr))} .posters.five{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px} .posters.five .cover{font-size:13px;padding:8px}
+  .posters{grid-template-columns:repeat(3,minmax(0,1fr))} .posters.small{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px} .posters.small .cover{font-size:9px;padding:4px} .posters.small .pt,.posters.small:not(.done) .ps{display:none} .posters.small .ps{font-size:11px}
   .recent li,.blist li{grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:10px 0}
   .recent .d{grid-row:2;grid-column:1;font-size:13px} .recent a{grid-row:1;grid-column:1} .recent .who{grid-row:3;grid-column:1/-1;font-size:13px} .recent li>:last-child{grid-row:1;grid-column:2}
   .ba{grid-row:2;grid-column:1;font-size:13px} .bt{grid-row:1;grid-column:1} .br{grid-row:1;grid-column:2;text-align:right} .bf{grid-row:2;grid-column:2;font-size:13px}
@@ -308,7 +304,7 @@ a.ttl,.recent a,.blist a,.next a,.rnbook a{color:var(--fg);text-decoration:none}
   .halves{grid-template-columns:minmax(0,1fr)} .field,.loglist li{grid-template-columns:104px minmax(0,1fr)}
   .themes{grid-template-columns:repeat(2,minmax(0,1fr))}
   .topbar nav{display:flex;gap:20px}
-  .strip .right svg{display:none} .today{gap:4px 24px} .today .textbtn{margin-left:0}
+  .tabs a{padding:0 12px} .today{gap:4px 24px} .today .textbtn{margin-left:0}
   .goal{grid-template-columns:minmax(0,1fr);gap:8px} .goal .btn{flex:none;min-width:110px} .goal .say{min-height:0}
   .dayrow{grid-template-columns:28px repeat(31,minmax(0,1fr));gap:1px;margin-top:1px} .dayrow i{border-radius:2px}
   .pair{grid-template-columns:minmax(0,1fr);border:0} .pair .ins,.pair .ins:first-child,.pair .ins:last-child{padding:26px 0 30px;border:0;border-bottom:1px solid var(--line)}
@@ -324,7 +320,8 @@ try { const t = localStorage.getItem('hub-theme'); if (t) document.documentEleme
 <div id="sign" hidden></div>
 <div id="app" hidden>
   <nav class="rail" aria-label="Main" id="rail"></nav>
-  <div class="topbar"><a href="#/" class="cond">The Hub</a><nav aria-label="More"><a href="#/goals">Goals</a><a href="#/settings">Settings</a></nav></div>
+  <div class="topbar"><a href="#/" class="cond">The Hub</a><a href="#/settings">Settings</a></div>
+  <nav class="phonenav" id="phonenav" aria-label="Sections"></nav>
   <main id="main" tabindex="-1"></main>
   <div id="toast" role="status"></div>
 </div>
@@ -534,7 +531,7 @@ async function pool(items, width, fn) {
 /* ---------- what Home and the menu need ---------- */
 const state = { data: null, raw: null, lib: null, libLoading: null, fullLoading: null, saves: 0, error: '', loading: null, at: 0, run: 0, saved: null };
 const WORK_COLS = 'row_id,id,kind,title,creators,year,release_date,next_air,pages,hours_main,hours_complete,cover,where_to_find,series,series_num,genre,tmdb,imdb,igdb,mbid,ol_work';
-const ENTRY_COLS = 'row_id,work,status,tier,tier_order,stage,rating,hooked,cant_find,added';
+const ENTRY_COLS = 'row_id,work,status,tier,tier_order,stage,rating,hooked,cant_find,added,favourite';
 async function fetchHome() {
   const from = iso(plusDays(0)), to = iso(plusDays(7));
   const [works, entries, open, done, dates, last] = await Promise.all([
@@ -572,14 +569,7 @@ function shape(d) {
   for (const w of d.works) { add(w.row_id, w.next_air, 'Next episode or season'); add(w.row_id, w.release_date, 'Release day'); }
 
   const finished = d.done.filter(r => byEntry.has(r.entry)).slice(0, 5).map(r => ({ r, e: byEntry.get(r.entry) }));
-
-  const order = e => e.tier_order == null ? Infinity : Number(e.tier_order);
-  const queues = SECTIONS.map(s => items.filter(e => e.w.kind === s.kind && e.tier === 'Next 10' && s.wait.includes(e.status))
-    .sort((a, b) => order(a) - order(b) || a.w.title.localeCompare(b.w.title)));
-  const next = [];                                              // one from each section in turn
-  for (let i = 0; next.length < 5 && queues.some(q => q[i]); i++) for (const q of queues) if (q[i] && next.length < 5) next.push(q[i]);
-
-  return { items, counts, total: items.length, now, coming: [...coming.values()].sort((a, b) => a.date.localeCompare(b.date)), finished, next, lastDownload: d.last || '' };
+  return { items, counts, total: items.length, now, coming: [...coming.values()].sort((a, b) => a.date.localeCompare(b.date)), finished, lastDownload: d.last || '' };
 }
 function load() {
   if (state.loading) return state.loading;
@@ -588,7 +578,7 @@ function load() {
     let raw = null, lib = null, err = null;
     try {
       for (let at = -1; at !== state.saves;) {                  // something saved while this was on its way: ask again
-        at = state.saves; [raw, lib] = await Promise.all([fetchHome(), state.lib || secNow() || route() === 'goals' ? fetchLib() : null]);
+        at = state.saves; [raw, lib] = await Promise.all([fetchHome(), state.lib || secNow() ? fetchLib() : null]);
         if (run !== state.run) return;
       }
     } catch (e) { err = e; }
@@ -602,8 +592,10 @@ function load() {
 }
 
 /* ---------- pages ---------- */
-/* Addresses: #/films is a section, #/films/12 is title 12 in it, #/films/add adds one, #/books/insights is its charts. */
-const place = () => { const m = /^#\/(\w+)(?:\/(\d+|add|insights))?$/.exec(location.hash) || [], sec = SECTIONS.find(s => s.path === m[1]); return sec ? { sec, add: m[2] === 'add', insights: m[2] === 'insights' && !!KIND[sec.kind].insights, id: /^\d/.test(m[2] || '') ? Number(m[2]) : null } : { page: ['settings', 'goals'].includes(m[1]) && !m[2] ? m[1] : '' }; };
+/* Addresses: #/films is a section's Home, #/films/library one of its tabs, #/films/12 is title 12 in it, #/films/add adds one. */
+const TABS = [['', 'Home'], ['library', 'Library'], ['lists', 'Lists'], ['goals', 'Goals'], ['insights', 'Insights']], tabsOf = s => TABS.filter(([t]) => t !== 'insights' || KIND[s.kind].insights);
+const place = () => { const m = /^#\/(\w+)(?:\/(\d+|[a-z]+))?$/.exec(location.hash) || [], sec = SECTIONS.find(s => s.path === m[1]), at = m[2] || ''; return sec ? { sec, add: at === 'add', tab: tabsOf(sec).some(t => t[0] === at) ? at : '', id: /^\d/.test(at) ? Number(at) : null } : { page: m[1] === 'settings' && !at ? 'settings' : '' }; };
+const backTo = s => `#/${s.path}${ui.tab ? '/' + ui.tab : ''}`;      // the tab I was last on
 const secNow = () => place().sec || null;
 const route = () => { const p = place(); return p.sec ? p.sec.path : p.page; };
 function drawRail() {
@@ -613,16 +605,18 @@ function drawRail() {
   $('rail').replaceChildren(
     h('a', { class: 'brand', href: '#/' }, h('b', { class: 'cond' }, 'The Hub'), h('span', null, 'Entertainment')),
     h('ul', null, link('', 'Home'), SECTIONS.map(s => link(s.path, s.label, s.kind))),
-    h('ul', { class: 'foot' }, link('goals', 'Goals'), link('settings', 'Settings')));
+    h('ul', { class: 'foot' }, link('settings', 'Settings')));
+  $('phonenav').replaceChildren(...[['', 'Home'], ...SECTIONS.map(s => [s.path, s.label, s.kind])].map(([path, label, kind]) => h('a', { href: '#/' + path, c: kind, 'aria-current': at === path && 'page' }, label)));
 }
 function draw() {
   if ($('app').hidden) return;
   drawRail();
-  const { sec, id, add, insights } = place(), at = route(), e = id && state.data && titleAt(sec, id);
-  if (sec) ui = uis[sec.kind] = uis[sec.kind] || newUi();
-  document.title = (at ? (e ? e.w.title : add ? 'Add ' + aOne(sec) : insights ? sec.label + ' insights' : sec ? sec.label : at === 'goals' ? 'Goals' : 'Settings') + ' · ' : '') + 'Entertainment Hub';
+  const { sec, id, add, tab } = place(), at = route(), e = id && state.data && titleAt(sec, id);
+  const own = sec ? sec.kind : 'home'; ui = uis[own] = uis[own] || newUi();
+  if (sec && !id && !add && ui.tab !== tab) Object.assign(ui, { tab, shown: 24 });
+  document.title = (at ? (e ? e.w.title : add ? 'Add ' + aOne(sec) : sec ? byEach([sec.label, tab && TABS.find(t => t[0] === tab)[1]], ' ') : 'Settings') + ' · ' : '') + 'Entertainment Hub';
   $('main').style.setProperty('--c', sec ? `var(--${sec.kind})` : 'var(--fg)');
-  keepFocus(() => $('main').replaceChildren(...(at === 'settings' ? settingsPage() : at === 'goals' ? goalsPage() : insights ? KIND[sec.kind].insights(sec) : id ? titlePage(sec, id) : add ? addPage(sec) : sec ? sectionPage(sec) : homePage()).filter(Boolean)));
+  keepFocus(() => $('main').replaceChildren(...(at === 'settings' ? settingsPage() : id ? titlePage(sec, id) : add ? addPage(sec) : tab === 'insights' ? KIND[sec.kind].insights(sec) : sec ? sectionPage(sec) : homePage()).filter(Boolean)));
 }
 /* Redraw without losing the cursor: whatever has data-f and was in use is found again afterwards. */
 function keepFocus(redraw) {
@@ -662,36 +656,36 @@ function ring(part) {
 }
 let showAllNow = false;
 function homePage() {
-  const d = state.data, block = (title, body) => h('section', { class: 'block', 'aria-label': title }, h('h2', { class: 'label' }, title), body);
+  const d = state.data;
   const head = h('div', { class: 'pagehead' }, h('h1', { class: 'cond' }, longDay(new Date())),
     d && h('a', { href: '#/settings' }, 'Last download: ' + (d.lastDownload ? ago(d.lastDownload) : 'never')));
   if (!d) return [head, notice(), waiting()];
   const shown = showAllNow ? d.now : d.now.slice(0, 6);
+  needLib();
   return [head, notice(),
-    h('ul', { class: 'tiles', 'aria-label': 'Sections' }, SECTIONS.map(s => h('li', null, h('a', { href: '#/' + s.path, c: s.kind }, h('b', { class: 'cond' }, s.label), h('span', null, n0(d.counts[s.kind].total)))))),
-    block('In progress', !d.now.length ? h('p', { class: 'quiet' }, 'Nothing on the go.') : h('div', null,
+    block('On The Go', !d.now.length ? h('p', { class: 'quiet' }, 'Nothing on the go.') : h('div', null,
       h('ul', { class: 'now' }, shown.map(x => {
-        const w = x.e.w, p = progressOf(x);
+        const e = x.e, w = e.w, p = progressOf(x), r = state.lib && openRead(e);
         return h('li', { c: w.kind }, cover(w), h('div', { class: 'txt' }, h('span', { class: 'kind' }, SEC[w.kind].one), titleLink(w, 'ttl'),
-          p.text && h('span', { class: 'sub' }, p.text), p.part != null && ring(p.part)));
+          p.text && h('span', { class: 'sub' }, p.text), p.part != null && ring(p.part), r && (w.kind === 'book' ? [logForm(e, r), finishAsk(e, r)] : w.kind === 'game' ? gameForm(e, r) : w.kind === 'tv' ? seasonForm(e, r) : null)));
       })),
       d.now.length > shown.length && h('button', { class: 'textbtn more', onclick: () => { showAllNow = true; draw(); } }, `Show ${d.now.length - shown.length} more`))),
-    block('Coming up this week', !d.coming.length ? h('p', { class: 'quiet' }, 'Nothing with a date in the next seven days.') :
+    block('Goals', state.lib ? goalsSummary() : h('p', { class: 'quiet' }, state.error ? 'Not loaded.' : 'Loading…')),
+    d.coming.length ? block('Coming Up This Week',
       h('ul', { class: 'rows' }, d.coming.map(c => { const n = daysAway(c.date); return h('li', { c: c.e.w.kind },
         h('span', { class: 'd' }, shortDay(fromIso(c.date))), h('b', null, titleLink(c.e.w)), h('span', { class: 'd n' }, c.note),
-        h('span', { class: 'kind' }, SEC[c.e.w.kind].one), h('span', { class: 'a' }, n <= 0 ? 'today' : n === 1 ? 'tomorrow' : n + ' days')); }))),
-    block('Last 5 finished', !d.finished.length ? h('p', { class: 'quiet' }, 'Nothing finished with a date yet.') :
+        h('span', { class: 'kind' }, SEC[c.e.w.kind].one), h('span', { class: 'a' }, n <= 0 ? 'today' : n === 1 ? 'tomorrow' : n + ' days')); }))) : null,
+    block('Recently Finished', !d.finished.length ? h('p', { class: 'quiet' }, 'Nothing finished with a date yet.') :
       h('ul', { class: 'fin' }, d.finished.map(({ e, r }) => {
         const w = e.w, score = r.rating != null ? r.rating : e.rating;
         return h('li', { c: w.kind }, cover(w), h('span', { class: 'kind' }, SEC[w.kind].one), titleLink(w, 'ttl', w.title + (w.kind === 'tv' && r.season != null ? ` · S${r.season}` : '')),
           h('span', { class: 'score' }, score != null && h('span', null, h('b', null, String(Number(score))), '/' + SEC[w.kind].scale), e.hooked === true && h('span', { class: 'hooked' }, 'HOOKED')));
-      }))),
-    block('Next up', !d.next.length ? h('p', { class: 'quiet' }, 'Nothing in your Next 10 yet.') :
-      h('ol', { class: 'next' }, d.next.map(e => h('li', { c: e.w.kind }, h('i', { 'aria-hidden': 'true' }), h('b', null, titleLink(e.w)),
-        h('span', null, SEC[e.w.kind].one + (e.cant_find ? ' · Can\'t find it' : e.w.where_to_find ? ' · ' + e.w.where_to_find : ''))))))
+      })))
   ];
 }
-const sectionHead = s => h('div', { class: 'strip', c: s.kind }, h('div', null, h('p', null, shortDay(new Date())), h('h1', { class: 'cond' }, s.label)), h('div', { class: 'right' }, KIND[s.kind].insights && h('a', { href: `#/${s.path}/insights` }, 'Insights →'), svg(s.emblem)));
+/* The top of a section: its name and its tabs. */
+const sectionHead = s => [h('div', { class: 'strip', c: s.kind }, h('h1', { class: 'cond' }, s.label), svg(s.emblem)),
+  h('nav', { class: 'tabs', 'aria-label': s.label }, tabsOf(s).map(([t, name]) => h('a', { href: `#/${s.path}${t ? '/' + t : ''}`, 'aria-current': place().tab === t && 'page' }, name)))];
 /* ---------- saving ----------
    Every change goes through hub.save (supabase/07-save.sql): all of it or none, and only if what was there is still there.
    A change is { op, table, id, set, was, ref }. Undo sends the opposite. */
@@ -859,9 +853,10 @@ function logGame(e, typedHours, typedPct) {
 }
 const lastConsole = e => { const r = readsOf(e).find(x => x.platform), c = rowsOf('copies').find(x => x.entry === e.row_id && x.platform); return r ? r.platform : c ? c.platform : null; };
 /* Status changes keep the reads (viewings, seasons, playthroughs) in step. */
-function setStatus(e, status, rating) {
+/* The day it was finished comes from the question asked (whenAsk): today unless changed, or null for not known. */
+function setStatus(e, status, rating, date) {
   return save(() => {
-    const row = rowById('entries', e.row_id), kind = e.w.kind, s = SEC[kind], t = today(), of = num(e.w.pages); if (row.status === status) return null;
+    const row = rowById('entries', e.row_id), kind = e.w.kind, s = SEC[kind], t = today(), end = date === undefined ? t : date, of = num(e.w.pages); if (row.status === status) return null;
     const r = openRead(e, ['Reading']) || openRead(e, ['Paused']), ent = { status }, ops = [];
     if (!s.wait.includes(status) && row.tier) Object.assign(ent, { tier: null, tier_order: null });
     if (status !== 'Want' && row.stage) ent.stage = null;
@@ -869,12 +864,26 @@ function setStatus(e, status, rating) {
     ops.push(upd('entries', row, ent));
     if (status === s.now) ops.push(r ? upd('reads', r, { status: 'Reading' }) : ins('reads', { entry: e.row_id, status: 'Reading', started: t, ...(kind === 'tv' ? { season: nextSeason(e) } : kind === 'game' ? { platform: lastConsole(e) } : {}) }));
     else if (status === KIND[kind].done) {
-      const set = { status: 'Finished', finished: t, ...(kind === 'book' && of ? { current: of } : {}), ...(rating != null ? { rating } : {}) };
+      const set = { status: 'Finished', finished: end, ...(kind === 'book' && of ? { current: of } : {}), ...(rating != null ? { rating } : {}) };
       if (r) ops.push(upd('reads', r, set)); else if (kind !== 'tv' || !readsOf(e).length) ops.push(ins('reads', { entry: e.row_id, ...set }));   // a show can be finished with its seasons already logged
-    } else if (r) ops.push(upd('reads', r, status === 'DNF' ? { status, finished: t } : { status: 'Paused' }));
-    else if (status === 'DNF' && kind === 'film') ops.push(ins('reads', { entry: e.row_id, status, finished: t }));
+    } else if (r) ops.push(upd('reads', r, status === 'DNF' ? { status, finished: end } : { status: 'Paused' }));
+    else if (status === 'DNF' && kind === 'film') ops.push(ins('reads', { entry: e.row_id, status, finished: end }));
     return ops.filter(o => o.op !== 'update' || Object.keys(o.set).some(k => o.set[k] !== o.was[k]));
-  }, `${e.w.title}: ${status}.`, () => { ui.edit = null; });
+  }, `${e.w.title}: ${status}.`, () => { ui.edit = null; ui.form = null; });
+}
+const onOrPaused = e => openRead(e) || openRead(e, ['Paused']);
+/* Whether that status ends a time through, so there's a day to ask for. */
+const endsOne = (e, status) => { const k = e.w.kind, r = onOrPaused(e); return status === KIND[k].done ? !!r || k !== 'tv' || !readsOf(e).length : status === 'DNF' && (!!r || k === 'film'); };
+const dayWrong = (v, r) => !v ? '' : !/^\d{4}-\d{2}-\d{2}$/.test(v) || v > today() ? 'Pick a day up to today, or leave it blank.' : r && r.started && v < r.started ? `That's before you started it, ${niceDate(r.started)}. Pick a later day, or change the start date first.` : '';
+function pickStatus(e, status) {
+  if (status === e.status || !endsOne(e, status) || !ui.edit) return setStatus(e, status);
+  ui.edit.ask = { status, date: today(), msg: '' }; draw(); const f = $('main').querySelector('.ask.open input'); if (f) f.focus(); clearOfToast();
+}
+function whenAsk(e, f, cancel) {
+  const id = 'when' + e.row_id, q = f.status === 'DNF' ? 'When did you stop?' : { film: 'When did you watch it?', album: 'When did you listen to it?' }[e.w.kind] || 'When did you finish it?';
+  const go = d => { f.msg = dayWrong(d, onOrPaused(e)); if (f.msg) { f.date = d; draw(); return; } setStatus(e, f.status, undefined, d || null); };
+  return h('div', { class: 'ask open', role: 'group', 'aria-label': q }, h('label', { class: 'day' }, q, h('input', { type: 'date', max: today(), 'data-f': id, value: f.date || null, oninput: ev => { f.date = ev.target.value; } })), formMsg(f),
+    h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', onclick: () => go(f.date) }, 'Save'), h('button', { class: 'btn', type: 'button', onclick: () => go(iso(plusDays(-1))) }, 'Yesterday'), h('button', { class: 'btn', type: 'button', onclick: () => go('') }, 'Not Sure'), h('button', { class: 'textbtn', type: 'button', onclick: cancel }, 'Cancel')));
 }
 /* A film watched or an album listened to: always a new line, so rewatches keep their own dates. */
 function logTime(e, f) {
@@ -892,9 +901,10 @@ function logTime(e, f) {
 function finishSeason(e, f, then) {
   const score = readScore('tv', f.score.trim());
   if (score === undefined) { f.msg = RATE.tv.say; draw(); return; }
+  if ((f.msg = dayWrong(f.date, onOrPaused(e)))) { draw(); return; }
   return save(() => {
-    const r = openRead(e) || openRead(e, ['Paused']), row = rowById('entries', e.row_id); if (!r) throw fail('There\'s no season on the go.');
-    const ops = [upd('reads', r, { status: 'Finished', finished: today(), close: f.close, ...(score != null ? { rating: score } : {}) })];
+    const r = onOrPaused(e), row = rowById('entries', e.row_id); if (!r) throw fail('There\'s no season on the go.');
+    const ops = [upd('reads', r, { status: 'Finished', finished: f.date || null, close: f.close, ...(score != null ? { rating: score } : {}) })];
     if (then === 'Watching') ops.push(ins('reads', { entry: e.row_id, status: 'Reading', started: today(), season: r.season != null ? r.season + 1 : null }));
     if (row.status !== then) ops.push(upd('entries', row, { status: then }));
     return ops;
@@ -1022,23 +1032,23 @@ function needFull(e) {
 const has = (e, st) => e.times || e.status === st;
 const byEach = (a, b) => a.filter(Boolean).join(b || ' · ');
 const KIND = {
-  book: { done: 'Finished', one: 'book', many: 'books', search: 'books, authors or series', recent: 'Recently finished', last: 'Last finished', times: 'Each read', plan: 'Reading list',
-    filters: { All: null, Read: e => has(e, 'Finished'), 'Reading list': e => ['Want', 'To read'].includes(e.status), Owned: e => e.owned, Series: e => e.w.series },
+  book: { done: 'Finished', one: 'book', many: 'books', search: 'books, authors or series', recent: 'Recently Finished', last: 'Last Finished', times: 'Each Read', plan: 'Reading List',
+    filters: { All: null, Read: e => has(e, 'Finished'), 'Reading List': e => ['Want', 'To read'].includes(e.status), Owned: e => e.owned, Favourites: e => e.favourite },
     who: e => e.w.creators, next: e => e.w.creators, insights: s => bookInsights(s) },
-  film: { done: 'Watched', one: 'film', time: 'viewing', many: 'films', search: 'films, directors or genres', recent: 'Recently watched', last: 'Last watched', times: 'My viewings', plan: 'Watchlist',
-    filters: { All: null, Watched: e => has(e, 'Watched'), Watchlist: e => e.status === 'Watchlist', Owned: e => e.owned, 'Can\'t find it': e => e.cant_find },
+  film: { done: 'Watched', one: 'film', time: 'viewing', many: 'films', search: 'films, directors or genres', recent: 'Recently Watched', last: 'Last Watched', times: 'My Viewings', plan: 'Watchlist',
+    filters: { All: null, Watched: e => has(e, 'Watched'), Watchlist: e => e.status === 'Watchlist', Owned: e => e.owned, Favourites: e => e.favourite, 'Can\'t Find It': e => e.cant_find },
     who: e => byEach([e.w.creators, e.w.year]), next: e => e.cant_find ? 'Can\'t find it' : e.w.where_to_find || e.w.year, readWho: r => r.how,
     formats: ['DVD', 'Blu-ray', '4K', 'Digital'], how: ['Plex', 'Streaming', 'Cinema', 'Plane', 'Disc'] },
-  tv: { done: 'Finished', one: 'show', time: 'season', many: 'shows', search: 'shows or genres', recent: 'Recently finished', last: 'Last finished', times: 'Seasons', plan: 'Watchlist', doing: 'Watching',
-    filters: { All: null, Watching: e => e.status === 'Watching', Watchlist: e => e.status === 'Watchlist', Finished: e => e.status === 'Finished', Owned: e => e.owned },
+  tv: { done: 'Finished', one: 'show', time: 'season', many: 'shows', search: 'shows or genres', recent: 'Recently Finished', last: 'Last Finished', times: 'Seasons', plan: 'Watchlist', doing: 'Watching',
+    filters: { All: null, Watching: e => e.status === 'Watching', Watchlist: e => e.status === 'Watchlist', Finished: e => e.status === 'Finished', Owned: e => e.owned, Favourites: e => e.favourite },
     who: e => byEach([e.w.year, e.w.genre]), next: e => e.cant_find ? 'Can\'t find it' : e.w.where_to_find || e.w.year, readWho: r => byEach([r.season != null && 'Season ' + r.season, r.how]),
     formats: ['DVD', 'Blu-ray', '4K', 'Digital'], how: ['Plex', 'Streaming', 'Disc'] },
-  album: { done: 'Listened', one: 'album', time: 'listen', many: 'albums', search: 'albums, artists or genres', recent: 'Recently played', last: 'Last played', times: 'Each listen', plan: 'Queue',
-    filters: { All: null, Queue: e => e.status === 'To listen', Listened: e => has(e, 'Listened'), Want: e => e.status === 'Want' || e.wanted, Owned: e => e.owned, Vinyl: e => e.vinyl, Soundtracks: e => /soundtrack|score/i.test(e.w.genre || '') },
+  album: { done: 'Listened', one: 'album', time: 'listen', many: 'albums', search: 'albums, artists or genres', recent: 'Recently Played', last: 'Last Played', times: 'Each Listen', plan: 'Queue',
+    filters: { All: null, Queue: e => e.status === 'To listen', Listened: e => has(e, 'Listened'), Want: e => e.status === 'Want' || e.wanted, Owned: e => e.owned, Vinyl: e => e.vinyl, Favourites: e => e.favourite, Soundtracks: e => /soundtrack|score/i.test(e.w.genre || '') },
     who: e => e.w.creators, next: e => e.w.creators, readWho: r => r.how,
     formats: ['Vinyl', 'CD', 'Digital'], how: ['Vinyl', 'CD', 'Streaming'] },
-  game: { done: 'Played', one: 'game', time: 'playthrough', many: 'games', search: 'games or genres', recent: 'Recently finished', last: 'Last finished', times: 'Each playthrough', plan: 'Playlist', doing: 'Playing',
-    filters: { All: null, Playing: e => e.status === 'Playing', Playlist: e => e.status === 'Playlist', Played: e => has(e, 'Played'), Hooked: e => e.hooked, Owned: e => e.owned },
+  game: { done: 'Played', one: 'game', time: 'playthrough', many: 'games', search: 'games or genres', recent: 'Recently Finished', last: 'Last Finished', times: 'Each Playthrough', plan: 'Playlist', doing: 'Playing',
+    filters: { All: null, Playing: e => e.status === 'Playing', Playlist: e => e.status === 'Playlist', Played: e => has(e, 'Played'), Hooked: e => e.hooked, Owned: e => e.owned, Favourites: e => e.favourite },
     who: e => byEach([e.w.year, e.w.genre]), next: e => e.w.hours_main ? `about ${n0(e.w.hours_main)} h` : e.w.year, readWho: r => byEach([r.platform, r.hours != null && n0(r.hours) + ' h']),
     formats: ['Disc', 'Digital', 'Subscription'], platform: ['PS5', 'Switch', 'PC'] }
 };
@@ -1050,32 +1060,36 @@ function answers(kind, k) {
 }
 
 /* ---------- a section's page ---------- */
-const newUi = () => ({ q: '', filter: 'All', plan: null, sort: {}, list: false, shown: 24, page: {}, pct: {}, notYet: new Set(), rating: {}, logMsg: null, edit: null, form: null, logShown: 8, open: {}, nowAll: false, add: null, match: null });
+const cap = t => t[0].toUpperCase() + t.slice(1);
+/* Lists has the plan list and no search; Library has the search and the filters. */
+const filterOn = s => ui.tab === 'lists' ? KIND[s.kind].plan : ui.filter, wordsOn = () => ui.tab === 'lists' ? '' : ui.q.trim();
+const newUi = () => ({ q: '', filter: 'All', plan: null, sort: {}, list: false, shown: 24, page: {}, pct: {}, notYet: new Set(), rating: {}, day: {}, dayMsg: {}, tab: '', series: null, seriesAll: false, logMsg: null, edit: null, form: null, logShown: 8, open: {}, nowAll: false, add: null, match: null });
 let ui = newUi(), uis = {};                                     // each section keeps its own search, filter and view
 const titleHref = w => `#/${SEC[w.kind].path}/${w.id}`;
 const titleLink = (w, cls, text) => h('a', { class: cls, href: titleHref(w) }, text || w.title);
 const scoreText = (v, kind) => v == null ? null : h('span', { class: 'score' }, h('b', null, String(Number(v))), '/' + SEC[kind].scale);
 const magnifier = () => svg('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>');
-const SORTS = { finished: '', rating: 'My rating', title: 'Title', year: 'Year', added: 'Recently added', plan: 'My order' };
+const SORTS = { finished: '', rating: 'My Rating', title: 'Title', year: 'Year', added: 'Recently Added', plan: 'My Order' };
 const byTitle = (a, b) => a.sortKey.localeCompare(b.sortKey);
 /* One line of facts per title, worked out once per draw. */
+const mineToKeep = c => !['Subscription', 'Borrowed'].includes(c.format);       // the rest are only on loan to me
 function factsOf(s) {
   const reads = new Map(), copies = rowsOf('copies'), set = fn => new Set(copies.filter(fn).map(c => c.entry)), book = s.kind === 'book';
-  const owned = set(c => !c.wanted && c.format !== 'Subscription'), wanted = set(c => c.wanted), vinyl = set(c => !c.wanted && /vinyl/i.test(c.format || ''));
+  const owned = set(c => !c.wanted && mineToKeep(c)), wanted = set(c => c.wanted), vinyl = set(c => !c.wanted && /vinyl/i.test(c.format || ''));
   for (const r of rowsOf('reads')) if (r.status === 'Finished') { const x = reads.get(r.entry) || { n: 0, last: '' }; x.n++; if ((r.finished || '') > x.last) x.last = r.finished; reads.set(r.entry, x); }
   return titles(s.kind).map(e => { const x = reads.get(e.row_id) || { n: 0, last: '' }, w = e.w; return { ...e, times: x.n, last: x.last, owned: owned.has(e.row_id), wanted: wanted.has(e.row_id), vinyl: vinyl.has(e.row_id), sortKey: cleanText(w.title).replace(/^(the|a|an) /, ''), find: cleanText([w.title, w.creators, w.series, ...(book ? [] : [w.genre, w.year])].join(' ')) }; });
 }
-const sortNow = s => ui.sort[ui.filter] || (ui.filter === KIND[s.kind].plan ? 'plan' : 'finished');
+const sortNow = s => ui.sort[filterOn(s)] || (filterOn(s) === KIND[s.kind].plan ? 'plan' : 'finished');
 function planOrder(s) {
   const tier = e => ({ 'Next 10': 0, 'This year': 1, 'One day': 2 })[e.tier] ?? (e.status === s.wait[s.wait.length - 1] ? 3 : 4), ord = v => v == null ? Infinity : Number(v);
   return (a, b) => tier(a) - tier(b) || less(ord(a.tier_order), ord(b.tier_order));
 }
 const less = (a, b) => a === b ? 0 : a < b ? -1 : 1;
 function pick(s, all) {
-  const words = cleanText(ui.q).split(' ').filter(Boolean), f = ui.filter, want = KIND[s.kind].filters[f], ord = v => v == null ? Infinity : Number(v);
+  const words = cleanText(wordsOn()).split(' ').filter(Boolean), f = filterOn(s), want = KIND[s.kind].filters[f];
   const out = all.filter(e => (!want || want(e)) && words.every(w => e.find.includes(w)));
   const by = { finished: (a, b) => b.last.localeCompare(a.last), rating: (a, b) => (b.rating ?? -1) - (a.rating ?? -1), title: () => 0, year: (a, b) => (b.w.year ?? 0) - (a.w.year ?? 0), added: (a, b) => (b.added || '').localeCompare(a.added || '') || b.w.id - a.w.id, plan: planOrder(s) }[sortNow(s)];
-  return out.sort(f === 'Series' ? (a, b) => cleanText(a.w.series).localeCompare(cleanText(b.w.series)) || less(ord(a.w.series_num), ord(b.w.series_num)) || byTitle(a, b) : (a, b) => by(a, b) || byTitle(a, b));
+  return out.sort((a, b) => by(a, b) || byTitle(a, b));
 }
 function bookBar(n, label) {
   const p = pace(n.e, n.r), max = Math.max(...p.bars, 1), sum = p.bars.reduce((a, b) => a + b, 0);
@@ -1092,13 +1106,14 @@ function finishAsk(e, r) {
   const now = ui.rating[e.row_id];
   return h('div', { class: 'ask' }, h('p', null, 'That\'s the last page. Finished it? Give it a rating if you like.'),
     chips(RATINGS.map(v => [v, String(v)]), now, v => { ui.rating[e.row_id] = now === v ? null : v; draw(); }, 'Rating', 'fin' + e.row_id),
-    h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => setStatus(e, 'Finished', ui.rating[e.row_id] ?? null) }, 'Finished'), h('button', { class: 'textbtn', onclick: () => { ui.notYet.add(e.row_id); draw(); } }, 'Not yet')));
+    h('label', { class: 'day' }, 'Finished on', h('input', { type: 'date', max: today(), 'data-f': 'finday' + e.row_id, value: ui.day[e.row_id] ?? today(), oninput: ev => { ui.day[e.row_id] = ev.target.value; } })), ui.dayMsg[e.row_id] && h('p', { class: 'bad', role: 'alert' }, ui.dayMsg[e.row_id]),
+    h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => { const d = ui.day[e.row_id] ?? today(), msg = ui.dayMsg[e.row_id] = dayWrong(d, r); if (msg) draw(); else setStatus(e, 'Finished', ui.rating[e.row_id] ?? null, d || null); } }, 'Finished'), h('button', { class: 'textbtn', onclick: () => { ui.notYet.add(e.row_id); draw(); } }, 'Not yet')));
 }
 const chips = (opts, now, pickIt, label, key) => h('div', { class: 'chips', role: 'group', 'aria-label': label }, opts.map(([v, t]) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(v === now), 'data-f': `${key}:${v}`, onclick: () => pickIt(v) }, t)));
 const seriesText = w => w.series ? w.series + (w.series_num != null ? ` #${Number(w.series_num)}` : '') : '';
 function readingNow() {
   const now = state.data.now.filter(x => x.e.w.kind === 'book').map(x => ({ e: x.e, r: openRead(x.e) }));
-  return h('section', { class: 'block', 'aria-label': 'Reading now' }, h('div', { class: 'headrow' }, h('h2', null, 'Reading now'), h('span', { class: 'quiet' }, `${now.length} book${now.length === 1 ? '' : 's'}`)),
+  return h('section', { class: 'block', 'aria-label': 'Reading Now' }, h('div', { class: 'headrow' }, h('h2', null, 'Reading Now'), h('span', { class: 'quiet' }, `${now.length} book${now.length === 1 ? '' : 's'}`)),
     !now.length ? h('p', { class: 'quiet' }, 'Nothing on the go. Open a book and set its status to Reading.') : [
       h('div', { class: 'rn rnhead', 'aria-hidden': 'true' }, ['', 'Book', 'To go', 'Avg a day', 'Finish', 'Last 14 days', 'On page'].map(t => h('span', null, t))),
       h('ul', null, now.map(n => {
@@ -1125,8 +1140,8 @@ const cancelBtn = () => h('button', { class: 'textbtn', type: 'button', onclick:
 const formMsg = f => f.msg && h('p', { class: 'bad', role: 'alert' }, f.msg);
 function seasonForm(e, r) {
   const f = formOf(e), id = 'fin' + e.row_id;
-  if (!f) return h('div', null, h('button', { class: 'btn', 'data-f': 'do' + e.row_id, 'aria-label': `Finish ${seasonName(r.season)} of ${e.w.title}`, onclick: () => openForm(e, { season: r.season, close: null, score: '' }) }, 'Finish ' + seasonName(r.season)));
-  return h('div', { class: 'ask open', role: 'group', 'aria-label': 'Finish ' + seasonName(f.season) }, h('p', null, 'How did you watch it? Both are optional.'),
+  if (!f) return h('div', null, h('button', { class: 'btn', 'data-f': 'do' + e.row_id, 'aria-label': `Finish ${seasonName(r.season)} of ${e.w.title}`, onclick: () => openForm(e, { season: r.season, close: null, score: '', date: today() }) }, 'Finish ' + seasonName(r.season)));
+  return h('div', { class: 'ask open', role: 'group', 'aria-label': 'Finish ' + seasonName(f.season) }, h('label', { class: 'day' }, 'Finished on', h('input', { type: 'date', max: today(), 'data-f': id + 'd', value: f.date || null, oninput: ev => { f.date = ev.target.value; } })), h('p', null, 'How did you watch it? All of this is optional.'),
     chips(pairs(['Binged', 'Steady']), f.close, toggle(f, 'close'), 'How it went', id),
     h('label', null, 'Season score', h('input', { name: 'score', type: 'text', inputmode: 'decimal', autocomplete: 'off', 'data-f': id + 's', value: f.score || null, oninput: ev => { f.score = ev.target.value; } }), '/10'), formMsg(f), h('p', null, 'Save it, and then:'),
     h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => finishSeason(e, f, 'Watching') }, 'Start ' + (f.season != null ? 'season ' + (f.season + 1) : 'the next one')), h('button', { class: 'btn', onclick: () => finishSeason(e, f, 'Paused') }, 'Pause the show'), h('button', { class: 'btn', onclick: () => finishSeason(e, f, 'Finished') }, 'Show finished'), cancelBtn()));
@@ -1150,45 +1165,60 @@ function onTheGo(s) {
 }
 const timesText = (s, e) => e.times > 1 && (s.kind === 'tv' ? e.times + ' seasons' : e.times + '×');
 function posters(s, list, numbered) {
-  return h('ul', { class: 'posters' + (numbered ? ' five' : '') }, list.map((e, i) => h('li', null, h('a', { href: titleHref(e.w), 'aria-label': e.w.title + (e.w.creators ? ', ' + e.w.creators : '') + (e.rating != null ? `, rated ${Number(e.rating)} out of ${s.scale}` : '') }, h('div', { class: 'pw' }, cover(e.w), numbered && h('b', { class: 'n cond' }, i + 1)),
+  return h('ul', { class: 'posters' + (numbered ? ' small' : '') }, list.map((e, i) => h('li', null, h('a', { href: titleHref(e.w), 'aria-label': e.w.title + (e.w.creators ? ', ' + e.w.creators : '') + (e.rating != null ? `, rated ${Number(e.rating)} out of ${s.scale}` : '') }, h('div', { class: 'pw' }, cover(e.w), numbered && h('b', { class: 'n cond' }, i + 1)),
     h('span', { class: 'pt' }, e.w.title), h('span', { class: 'ps' }, numbered ? KIND[s.kind].next(e) || '' : [e.rating != null ? `${Number(e.rating)}/${s.scale}` : e.status, timesText(s, e)].filter(Boolean).join(' · '))))));
 }
 const listRows = (s, list) => h('ul', { class: 'blist' }, list.map(e => h('li', null, h('span', { class: 'bt' }, titleLink(e.w), timesText(s, e) && h('small', null, ' ' + timesText(s, e))), h('span', { class: 'ba' }, KIND[s.kind].who(e) || ''), h('span', { class: 'br' }, scoreText(e.rating, s.kind) || e.status), h('span', { class: 'bf' }, e.last ? niceDate(e.last) : ''))));
 const PLANS = { 'Next 10': e => e.tier === 'Next 10', 'This year': e => e.tier === 'This year', 'One day': e => e.tier === 'One day', 'No plan': e => !e.tier };
 /* Search, a filter or a sort redraws only this part, so typing is never interrupted. */
 function results(s) {
-  const K = KIND[s.kind], found = pick(s, factsOf(s)), onPlan = ui.filter === K.plan, all = onPlan && ui.plan ? found.filter(PLANS[ui.plan]) : found, shown = all.slice(0, ui.shown), show = l => (ui.list ? listRows : posters)(s, l), groups = [];
-  if (ui.filter === 'Series') for (const e of shown) { const g = groups[groups.length - 1]; if (g && cleanText(g.name) === cleanText(e.w.series)) g.list.push(e); else groups.push({ name: e.w.series, list: [e] }); }
-  const refresh = fn => () => { fn(); drawResults(s); };
-  return [h('div', { class: 'headrow' }, h('h2', null, ui.q.trim() ? 'Found' : ui.filter === 'All' ? 'All ' + K.many : onPlan && ui.plan || ui.filter, ' ', h('small', { role: 'status' }, n0(all.length))),
-    h('div', { class: 'viewby' }, ui.filter !== 'Series' && h('label', null, 'Sort ', (() => { const box = h('select', { 'data-f': 'sort', onchange: ev => { ui.sort[ui.filter] = ev.target.value; ui.shown = 24; drawResults(s); } }, Object.entries(SORTS).filter(([k]) => (k !== 'plan' || ui.filter === K.plan) && (k !== 'year' || s.kind !== 'book')).map(([k, t]) => h('option', { value: k }, t || K.last))); box.value = sortNow(s); return box; })()),
+  const K = KIND[s.kind], filter = filterOn(s), q = wordsOn(), found = pick(s, factsOf(s)), onPlan = filter === K.plan, all = onPlan && ui.plan ? found.filter(PLANS[ui.plan]) : found, shown = all.slice(0, ui.shown), refresh = fn => () => { fn(); drawResults(s); };
+  return [h('div', { class: 'headrow' }, h('h2', null, q ? 'Found' : filter === 'All' ? 'All ' + cap(K.many) : onPlan && ui.plan || filter, ' ', h('small', { role: 'status' }, n0(all.length))),
+    h('div', { class: 'viewby' }, h('label', null, 'Sort ', (() => { const box = h('select', { 'data-f': 'sort', onchange: ev => { ui.sort[filter] = ev.target.value; ui.shown = 24; drawResults(s); } }, Object.entries(SORTS).filter(([k]) => (k !== 'plan' || onPlan) && (k !== 'year' || s.kind !== 'book')).map(([k, t]) => h('option', { value: k }, t || K.last))); box.value = sortNow(s); return box; })()),
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Show as' }, [[false, 'Posters'], [true, 'List']].map(([v, t]) => h('button', { class: 'chip', 'data-f': 'view' + t, 'aria-pressed': String(ui.list === v), onclick: refresh(() => { ui.list = v; }) }, t))))),
     onPlan && h('div', { class: 'chips plans', role: 'group', 'aria-label': 'Plan' }, [null, ...Object.keys(PLANS)].map(t => h('button', { class: 'chip', 'data-f': 'plan' + (t || 'All'), 'aria-pressed': String(ui.plan === t), onclick: refresh(() => { ui.plan = t; ui.shown = 24; }) }, t || 'Everything', ' ', h('small', null, n0(t ? found.filter(PLANS[t]).length : found.length))))),
-    !all.length && found.length ? h('p', { class: 'quiet' }, ui.plan === 'No plan' ? 'Everything here has a plan.' : `Nothing here is set to ${ui.plan}. Open ${K.one === 'album' ? 'an' : 'a'} ${K.one} and set its plan.`) : !all.length ? h('p', { class: 'quiet' }, ui.q.trim() ? `Nothing here matches “${ui.q.trim()}”${ui.filter === 'All' ? '' : ' in ' + ui.filter}. ` : 'Nothing here yet. ', h('a', { href: `#/${s.path}/add`, onclick: () => { if (!ui.add) ui.add = newAdd(); if (!ui.add.pick && ui.q.trim()) Object.assign(ui.add, { q: ui.q.trim(), results: null, msg: '' }); } }, 'Add ' + aOne(s))) : groups.length ? groups.map(g => h('div', { class: 'group' }, h('h3', null, g.name), show(g.list))) : show(shown),
+    !all.length && found.length ? h('p', { class: 'quiet' }, ui.plan === 'No plan' ? 'Everything here has a plan.' : `Nothing here is set to ${ui.plan}. Open ${K.one === 'album' ? 'an' : 'a'} ${K.one} and set its plan.`) : !all.length ? h('p', { class: 'quiet' }, q ? `Nothing here matches “${q}”${filter === 'All' ? '' : ' in ' + filter}. ` : 'Nothing here yet. ', h('a', { href: `#/${s.path}/add`, onclick: () => { if (!ui.add) ui.add = newAdd(); if (!ui.add.pick && q) Object.assign(ui.add, { q, results: null, msg: '' }); } }, 'Add ' + aOne(s))) : (ui.list ? listRows : posters)(s, shown),
     all.length > shown.length && h('div', { class: 'showmore' }, h('span', { class: 'quiet' }, `Showing ${n0(shown.length)} of ${n0(all.length)}`), h('button', { class: 'btn', 'data-f': 'more', onclick: refresh(() => { ui.shown += 24; }) }, 'Show more'))].flat().filter(Boolean);
 }
-function drawResults(s) {
-  keepFocus(() => { $('results').replaceChildren(...results(s)); });
-  $('secTop').hidden = !!ui.q.trim() || ui.filter !== 'All';
-}
+const drawResults = s => keepFocus(() => { $('results').replaceChildren(...results(s)); });
+const block = (title, ...body) => h('section', { class: 'block', 'aria-label': title }, h('h2', null, title), body);
+const resultsBlock = (s, label) => h('section', { class: 'block', id: 'results', 'aria-label': label }, results(s));
 function sectionPage(s) {
-  const head = sectionHead(s), K = KIND[s.kind], music = s.kind === 'album';
-  if (!state.data || !state.lib) { needLib(); return [head, notice(), !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading…')]; }
-  const items = titles(s.kind), of = new Map(items.map(e => [e.row_id, e])), order = planOrder(s);
+  const head = sectionHead(s);
+  if (!state.data || !state.lib) { needLib(); return [head, notice(), !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading…')].flat(); }
+  return [head, notice(), { library: libraryTab, lists: listsTab, goals: goalsTab }[place().tab]?.(s) || homeTab(s)].flat();
+}
+function homeTab(s) {
+  const K = KIND[s.kind], music = s.kind === 'album', items = titles(s.kind), of = new Map(items.map(e => [e.row_id, e])), order = planOrder(s);
   const wait = items.filter(e => music ? e.status === 'To listen' : e.tier === 'Next 10' && s.wait.includes(e.status)).sort((a, b) => order(a, b) || a.w.title.localeCompare(b.w.title)).slice(0, 10);
-  const done = rowsOf('reads').filter(r => r.status === 'Finished' && r.finished && of.has(r.entry)).sort((a, b) => b.finished.localeCompare(a.finished) || b.row_id - a.row_id).slice(0, 5);
+  const done = rowsOf('reads').filter(r => r.status === 'Finished' && r.finished && of.has(r.entry)).sort((a, b) => b.finished.localeCompare(a.finished) || b.row_id - a.row_id).slice(0, 10);
   const soon = s.kind === 'tv' ? items.filter(e => e.w.next_air && e.w.next_air >= today()).sort((a, b) => a.w.next_air.localeCompare(b.w.next_air)).slice(0, 5) : [];
-  const nextName = music ? 'Listening queue' : 'Next 10', filters = Object.keys(K.filters).filter(f => f !== 'Soundtracks' || items.some(K.filters[f]));
-  const block = (title, body) => h('section', { class: 'block', 'aria-label': title }, h('h2', null, title), body);
-  return [head, notice(),
-    h('div', { class: 'tools' }, h('label', { class: 'search' }, magnifier(), h('input', { type: 'search', 'data-f': 'q', 'aria-label': 'Search ' + K.search, placeholder: 'Search ' + K.search, value: ui.q, oninput: ev => { ui.q = ev.target.value; ui.shown = 24; drawResults(s); } })),
-      h('div', { class: 'chips', role: 'group', 'aria-label': 'Show' }, filters.map(f => h('button', { class: 'chip', 'data-f': 'filter' + f, 'aria-pressed': String(ui.filter === f), onclick: () => { ui.filter = f; ui.plan = null; ui.shown = 24; draw(); } }, f))),
+  const recent = block(K.recent, done.length ? recentWall(s, done.map(r => ({ r, e: of.get(r.entry) }))) : h('p', { class: 'quiet' }, 'Nothing with a date yet.'));
+  return [s.kind === 'book' ? [todayLine(), readingNow()] : K.doing ? onTheGo(s) : recent,                 // nothing is ever half on the go in Films and Music, so what I last watched or played leads
+    soon.length ? block('Coming Up', h('ul', { class: 'recent' }, soon.map(e => { const n = daysAway(e.w.next_air); return h('li', null, h('span', { class: 'd' }, niceDate(e.w.next_air)), titleLink(e.w), h('span', { class: 'who' }, 'Next episode or season'), h('span', { class: 'score' }, n <= 0 ? 'today' : n === 1 ? 'tomorrow' : n + ' days')); }))) : null,
+    block(music ? 'Listening Queue' : 'Next 10', wait.length ? posters(s, wait, true) : h('p', { class: 'quiet' }, music ? 'Nothing waiting. Open an album and set its status to To listen.' : `Nothing in your Next 10 yet. Open a ${K.one} on your ${K.plan.toLowerCase()} and set its plan.`)),
+    K.doing || s.kind === 'book' ? recent : null].flat().filter(Boolean);
+}
+const recentWall = (s, list) => h('ul', { class: 'posters small done' }, list.map(({ r, e }) => { const v = r.rating ?? (s.kind === 'tv' ? null : e.rating), score = v != null && `${Number(v)}/${s.scale}`, season = s.kind === 'tv' && r.season != null && 'Season ' + r.season;
+  return h('li', null, h('a', { href: titleHref(e.w), 'aria-label': byEach([e.w.title, season, score && 'rated ' + score, niceDate(r.finished)], ', ') }, h('div', { class: 'pw' }, cover(e.w)), h('span', { class: 'pt' }, e.w.title), h('span', { class: 'ps' }, byEach([season, score])), h('span', { class: 'ps' }, niceDate(r.finished)))); }));
+function libraryTab(s) {
+  const K = KIND[s.kind], items = titles(s.kind), filters = Object.keys(K.filters).filter(f => f !== K.plan && (f !== 'Soundtracks' || items.some(K.filters[f])));
+  return [h('div', { class: 'tools' }, h('label', { class: 'search' }, magnifier(), h('input', { type: 'search', 'data-f': 'q', 'aria-label': 'Search ' + K.search, placeholder: 'Search ' + K.search, value: ui.q, oninput: ev => { ui.q = ev.target.value; ui.shown = 24; drawResults(s); } })),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Show' }, filters.map(f => h('button', { class: 'chip', 'data-f': 'filter' + f, 'aria-pressed': String(ui.filter === f), onclick: () => { ui.filter = f; ui.shown = 24; draw(); } }, f))),
       h('a', { class: 'btn', href: `#/${s.path}/add` }, 'Add ' + aOne(s))),
-    h('div', { id: 'secTop', hidden: !!ui.q.trim() || ui.filter !== 'All' }, s.kind === 'book' ? [todayLine(), readingNow()] : K.doing && onTheGo(s),
-      soon.length ? block('Coming up', h('ul', { class: 'recent' }, soon.map(e => { const n = daysAway(e.w.next_air); return h('li', null, h('span', { class: 'd' }, niceDate(e.w.next_air)), titleLink(e.w), h('span', { class: 'who' }, 'Next episode or season'), h('span', { class: 'score' }, n <= 0 ? 'today' : n === 1 ? 'tomorrow' : n + ' days')); }))) : null,
-      block(nextName, wait.length ? posters(s, wait, true) : h('p', { class: 'quiet' }, music ? 'Nothing waiting. Open an album and set its status to To listen.' : `Nothing in your Next 10 yet. Open a ${K.one} on your ${K.plan.toLowerCase()} and set its plan.`)),
-      block(K.recent, !done.length ? h('p', { class: 'quiet' }, 'Nothing with a date yet.') : h('ul', { class: 'recent' }, done.map(r => { const e = of.get(r.entry); return h('li', null, h('span', { class: 'd' }, niceDate(r.finished)), titleLink(e.w), h('span', { class: 'who' }, (s.kind === 'book' ? e.w.creators : music ? byEach([e.w.creators, r.how]) : K.readWho(r)) || ''), scoreText(r.rating ?? (s.kind === 'tv' ? null : e.rating), s.kind) || h('span')); })))),
-    h('section', { class: 'block', id: 'results', 'aria-label': K.many[0].toUpperCase() + K.many.slice(1) }, results(s))];
+    resultsBlock(s, cap(K.many))];
+}
+const listsTab = s => [resultsBlock(s, KIND[s.kind].plan), s.kind === 'book' ? seriesBlock(s) : null].filter(Boolean);
+/* Every series, and how far through it I am. One opens at a time. */
+function seriesBlock(s) {
+  needCharts(); const out = state.lib.charts && new Map(rowsOf('series').map(x => [cleanText(x.series), num(x.released)])), by = new Map();
+  for (const e of factsOf(s)) { const k = cleanText(e.w.series); if (k) by.set(k, [...(by.get(k) || []), e]); }
+  if (!by.size) return null;
+  const all = [...by].sort((a, b) => a[0].localeCompare(b[0])), shown = ui.seriesAll ? all : all.filter(([k], i) => i < 12 || k === ui.series), at = v => v == null ? Infinity : Number(v);
+  return block('Series', h('ul', { class: 'series' }, shown.map(([k, list]) => { const open = ui.series === k, read = list.filter(e => has(e, 'Finished')).length;
+    return h('li', null, h('button', { type: 'button', 'data-f': 'series:' + k, 'aria-expanded': String(open), onclick: () => { ui.series = open ? null : k; draw(); } }, h('b', null, list[0].w.series), h('span', null, out ? `${read} of ${n0(Math.max(list.length, out.get(k) || 0))} read` : `${read} read`)),
+      open && posters(s, [...list].sort((a, b) => less(at(a.w.series_num), at(b.w.series_num)) || byTitle(a, b)))); })),
+    all.length > shown.length && h('button', { class: 'textbtn more', 'data-f': 'seriesAll', onclick: () => { ui.seriesAll = true; draw(); } }, `Show all ${all.length} series`));
 }
 
 /* ---------- goals, the daily target and the streak ----------
@@ -1220,7 +1250,7 @@ function streak(log) {
   return d < first && /^\d{4}-\d\d-\d\d$/.test(from) && from < log.first ? n + first - dayNo(from) : n;
 }
 /* What a goal counts: every time through with a finish date, so rereads and rewatches count. */
-const GOALS = { book: 'books', film: 'films', album: 'albums', game: 'games' };
+const GOALS = { book: 'books', film: 'films', tv: 'seasons', album: 'albums', game: 'games' }, goalOne = kind => GOALS[kind].slice(0, -1);
 function doneIn(kind, year) { const mine = new Set(titles(kind).map(e => e.row_id)); return rowsOf('reads').filter(r => r.status === 'Finished' && r.finished && mine.has(r.entry) && r.finished.slice(0, 4) === String(year)); }
 function goalOf(kind, year) {
   const row = rowsOf('goals').find(g => g.kind === kind && g.year === year && g.unit === GOALS[kind]); if (row) return { target: Number(row.target), row };
@@ -1255,7 +1285,7 @@ function todayLine() {
   return h('div', { class: 'today', role: 'group', 'aria-label': 'Goal and streak' },
     p && p.today && h('span', null, h('b', null, log.behind ? n0(p.today) : `${n0(read)} of ${n0(p.today)}`), log.behind ? 'pages is today\'s target' : 'pages today'), p && !p.togo && h('span', null, h('b', null, 'Goal reached'), 'anything more is a bonus'),
     p && h('span', null, h('b', null, `${n0(p.done)} of ${n0(p.target)}`), 'books this year'), n > 1 && h('span', null, h('b', null, n0(n)), 'days in a row'),
-    h('a', { class: 'textbtn', href: '#/goals' }, dec ? `Set your ${y + 1} goal` : g ? 'Goals' : `Set your ${y} goal`), log.behind && h('p', null, behindNote(log)));
+    h('a', { class: 'textbtn', href: '#/books/goals' }, dec ? `Set your ${y + 1} goal` : g ? 'Goals' : `Set your ${y} goal`), log.behind && h('p', null, behindNote(log)));
 }
 const goalsUi = { year: null, draft: {}, bad: {} };
 function saveGoal(kind, year, typed) {
@@ -1265,12 +1295,12 @@ function saveGoal(kind, year, typed) {
     const g = goalOf(kind, year), row = g && g.row;
     if (!t) return row ? [del('goals', row)] : null;
     return row ? Number(row.target) === n ? null : [upd('goals', row, { target: n })] : [ins('goals', { kind, year, target: n, unit: GOALS[kind] })];
-  }, t ? `${year} goal: ${n0(n)} ${n === 1 ? SEC[kind].one.toLowerCase() : GOALS[kind]}.` : `${year} goal cleared.`, () => { delete goalsUi.draft[key]; });
+  }, t ? `${year} goal: ${n0(n)} ${n === 1 ? goalOne(kind) : GOALS[kind]}.` : `${year} goal cleared.`, () => { delete goalsUi.draft[key]; });
 }
 const rateText = (n, one) => n >= 6 ? `${(n / 7).toFixed(1).replace('.0', '')} ${one}s a day` : n >= .95 ? `${n.toFixed(1).replace('.0', '')} ${n.toFixed(1) === '1.0' ? one : one + 's'} a week` : `one ${one} every ${n * 52 / 12 >= .95 && n > .4 ? Math.round(7 / n) + ' days' : Math.max(2, Math.round(1 / n)) + ' weeks'}`;
 /* What a goal means, in words. It follows the number as it's typed. */
 function goalSays(kind, year, target) {
-  const one = SEC[kind].one.toLowerCase(), many = GOALS[kind], p = plan(kind, year, target), b = t => h('b', null, t);
+  const one = goalOne(kind), many = GOALS[kind], p = plan(kind, year, target), b = t => h('b', null, t);
   if (!target) return [h('span', null, p.at < 0 ? 'No goal yet.' : `${plural(p.done, one)} so far. No goal set.`)];
   const bar = p.at >= 0 && h('div', { class: 'goalbar', role: 'img', 'aria-label': `${p.done} of ${target}` }, h('i', { style: `width:${Math.min(100, p.done / target * 100).toFixed(1)}%` }));
   if (p.at < 0) return [h('span', null, 'About ', b(rateText(target / p.len * 7, one)), p.level && [', or ', b(plural(p.level, 'page') + ' a day')], '.'), p.level && h('span', { class: 'quiet' }, `Going by ${n0(p.size)} pages for a typical book: what you've read lately and your Next 10.`)].filter(Boolean);
@@ -1286,19 +1316,19 @@ function dayGrid(year, target) {
     h('div', { role: 'img', 'aria-label': `Days read in ${y}: ${read.length} of ${span}` }, MONTHS.map((m, i) => h('div', { class: 'dayrow' }, h('span', null, m.slice(0, 3)), Array.from({ length: new Date(year, i + 1, 0).getDate() }, (_, k) => { const d = `${y}-${pad(i + 1)}-${pad(k + 1)}`, v = log.by.get(d) || 0, t = tier(v); return h('i', { class: t ? 't' + t : null, title: d >= from && d <= to && `${shortDay(fromIso(d))}: ${v ? plural(v, 'page') : 'nothing logged'}` }); })))),
     h('div', { class: 'key' }, (level ? [['t1', 'Any reading'], ['t2', `${n0(level)}+ pages, an even share of the goal`], ['t3', `${n0(level * 2)}+`], ['t4', `${n0(level * 3)}+`]] : [['t1', 'Any reading']]).map(([c, t]) => h('span', null, h('i', { class: c }), t))));
 }
-function goalsPage() {
-  const now = yearNow(), head = h('div', { class: 'pagehead' }, h('h1', { class: 'cond' }, 'Goals'));
-  if (!state.data || !state.lib) { needLib(); return [head, notice(), !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading…')]; }
-  const year = goalsUi.year || now, years = [...new Set([...rowsOf('goals').map(g => g.year), now, now + 1])].sort();
-  return [head, notice(), h('div', { class: 'tools' }, chips(years.map(y => [y, String(y)]), year, y => { goalsUi.year = y; goalsUi.bad = {}; draw(); }, 'Year', 'gy')),
-    ...Object.keys(GOALS).map(kind => {
-      const key = kind + year, g = goalOf(kind, year), id = 'goal' + key, typed = () => { const v = goalsUi.draft[key]; return v == null ? g ? g.target : 0 : /^\d{1,4}$/.test(v.trim()) ? Number(v) : 0; };
-      const says = h('div', { class: 'say', 'data-says': kind }, goalSays(kind, year, typed())), grid = kind === 'book' && year <= now && dayGrid(year, g && g.target);
-      return h('section', { class: 'block', c: kind, 'aria-label': SEC[kind].label }, h('div', { class: 'goal' }, h('h2', null, SEC[kind].label),
-        h('form', { novalidate: true, onsubmit: ev => { ev.preventDefault(); saveGoal(kind, year, ev.target.target_.value); } }, h('input', { id, name: 'target_', type: 'text', inputmode: 'numeric', autocomplete: 'off', 'data-f': key, 'aria-label': `${SEC[kind].label} goal for ${year}`, placeholder: GOALS[kind], value: goalsUi.draft[key] ?? (g ? g.target : null),
-          oninput: ev => { goalsUi.draft[key] = ev.target.value; says.replaceChildren(...goalSays(kind, year, typed())); } }), h('button', { class: 'btn', type: 'submit', 'aria-label': `Save ${SEC[kind].label} goal` }, 'Save'), goalsUi.bad[key] && h('p', { class: 'bad', role: 'alert' }, goalsUi.bad[key])), says), grid);
-    }), h('p', { class: 'loading' }, 'Rereads, rewatches and replays count. TV\'s goal will be in hours, and comes with TV\'s Insights.')];
+function goalsTab(s) {
+  const now = yearNow(), kind = s.kind, year = goalsUi.year || now, years = [...new Set([...rowsOf('goals').filter(g => g.kind === kind).map(g => g.year), now, now + 1])].sort();
+  const key = kind + year, g = goalOf(kind, year), id = 'goal' + key, typed = () => { const v = goalsUi.draft[key]; return v == null ? g ? g.target : 0 : /^\d{1,4}$/.test(v.trim()) ? Number(v) : 0; };
+  const says = h('div', { class: 'say', 'data-says': kind }, goalSays(kind, year, typed())), grid = kind === 'book' && year <= now && dayGrid(year, g && g.target);
+  return [h('div', { class: 'tools' }, chips(years.map(y => [y, String(y)]), year, y => { goalsUi.year = y; goalsUi.bad = {}; draw(); }, 'Year', 'gy')),
+    h('section', { class: 'block', 'aria-label': `${year} Goal` }, h('div', { class: 'goal' }, h('h2', null, `${year} Goal`),
+      h('form', { novalidate: true, onsubmit: ev => { ev.preventDefault(); saveGoal(kind, year, ev.target.target_.value); } }, h('input', { id, name: 'target_', type: 'text', inputmode: 'numeric', autocomplete: 'off', 'data-f': key, 'aria-label': `${s.label} goal for ${year}`, placeholder: GOALS[kind], value: goalsUi.draft[key] ?? (g ? g.target : null),
+        oninput: ev => { goalsUi.draft[key] = ev.target.value; says.replaceChildren(...goalSays(kind, year, typed())); } }), h('button', { class: 'btn', type: 'submit', 'aria-label': `Save ${s.label} goal` }, 'Save'), goalsUi.bad[key] && h('p', { class: 'bad', role: 'alert' }, goalsUi.bad[key])), says), grid),
+    h('p', { class: 'loading' }, { book: 'Rereads count.', film: 'Rewatches count.', tv: 'Every season you finish counts, even when the show is still going.', album: 'Every listen counts.', game: 'Replays count.' }[kind])];
 }
+/* All five, on Home. Each opens where it's set. */
+const goalsSummary = () => { const y = yearNow(); return h('ul', { class: 'goals5' }, SECTIONS.map(s => { const g = goalOf(s.kind, y), n = doneIn(s.kind, y).length, word = n === 1 && !g ? goalOne(s.kind) : GOALS[s.kind];
+  return h('li', { c: s.kind }, h('a', { href: `#/${s.path}/goals` }, h('b', null, g ? `${n0(n)} of ${n0(g.target)}` : n0(n)), h('span', null, `${word} in ${y}`), g ? h('div', { class: 'goalbar', 'aria-hidden': 'true' }, h('i', { style: `width:${Math.min(100, n / g.target * 100).toFixed(1)}%` })) : h('small', null, 'Set a goal'))); })); };
 
 /* ---------- Books Insights ----------
    Three general questions, three about my library. Each has a takeaway worked out from the data, and stays away until there's enough of it. */
@@ -1393,7 +1423,7 @@ function comeBack(read) {
 }
 const readsWhen = list => list.map(e => { const r = rowsOf('reads').filter(x => x.entry === e.row_id && x.status === 'Finished' && x.finished).map(x => x.finished).sort(); return r[0]; }).filter(Boolean).sort();
 function bookInsights(s) {
-  const head = [h('div', { class: 'strip slim' }, h('a', { href: '#/' + s.path }, '← ' + s.label)), h('div', { class: 'pagehead', style: 'padding-top:28px' }, h('h1', { class: 'cond' }, 'Insights'))];
+  const head = sectionHead(s);
   if (state.data && !state.lib) needLib(); else needCharts();
   if (!state.data || !state.lib || !state.lib.charts) return [...head, notice(), !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading…')];
   const mine = new Map(titles('book').map(e => [e.row_id, e])), ends = rowsOf('reads').filter(r => r.status === 'Finished' && r.finished && mine.has(r.entry)), done = new Set(rowsOf('reads').filter(r => r.status === 'Finished').map(r => r.entry)), read = [...mine.values()].filter(e => e.status === 'Finished' || done.has(e.row_id)), log = dayLog();
@@ -1405,34 +1435,34 @@ function bookInsights(s) {
 const pairs = a => a.map(x => [x, x]), waiting_ = e => SEC[e.w.kind].wait.includes(e.status), only = (...kinds) => e => kinds.includes(e.w.kind);
 const yesNo = v => v ? 'Yes' : 'No';
 const MINE = [
-  { k: 'status', label: 'Status', table: 'entries', opts: e => pairs(SEC[e.w.kind].statuses), go: (e, v) => setStatus(e, v) },
-  { k: 'rating', label: 'My rating', special: true },
-  { k: 'old_rating', label: 'Old rating', table: 'entries', still: true, show: v => String(Number(v)) },
+  { k: 'status', label: 'Status', table: 'entries', opts: e => pairs(SEC[e.w.kind].statuses), go: pickStatus },
+  { k: 'rating', label: 'My Rating', special: true },
+  { k: 'old_rating', label: 'Old Rating', table: 'entries', still: true, show: v => String(Number(v)) },
   { k: 'hooked', label: 'Hooked', table: 'entries', when: only('game'), opts: () => [[true, 'Yes'], [false, 'No'], [null, 'Not said']], show: yesNo },
-  { k: 'tier', label: 'Plan', table: 'entries', when: waiting_, opts: e => [...pairs(['Next 10', 'This year', 'One day']), ...(e.tier ? [[null, 'None']] : [])] },
-  { k: 'stage', label: 'Want stage', table: 'entries', when: e => e.status === 'Want', opts: e => [...pairs(['Inbox', 'Download', 'Buy', 'Borrow']), ...(e.stage ? [[null, 'None']] : [])] },
-  { k: 'cant_find', label: 'Can\'t find it', table: 'entries', when: only('film', 'tv'), flag: true },
   { k: 'favourite', label: 'Favourite', table: 'entries', flag: true },
+  { k: 'tier', label: 'Plan', table: 'entries', when: waiting_, opts: e => [...pairs(['Next 10', 'This year', 'One day']), ...(e.tier ? [[null, 'None']] : [])] },
+  { k: 'stage', label: 'Want Stage', table: 'entries', when: e => e.status === 'Want', opts: e => [...pairs(['Inbox', 'Download', 'Buy', 'Borrow']), ...(e.stage ? [[null, 'None']] : [])] },
+  { k: 'cant_find', label: 'Can\'t Find It', table: 'entries', when: only('film', 'tv'), flag: true },
   { k: 'copies', label: 'Copies', special: true }, { k: 'tags', label: 'Tags', special: true },
-  { k: 'why', label: 'Why', table: 'entries', long: true }, { k: 'recommended_by', label: 'Recommended by', table: 'entries' },
-  { k: 'buy_link', label: 'Buy link', table: 'entries', when: e => e.status === 'Want' || (e.w.kind !== 'book' && wants(e)), link: true }, { k: 'buy_shop', label: 'Shop', table: 'entries', when: e => e.status === 'Want' || (e.w.kind !== 'book' && wants(e)) },
-  { k: 'notes', label: 'Notes', table: 'entries', long: true }];
+  { k: 'buy_link', label: 'Buy Link', table: 'entries', when: e => e.status === 'Want' || (e.w.kind !== 'book' && wants(e)), link: true }, { k: 'buy_shop', label: 'Shop', table: 'entries', when: e => e.status === 'Want' || (e.w.kind !== 'book' && wants(e)) },
+  { k: 'recommended_by', label: 'Recommended By', table: 'entries' }, { k: 'why', label: 'Reason', table: 'entries', long: true }, { k: 'notes', label: 'Notes', table: 'entries', long: true }];
 const wants = e => rowsOf('copies').some(c => c.entry === e.row_id && c.wanted);
 const F = {
   title: { k: 'title', label: 'Title', must: true }, year: { k: 'year', label: 'Year', num: 'whole' }, genre: { k: 'genre', label: 'Genre' }, synopsis: { k: 'synopsis', label: 'Synopsis', long: true },
-  out: { k: 'release_date', label: 'Release date', date: true }, state: { k: 'release_state', label: 'Release', opts: e => [...pairs(['In development', 'Announced', 'Coming soon', 'Out', 'Cancelled']), ...(e.w.release_state ? [[null, 'None']] : [])] },
-  where: { k: 'where_to_find', label: 'Where to find it', still: true }, based: { k: 'based_on', label: 'Based on' }, source: { k: 'source_title', label: 'Title it\'s based on' },
-  imdb: { k: 'imdb', label: 'IMDb', fix: x => (/\btt\d+\b/.exec(x) || [])[0], say: 'Paste the IMDb link, or its id, like tt0816692.', href: v => /^tt\d+$/.test(v) && `https://www.imdb.com/title/${v}/` }, imdbScore: { k: 'imdb_score', label: 'IMDb score', still: true, show: v => `${Number(v)}/10` }
+  out: { k: 'release_date', label: 'Release Date', date: true }, state: { k: 'release_state', label: 'Release', opts: e => [...pairs(['In development', 'Announced', 'Coming soon', 'Out', 'Cancelled']), ...(e.w.release_state ? [[null, 'None']] : [])] },
+  where: { k: 'where_to_find', label: 'Where To Find It', still: true }, based: { k: 'based_on', label: 'Based On' }, source: { k: 'source_title', label: 'Title It\'s Based On' },
+  imdb: { k: 'imdb', label: 'IMDb', fix: x => (/\btt\d+\b/.exec(x) || [])[0], say: 'Paste the IMDb link, or its id, like tt0816692.', href: v => /^tt\d+$/.test(v) && `https://www.imdb.com/title/${v}/` }, imdbScore: { k: 'imdb_score', label: 'IMDb Score', still: true, show: v => `${Number(v)}/10` }
 };
-const ABOUT = {
-  book: [F.title, { k: 'creators', label: 'Author' }, { k: 'series', label: 'Series' }, { k: 'series_num', label: 'Number in series', num: 'any' }, { k: 'pages', label: 'Pages', num: 'whole', min: 1 }, F.year,
-    { k: 'type', label: 'Type', opts: () => pairs(['Book', 'Graphic novel', 'Comic']) }, { k: 'form', label: 'Form' }, F.genre, { k: 'publisher', label: 'Publisher' }, { k: 'isbn', label: 'ISBN' }, { k: 'award', label: 'Award winner', flag: true }, F.synopsis],
-  film: [F.title, { k: 'creators', label: 'Director' }, F.year, { k: 'runtime', label: 'Minutes', num: 'whole', min: 1 }, F.genre, F.where, F.state, F.out, F.based, F.source, F.imdb, F.imdbScore, F.synopsis],
-  tv: [F.title, F.year, F.genre, { k: 'show_state', label: 'Show', opts: e => [...pairs(['Returning', 'Ended', 'Cancelled']), ...(e.w.show_state ? [[null, 'None']] : [])] }, { k: 'next_air', label: 'Next on', date: true }, F.where, F.state, F.out, F.based, F.source, F.imdb, F.imdbScore, F.synopsis],
-  album: [F.title, { k: 'creators', label: 'Artist' }, F.year, F.genre, { k: 'label', label: 'Label' }, F.state, F.out],
-  game: [F.title, { k: 'studio', label: 'Studio' }, { k: 'publisher', label: 'Publisher' }, F.year, F.genre, F.state, F.out, { k: 'hours_main', label: 'Hours to beat', num: 'any' }, { k: 'hours_complete', label: 'Hours for everything', num: 'any' }, F.synopsis]
+/* What matters first, then a gap (null), then the rest. */
+const maker = label => ({ k: 'creators', label }), ABOUT = {
+  book: [F.title, maker('Author'), { k: 'pages', label: 'Pages', num: 'whole', min: 1 }, F.synopsis, null, F.year, { k: 'form', label: 'Form' }, { k: 'type', label: 'Type', opts: () => pairs(['Book', 'Graphic novel', 'Comic']) }, F.genre, { k: 'publisher', label: 'Publisher' },
+    { k: 'series', label: 'Series' }, { k: 'series_num', label: 'Number In Series', num: 'any' }, { k: 'isbn', label: 'ISBN' }, { k: 'award', label: 'Award Winner', flag: true }],
+  film: [F.title, maker('Director'), F.year, { k: 'runtime', label: 'Runtime', num: 'whole', min: 1, show: v => n0(v) + ' min' }, F.where, F.synopsis, null, F.genre, F.state, F.out, F.based, F.source, F.imdb, F.imdbScore],
+  tv: [F.title, { k: 'show_state', label: 'Show', opts: e => [...pairs(['Returning', 'Ended', 'Cancelled']), ...(e.w.show_state ? [[null, 'None']] : [])] }, { k: 'next_air', label: 'Next On', date: true }, F.where, F.synopsis, null, F.year, F.genre, F.state, F.out, F.based, F.source, F.imdb, F.imdbScore],
+  album: [F.title, maker('Artist'), F.year, F.genre, null, { k: 'label', label: 'Label' }, F.state, F.out],
+  game: [F.title, { k: 'studio', label: 'Studio' }, { k: 'hours_main', label: 'Hours To Beat', num: 'any' }, { k: 'hours_complete', label: 'Hours For Everything', num: 'any' }, F.synopsis, null, F.year, F.genre, { k: 'publisher', label: 'Publisher' }, F.state, F.out]
 };
-for (const list of Object.values(ABOUT)) for (const f of list) f.table = 'works';
+for (const list of Object.values(ABOUT)) for (const f of list) if (f) f.table = 'works';
 const editOf = key => ui.edit && ui.edit.key === key ? ui.edit : null;
 const startEdit = (key, was) => { ui.edit = { key, was: was ?? null, draft: was == null ? '' : String(was), msg: '' }; draw(); const f = $('main').querySelector(`[data-f="${key}:in"]`) || $('main').querySelector(`.field.on .chip[aria-pressed=true], .field.on .chip`); if (f) f.focus(); clearOfToast(); };
 /* Keep an open editor, Save button included, above the message bar. */
@@ -1453,12 +1483,12 @@ function typed(ed, { type = 'text', long, mode, max, list, onsave }) {
 }
 function field(e, f) {
   if (f.when && !f.when(e)) return null;
-  if (f.k === 'copies') return copiesLine(e); if (f.k === 'tags') return tagsLine(e); if (f.k === 'rating') return ratingLine('entries:rating', 'My rating', e, e.rating, v => rate(e, v));
+  if (f.k === 'copies') return copiesLine(e); if (f.k === 'tags') return tagsLine(e); if (f.k === 'rating') return ratingLine('entries:rating', 'My Rating', e, e.rating, v => rate(e, v));
   const row = f.table === 'works' ? e.w : e, v = row[f.k] === '' ? null : row[f.k], raw = row[f.k], key = f.table + ':' + f.k;
   if (f.flag) return h('div', { class: 'field' }, h('span', { class: 'fl' }, f.label), h('div', { class: 'fv' }, h('button', { class: 'val' + (v ? '' : ' none'), 'data-f': key, 'aria-pressed': String(!!v), 'aria-label': f.label, onclick: () => saveField(e, f, !v, raw) }, v ? 'Yes' : 'No')));
   if (f.still) return v == null ? null : still(f.label, f.show ? f.show(v) : v);
   const shown = v == null ? null : f.show ? f.show(v) : f.date ? fullDate(v) : f.num ? String(Number(v)) : v, href = v && (f.href ? f.href(v) : f.link && /^https:\/\//.test(v) && v);
-  return line(key, f.label, shown, raw, ed => f.opts ? [chips(f.opts(e), v ?? undefined, x => x === v ? stopEdit() : f.go ? f.go(e, x) : saveField(e, f, x, raw), f.label, key), doneBtn()]
+  return line(key, f.label, shown, raw, ed => ed.ask ? whenAsk(e, ed.ask, stopEdit) : f.opts ? [chips(f.opts(e), v ?? undefined, x => x === v ? stopEdit() : f.go ? f.go(e, x) : saveField(e, f, x, raw), f.label, key), doneBtn()]
     : typed(ed, { type: f.date ? 'date' : 'text', long: f.long, mode: f.num === 'whole' ? 'numeric' : f.num ? 'decimal' : null, onsave: t => {
       let x = t || null;
       if (f.must && !x) return `${f.label} can't be empty.`;
@@ -1477,11 +1507,11 @@ function ratingLine(key, label, e, now, set) {
   return line(key, label, v != null ? `${v}/${SEC[kind].scale}` : null, now, ed => R.taps ? [chips([...R.taps.map(x => [x, String(x)]), ...(v != null ? [[null, 'Clear']] : [])], v ?? undefined, x => x === v ? stopEdit() : set(x), label, key), doneBtn()]
     : typed(ed, { mode: kind === 'game' ? 'numeric' : 'decimal', onsave: t => { const x = readScore(kind, t); if (x === undefined) return R.say; if (x === v) { stopEdit(); return ''; } set(x); } }));
 }
-const BOOK_FORMATS = ['Kobo', 'PDF', 'Physical'];
+const BOOK_FORMATS = ['Kobo', 'Download', 'Physical', 'Borrowed'], formatOf = c => /^pdf$/i.test(c.format || '') ? 'Download' : c.format;     // Download was called PDF
 function copiesLine(e) {
-  const book = e.w.kind === 'book', mine = rowsOf('copies').filter(c => c.entry === e.row_id), have = mine.filter(c => !c.wanted), want = mine.filter(c => c.wanted), name = c => c.format || 'A copy';
+  const book = e.w.kind === 'book', mine = rowsOf('copies').filter(c => c.entry === e.row_id), have = mine.filter(c => !c.wanted), want = mine.filter(c => c.wanted), name = c => formatOf(c) || 'A copy';
   const lent = have.find(c => c.lent), physical = lent || have.find(c => book ? /physical/i.test(c.format || '') : !/digital|subscription|streaming/i.test(c.format || ''));
-  const base = book ? BOOK_FORMATS : KIND[e.w.kind].formats, same = (c, k) => (c.format || '').toLowerCase() === k.toLowerCase(), kinds = list => [...new Set([...base, ...list.map(c => c.format).filter(Boolean)])];
+  const base = book ? BOOK_FORMATS : KIND[e.w.kind].formats, same = (c, k) => (formatOf(c) || '').toLowerCase() === k.toLowerCase(), kinds = list => [...new Set([...base, ...list.map(formatOf).filter(Boolean)])];
   const add = (k, wanted) => ins('copies', { entry: e.row_id, format: k, ...(wanted ? { wanted } : {}), ...(e.w.kind === 'game' ? { platform: lastConsole(e) } : {}) });
   /* A copy that came across without its format is the one being named; one I wanted is the one I now have. */
   const tapHave = k => { const c = have.find(x => same(x, k)), blank = !book && have.find(x => !x.format), got = !book && want.find(x => same(x, k));
@@ -1492,8 +1522,8 @@ function copiesLine(e) {
   const onIt = c => name(c) + (c.platform && !book ? ` (${c.platform})` : '') + (c.edition && !book ? `, ${c.edition}` : '') + (c.lent ? ` (lent${c.lent_to ? ' to ' + c.lent_to : ''})` : '');
   const shown = [...have.map(onIt), ...(book ? want.map(c => 'want ' + name(c)) : [])].join(', ') || null;
   return [line('copies', 'Copies', shown, null, () => group('copies', 'Copies', have, tapHave)),
-    !book && line('want', 'Want to buy', want.map(c => c.format || 'Yes').join(', ') || null, null, () => group('want', 'Want to buy', want, tapWant)),
-    physical && line('lent', 'Lent to', physical.lent ? physical.lent_to || 'Someone' : null, physical.lent_to, ed => typed(ed, { onsave: t => {
+    !book && line('want', 'Want To Buy', want.map(c => c.format || 'Yes').join(', ') || null, null, () => group('want', 'Want to buy', want, tapWant)),
+    physical && line('lent', 'Lent To', physical.lent ? physical.lent_to || 'Someone' : null, physical.lent_to, ed => typed(ed, { onsave: t => {
       if (t === (physical.lent ? physical.lent_to || '' : '') && (t || !physical.lent)) { stopEdit(); return ''; }
       save(() => [upd('copies', physical, { lent: !!t, lent_to: t || null, lent_on: t ? today() : null })], t ? `Lent to ${t}.` : 'Marked as back home.', () => { ui.edit = null; }); } }))];
 }
@@ -1530,9 +1560,9 @@ function readLines(e) {
     const tap = (k, label, opts) => line(key(k), label, r[k], r[k], () => [chips([...pairs([...new Set([...opts, r[k]].filter(Boolean))]), ...(r[k] ? [[null, 'Clear']] : [])], r[k] ?? undefined, v => v === r[k] ? stopEdit() : put(k, label, v, r[k]), label, key(k)), doneBtn()]);
     const end = closed(r), one = ['film', 'album'].includes(kind), stopped = r.status === 'DNF';
     return h('li', null, h('h3', null, kind === 'tv' && r.season != null ? `Season ${r.season} · ${word(r)}` : word(r)),
-      kind === 'tv' && number('season', 'Season', /^\d{1,3}$/), !one && date('started', 'Started'), end && date('finished', stopped ? 'Stopped' : kind === 'film' ? 'Watched on' : kind === 'album' ? 'Listened on' : 'Finished'),
-      kind === 'tv' && end && tap('close', 'How it went', ['Binged', 'Steady', 'DNF']), K.how && tap('how', kind === 'album' ? 'Played on' : 'How I watched', answers(kind, 'how')),
-      kind === 'game' && [tap('platform', 'Console', answers(kind, 'platform')), r.status !== 'Finished' && line(key('current'), 'Progress', r.current != null ? Number(r.current) + '%' : null, r.current, ed => typed(ed, { mode: 'numeric', onsave: t => { const v = readPct(t); if (v === undefined) return SAY_PCT; if (v === num(ed.was)) { stopEdit(); return ''; } put('current', 'Progress', v, ed.was); } })), end && number('hours', 'Hours', /^\d{1,5}(\.\d{1,2})?$/), h('div', { class: 'field' }, h('span', { class: 'fl' }, 'Completed it all'), h('div', { class: 'fv' }, h('button', { class: 'val' + (r.completionist ? '' : ' none'), 'data-f': key('completionist'), 'aria-label': 'Completed it all', 'aria-pressed': String(!!r.completionist), onclick: () => put('completionist', 'Completed it all', !r.completionist, r.completionist) }, yesNo(r.completionist))))],
+      kind === 'tv' && number('season', 'Season', /^\d{1,3}$/), !one && date('started', 'Started'), end && date('finished', stopped ? 'Stopped' : kind === 'film' ? 'Watched On' : kind === 'album' ? 'Listened On' : 'Finished'),
+      kind === 'tv' && end && tap('close', 'How It Went', ['Binged', 'Steady', 'DNF']), K.how && tap('how', kind === 'album' ? 'Played On' : 'How I Watched', answers(kind, 'how')),
+      kind === 'game' && [tap('platform', 'Console', answers(kind, 'platform')), r.status !== 'Finished' && line(key('current'), 'Progress', r.current != null ? Number(r.current) + '%' : null, r.current, ed => typed(ed, { mode: 'numeric', onsave: t => { const v = readPct(t); if (v === undefined) return SAY_PCT; if (v === num(ed.was)) { stopEdit(); return ''; } put('current', 'Progress', v, ed.was); } })), end && number('hours', 'Hours', /^\d{1,5}(\.\d{1,2})?$/), h('div', { class: 'field' }, h('span', { class: 'fl' }, 'Completed It All'), h('div', { class: 'fv' }, h('button', { class: 'val' + (r.completionist ? '' : ' none'), 'data-f': key('completionist'), 'aria-label': 'Completed it all', 'aria-pressed': String(!!r.completionist), onclick: () => put('completionist', 'Completed it all', !r.completionist, r.completionist) }, yesNo(r.completionist))))],
       end && ratingLine(key('rating'), 'Rating', e, r.rating, v => rate(e, v, r)), K.time && deleteLine(e, r));
   }));
 }
@@ -1541,7 +1571,7 @@ const count = (n, one) => stat(one, String(n), n === 1 ? ' time' : ' times');
 /* The figures and the quick action beside the cover. */
 function heroOf(e) {
   const kind = e.w.kind, w = e.w, reads = readsOf(e), done = reads.filter(x => x.status === 'Finished'), r = openRead(e), on = e.status === SEC[kind].now;
-  const mine = stat(kind === 'book' || kind === 'film' ? 'My rating' : 'My score', e.rating != null ? String(Number(e.rating)) : '–', '/' + SEC[kind].scale), stats = (...x) => h('dl', { class: 'stats' }, mine, x), box = (...x) => h('div', { class: 'now1' }, x);
+  const mine = stat(kind === 'book' || kind === 'film' ? 'My Rating' : 'My Score', e.rating != null ? String(Number(e.rating)) : '–', '/' + SEC[kind].scale), stats = (...x) => h('dl', { class: 'stats' }, mine, x), box = (...x) => h('div', { class: 'now1' }, x);
   if (kind === 'book') {
     const p = pace(e, r);
     return [stats(r && stat('Page', n0(p.page), p.of ? ` of ${n0(p.of)}` : ''), count(done.length, 'Read')),
@@ -1557,13 +1587,13 @@ function heroOf(e) {
   }
   const run = r || reads[0], hrs = run && num(run.hours), story = num(w.hours_main), all = num(w.hours_complete), pct = r && num(r.current);
   return [stats(pct != null && stat('Progress', String(pct), '%'), hrs != null && stat('Played', n0(hrs), ' h'), story && stat('Story', n0(story), ' h'), all && stat('Everything', n0(all), ' h')),
-    on ? box(gameForm(e, r), h('div', null, h('button', { class: 'btn', onclick: () => setStatus(e, 'Played') }, 'Finished it')))
+    on ? box(gameForm(e, r), formOf(e) ? whenAsk(e, formOf(e), closeForm) : h('div', null, h('button', { class: 'btn', 'data-f': 'do' + e.row_id, onclick: () => openForm(e, { status: 'Played', date: today() }) }, 'Finished it')))
       : box(h('div', null, h('button', { class: 'btn', onclick: () => setStatus(e, 'Playing') }, done.length ? 'Play it again' : reads.length ? 'Carry on playing' : 'Start playing')))];
 }
 function logList(e) {
   const kind = e.w.kind, unit = { tv: 'episodes', game: 'hours' }[kind], log = kind === 'book' ? logOf(readsOf(e).map(x => x.row_id)) : unit ? pastLog(e, unit) : [];
   if (kind !== 'book' && !log.length) return null;
-  const seasonOf = new Map(readsOf(e).map(r => [r.row_id, r.season])), name = { book: 'Reading log', tv: 'Old episode log', game: 'Hours log' }[kind];
+  const seasonOf = new Map(readsOf(e).map(r => [r.row_id, r.season])), name = { book: 'Reading Log', tv: 'Old Episode Log', game: 'Hours Log' }[kind];
   const say = l => { const to = num(l.reached), n = Number(l.amount);
     return kind === 'book' ? `${n0(n)} page${n === 1 ? '' : 's'}` + (to ? `, to page ${n0(to)}` : '') : kind === 'tv' ? byEach([seasonOf.get(l.read) != null && 'Season ' + seasonOf.get(l.read), to != null && 'episode ' + to], ', ') || 'An episode' : (n ? `${n} h` : '') + (to != null ? (n ? ', ' : '') + `${to} h in all` : ''); };
   return h('section', { 'aria-label': name }, h('h2', null, name), !log.length ? h('p', { class: 'quiet' }, 'No pages logged.') : h('ul', { class: 'loglist' }, log.slice(0, ui.logShown).map(l => h('li', null, h('span', { class: 'd' }, niceDate(l.date)), h('span', null, say(l))))),
@@ -1575,21 +1605,21 @@ function creditLines(e) {
   return roles.size > 0 && h('section', { 'aria-label': 'Credits' }, h('h2', null, 'Credits'), [...roles].map(([role, names]) => still(role === 'Star' ? 'Starring' : role, names.join(', '))));
 }
 function titlePage(s, id) {
-  const K = KIND[s.kind], bar = h('div', { class: 'strip slim' }, h('a', { href: '#/' + s.path }, '← ' + s.label), svg(s.emblem.replace('width="72" height="72"', 'width="44" height="44"')));
+  const K = KIND[s.kind], bar = h('div', { class: 'strip slim' }, h('a', { href: backTo(s) }, '← ' + s.label), svg(s.emblem.replace('width="72" height="72"', 'width="44" height="44"')));
   if (!state.data || !state.lib) { needLib(); return [bar, notice(), !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading…')]; }
   const e = titleAt(s, id); if (!e) return [bar, notice(), h('p', { class: 'loading' }, `That ${K.one} isn't in the hub.`)];
   needFull(e);
   const w = e.w, full = state.lib.full.has(w.row_id), wiki = (rowsOf('series').find(x => x.series === w.series) || {}).wiki, imdb = w.imdb && F.imdb.href(w.imdb);
-  const facts = [w.kind === 'film' && w.creators ? 'Directed by ' + w.creators : w.creators || w.studio, w.series && h('span', null, w.series_num != null && `Book ${Number(w.series_num)} of `, h('a', { href: '#/books', onclick: () => { Object.assign(ui, { q: w.series, filter: 'Series', shown: 24 }); scrolls['#/books'] = 0; } }, w.series)),
+  const facts = [w.kind === 'film' && w.creators ? 'Directed by ' + w.creators : w.creators || w.studio, w.series && h('span', null, w.series_num != null && `Book ${Number(w.series_num)} of `, h('a', { href: '#/books/lists', onclick: () => { ui.series = cleanText(w.series); ui.goSeries = true; } }, w.series)),
     w.pages && `${n0(w.pages)} pages`, w.year && String(w.year), w.runtime && `${n0(w.runtime)} min`, w.kind !== 'book' && w.genre, w.kind !== 'book' && w.where_to_find, w.award && '🏆 Award winner', e.hooked === true && h('span', { class: 'hooked' }, 'HOOKED')].filter(Boolean);
   const out = (href, t) => [facts.length ? ' · ' : '', h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, t)];
   return [bar, notice(),
     h('div', { class: 'hero' }, cover(w), h('div', { class: 'htext' }, h('h1', { class: 'cond' }, w.title),
       h('p', { class: 'facts' }, facts.flatMap((x, i) => i ? [' · ', x] : [x]), /^https:\/\//.test(wiki || '') && out(wiki, 'Series wiki ↗'), imdb && out(imdb, 'IMDb ↗')), heroOf(e))),
     !full ? !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading the rest…') : h('div', { class: 'halves' },
-      h('div', null, h('section', { 'aria-label': 'Your ' + K.one }, h('h2', null, 'Your ' + K.one), MINE.map(f => field(e, f)).flat()),
+      h('div', null, h('section', { 'aria-label': 'Your ' + cap(K.one) }, h('h2', null, 'Your ' + cap(K.one)), MINE.map(f => field(e, f)).flat()),
         h('section', { 'aria-label': K.times }, h('h2', null, K.times), readLines(e)), logList(e)),
-      h('div', null, h('section', { 'aria-label': 'About this ' + K.one }, h('h2', null, 'About this ' + K.one), ABOUT[w.kind].map(f => field(e, f))), creditLines(e), detailsLine(e))), full && cutLine(s, e)];
+      h('div', null, h('section', { 'aria-label': 'About This ' + cap(K.one) }, h('h2', null, 'About This ' + cap(K.one)), ABOUT[w.kind].map(f => f ? field(e, f) : h('div', { class: 'gap' }))), creditLines(e), detailsLine(e))), full && cutLine(s, e)];
 }
 
 /* ---------- deleting a title (supabase/09-delete.sql) ----------
@@ -1624,7 +1654,7 @@ function cutTitle(s, e) {
     for (const k of ['open', 'done']) raw[k] = raw[k].filter(r => r.entry !== e.row_id);
     if (lib) { lib.reads = lib.reads.filter(r => r.entry !== e.row_id); lib.copies = lib.copies.filter(c => c.entry !== e.row_id); lib.log = lib.log.filter(l => !reads.includes(l.read)); lib.full.delete(work); }
     state.data = shape(raw); ui.edit = null;
-    if (place().sec === s && place().id === e.w.id) location.replace('#/' + s.path);
+    if (place().sec === s && place().id === e.w.id) location.replace(backTo(s));
     toast(`${e.w.title} is deleted.`, () => putBack({ row_id: id, title: e.w.title }));
   }, NO_DELETE).finally(() => { cutting = 0; });
 }
@@ -1663,16 +1693,17 @@ async function findMatches(e) {
   try { m.results = (await sb.lookup({ kind: e.w.kind, q })).results || []; if (!m.results.length) m.msg = `Nothing found for “${q}”.`; } catch (x) { if (run !== state.run) return; if (x.code === 'signin') return signedOut('You\'ve been signed out. Sign in again to carry on.'); m.msg = x.message; }
   m.busy = ''; if (run === state.run) draw();
 }
+const SOURCE = { film: 'TMDB', tv: 'TMDB', game: 'IGDB', album: 'MusicBrainz', book: 'Open Library and Google Books' };
 function detailsLine(e) {
   const w = e.w, id = w[ID_COL[w.kind]], m = pickerOf(e), open = list => { ui.match = { work: w.row_id, list, busy: '', msg: '', results: null, q: byEach([w.title, ['book', 'album'].includes(w.kind) && w.creators], ' ') }; };
-  return h('section', { 'aria-label': 'Details from the web', class: 'fromweb' }, h('h2', null, 'Details from the web'),
+  return h('section', { 'aria-label': 'Details From The Web', class: 'fromweb' }, h('h2', null, 'Details From The Web'),
     m && m.list ? [h('form', { novalidate: true, onsubmit: ev => { ev.preventDefault(); findMatches(e); } }, h('div', { class: 'askrow' }, h('input', { type: 'search', 'data-f': 'matchq', 'aria-label': 'Search for this title', autocomplete: 'off', enterkeyhint: 'search', value: m.q || null, oninput: ev => { m.q = ev.target.value; } }), h('button', { class: 'btn', type: 'submit', disabled: !!m.busy }, 'Search'))),
       m.results && m.results.length > 0 && h('p', { class: 'quiet' }, id ? 'Pick the right one. Its details replace the wrong ones, except what you\'ve changed yourself.' : 'Pick the right one. It fills in what\'s empty.'),
       m.results && m.results.length > 0 && h('ul', { class: 'matches' }, m.results.map(r => h('li', null, h('button', { class: 'match', type: 'button', 'data-f': 'm' + r.id, disabled: !!m.busy, onclick: () => useDetails(e, r.id, !!id) }, cover({ kind: w.kind, title: r.title, cover: r.cover }), h('span', { class: 'mt' }, h('b', null, r.title), h('span', null, byEach([r.creators, r.year])), r.note && h('small', null, r.note))))))]
-    : h('p', { class: 'quiet' }, id ? 'Fills in anything empty and updates dates. What you\'ve changed yourself stays.' : 'Not matched yet, so there may be no cover or details.'),
+    : h('p', { class: 'quiet' }, id ? `Details sourced from ${SOURCE[w.kind]}.` : 'Not matched yet, so there may be no cover or details.'),
     h('p', { role: 'status', class: m && m.msg ? 'bad' : 'quiet' }, m ? m.msg || { find: 'Searching…', get: 'Getting the details…' }[m.busy] || '' : ''),
-    h('div', { class: 'acts' }, !(m && m.list) && (id ? h('button', { class: 'btn', type: 'button', 'data-f': 'refreshIt', disabled: !!(m && m.busy), onclick: () => { open(false); useDetails(e, id, false); } }, 'Refresh details') : h('button', { class: 'btn', type: 'button', 'data-f': 'findMatch', onclick: () => { open(true); findMatches(e); } }, 'Find its details')),
-      m && m.list ? h('button', { class: 'textbtn', type: 'button', 'data-f': 'matchClose', onclick: () => { ui.match = null; draw(); } }, 'Close') : id && h('button', { class: 'textbtn', type: 'button', 'data-f': 'wrongMatch', disabled: !!(m && m.busy), onclick: () => { open(true); findMatches(e); } }, 'Wrong one? Pick another')));
+    h('div', { class: 'acts' }, !(m && m.list) && (id ? h('button', { class: 'btn', type: 'button', 'data-f': 'refreshIt', disabled: !!(m && m.busy), onclick: () => { open(false); useDetails(e, id, false); } }, 'Refresh Information') : h('button', { class: 'btn', type: 'button', 'data-f': 'findMatch', onclick: () => { open(true); findMatches(e); } }, 'Find Its Details')),
+      m && m.list ? h('button', { class: 'textbtn', type: 'button', 'data-f': 'matchClose', onclick: () => { ui.match = null; draw(); } }, 'Close') : id && h('button', { class: 'textbtn', type: 'button', 'data-f': 'wrongMatch', disabled: !!(m && m.busy), onclick: () => { open(true); findMatches(e); } }, 'Incorrect? Try Again')));
 }
 /* How the weekly refresh is going, for Settings. */
 function needRefresh() {
@@ -1697,7 +1728,7 @@ function refreshSection() {
 const aOne = s => (s.kind === 'album' ? 'an ' : 'a ') + KIND[s.kind].one;
 const ID_COL = { book: 'ol_work', film: 'tmdb', tv: 'tmdb', album: 'mbid', game: 'igdb' };
 const ASK = { book: 'Title, author or ISBN', film: 'Title, or its IMDb link', tv: 'Title, or its IMDb link', album: 'Album and artist', game: 'Title' };
-const by = (list, k) => list.find(f => f.k === k);
+const by = (list, k) => list.find(f => f && f.k === k);
 const CHECK = Object.fromEntries(Object.entries({ book: ['title', 'creators', 'series', 'series_num', 'pages', 'year', 'publisher'], film: ['title', 'creators', 'year', 'runtime', 'genre'], tv: ['title', 'year', 'genre'], album: ['title', 'creators', 'year', 'genre', 'label'], game: ['title', 'studio', 'year', 'genre', 'hours_main'] })
   .map(([kind, ks]) => [kind, ks.map(k => by(ABOUT[kind], k))]));
 const newAdd = () => ({ q: '', asked: '', results: null, busy: '', msg: '', pick: null });
@@ -1819,7 +1850,7 @@ function keepTag(p) {
   const known = rowsOf('tags').find(x => x.name.toLowerCase() === t.toLowerCase()); p.tags.push(known ? known.name : t);
 }
 function addPage(s) {
-  const K = KIND[s.kind], head = [h('div', { class: 'strip slim' }, h('a', { href: '#/' + s.path }, '← ' + s.label), svg(s.emblem.replace('width="72" height="72"', 'width="44" height="44"'))), notice()];
+  const K = KIND[s.kind], head = [h('div', { class: 'strip slim' }, h('a', { href: backTo(s) }, '← ' + s.label), svg(s.emblem.replace('width="72" height="72"', 'width="44" height="44"'))), notice()];
   if (!state.data || !state.lib) { needLib(); return [...head, !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading…')]; }
   const a = ui.add = ui.add || newAdd(), p = a.pick, step = (id, name, ...kids) => h('section', { id, class: id, 'aria-label': name }, h('h2', { tabindex: '-1' }, name), kids.flat(3));
   return [...head, h('div', { class: 'pagehead' }, h('h1', { class: 'cond' }, 'Add ' + aOne(s))), h('div', { class: 'add' }, step('find', '1 · Find it', finder(s, a)), p && step('check', '2 · Check it', checker(s, p)), p && step('place', '3 · Place it', placer(s, p)))];
@@ -1855,7 +1886,7 @@ function placer(s, p) {
     kind === 'tv' && (now || done) && part(now ? 'Season you\'re on' : 'Last season you watched', h('input', { type: 'text', inputmode: 'numeric', 'data-f': 'pseason', 'aria-label': 'Season', value: p.season || null, oninput: ev => { p.season = ev.target.value; } })),
     done && part(p.status === 'DNF' ? 'Stopped on (blank if you don\'t know)' : 'When (blank if you don\'t know)', h('input', { type: 'date', max: today(), 'data-f': 'pdate', 'aria-label': 'Date', value: p.date || null, oninput: ev => { p.date = ev.target.value; } })),
     done && part(`Rating out of ${s.scale}, if you like`, RATE[kind].taps ? chips(RATE[kind].taps.map(v => [v, String(v)]), p.rating, v => set('rating', p.rating === v ? null : v), 'Rating', 'pr') : h('input', { type: 'text', inputmode: 'decimal', 'data-f': 'pscore', 'aria-label': 'Rating', value: p.score || null, oninput: ev => { p.score = ev.target.value; } })),
-    part('Copies you own', many(kind === 'book' ? BOOK_FORMATS : K.formats, p.copies, v => flip('copies', v), 'Copies you own', 'pc')),
+    part('Copies', many(kind === 'book' ? BOOK_FORMATS : K.formats, p.copies, v => flip('copies', v), 'Copies', 'pc')),
     kind === 'game' && (now || done || p.copies.length > 0) && part('Console', chips(pairs(answers(kind, 'platform')), p.platform, v => set('platform', p.platform === v ? null : v), 'Console', 'pp')),
     part('Tags', p.tags.length + hints.length > 0 && many([...p.tags, ...hints], p.tags, v => { if (p.tags.includes(v)) flip('tags', v); else { p.tag = v; p.msg = ''; keepTag(p); draw(); } }, 'Tags', 'pg'), h('datalist', { id: 'addTags' }, all.map(t => h('option', { value: t.name }))),
       h('form', { class: 'askrow', novalidate: true, onsubmit: ev => { ev.preventDefault(); p.msg = ''; keepTag(p); draw(); } }, h('input', { type: 'text', list: 'addTags', autocomplete: 'off', 'data-f': 'ptag', 'aria-label': 'Another tag', placeholder: 'Another tag', value: p.tag || null, oninput: ev => { p.tag = ev.target.value; } }), h('button', { class: 'textbtn', type: 'submit' }, 'Add tag'))),
@@ -2012,6 +2043,7 @@ async function download() {
     const stamp = new Date().toISOString();
     try {
       await sb.api('settings?on_conflict=user_id,key', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { key: 'lastDownload', value: stamp } });
+      if (state.raw) state.raw.last = stamp;
       if (state.data) state.data.lastDownload = stamp;
     } catch (e) { dl.msg += ' The "Last download" date couldn\'t be saved.'; }
   } catch (e) {
@@ -2090,10 +2122,11 @@ let at = location.hash, scrolls = {};
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.addEventListener('scroll', () => { if (at === location.hash) scrolls[at] = window.scrollY; }, { passive: true });
 window.addEventListener('hashchange', () => {
-  const from = /^(#\/\w+)\/(?:\d+|add|insights)$/.exec(at), back = from && location.hash === from[1]; at = location.hash;
+  const from = /^#\/(\w+)\/(?:\d+|add)$/.exec(at), now = place(), back = from && now.sec && now.sec.path === from[1] && !now.id && !now.add; at = location.hash;
   if ($('app').hidden) return;
   Object.assign(ui, { edit: null, form: null, logMsg: null, logShown: 8, open: {} });
   draw(); window.scrollTo(0, back ? scrolls[at] || 0 : 0); $('main').focus({ preventScroll: true });
+  if (ui.goSeries && now.tab === 'lists') { ui.goSeries = false; const b = $('main').querySelector('.series [aria-expanded=true]'); if (b) b.scrollIntoView({ block: 'center' }); }
 });
 /* Signed in or out in another tab or app. */
 window.addEventListener('storage', e => {

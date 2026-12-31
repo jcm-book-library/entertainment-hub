@@ -81,7 +81,7 @@ Where a title is in its life (coming soon, out, where to find it) is the release
 ## 4. Screens
 Every page is mocked up on the "Entertainment Hub sketches" canvas.
 - **Home:** a summary across all five. A fixed top (what I'm in the middle of, what's coming up this week), then three modules picked fresh each day from a pool (last finished, next up, on this day, a gem from the collection, a soundtrack pairing and more).
-- **Section pages:** one flat layout for all five, no tab menu inside. Header (colour, date, emblem), one toolbar (search, filters, Add), the watchlist or next up, recently finished, then everything (about 24, Show more). Posters by default, List for reading through words.
+- **Section pages:** (changed 31 Dec: each has tabs, see the January update in section 11.) First built as one flat layout for all five, no tab menu inside. Header (colour, date, emblem), one toolbar (search, filters, Add), the watchlist or next up, recently finished, then everything (about 24, Show more). Posters by default, List for reading through words.
 - **Books, Reading now:** every current book on one compact line: ring with %, title, author, series position, page X of Y, pages to go, average a day, approximate finish, 14 days of bars, and an On page box with Log.
 - **Logging pages:** type the page reached and tap Log. A lower page corrects the last entry, or just moves the page when it goes back further; never negative pages. The last page offers Finished with a rating. Average a day and finish date follow Our Library's rule (pages reached over days since started, last 14 days for a longer read).
 - **Saving:** every change goes through `hub.save` (`supabase/07-save.sql`): all or nothing, refused if the value changed on another device, with Undo.
@@ -165,6 +165,20 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 
 ## 11. Improvements for later
 Ideas from using the app. Not scheduled; add new ones here.
+- **The January update: layout and title pages** (owner, 30 Dec; mocked up and approved 30 Dec; part 1, everything in this item but the year's list, the graph, the strip and the blurb, is built). It takes in the graph, strip, must list and Lists items below, and other small saved changes where they fit.
+  - **Each section gets tabs: Home, Library, Lists, Goals, Insights.** Home is where you land: on the go, Next 10, recently finished, that section's part of the year's list. Library is searching and filtering. The reading list (with the plan buttons) and Series move to Lists.
+  - Films and Music have nothing half finished, so their Home leads with Recently Watched and Recently Played. The owner may prefer Recently Bought in Music; that needs a bought date on copies. Film, TV, music and game Insights stay hidden until there's something to show.
+  - **The hub's Home has the summary** of Goals and the year's list. Seeing it all and editing happen inside each section.
+  - "2027 Must" is called **2027 Shortlist**. TV's goal counts **seasons** (about 20), so shows still running count.
+  - **Title pages, all sections: capitals in headings and labels.** Marking something finished asks for the day, today by default, or not sure (no date).
+  - "Your book": Recommended By, then Reason (was Why), then Notes. Book copies: Kobo, Download (was PDF), Physical, Borrowed (subscriptions such as Marvel's, and the library; not owned). A Favourite filter.
+  - "About this": essentials first with the synopsis, a break, then the rest, in every section. Book: Title, Author, Pages, Synopsis; then Year, Form, Type, Genre, Publisher, Series, Number In Series, ISBN, Award Winner. Agreed for the rest (30 Dec), top | below the break:
+    - Film: Title, Director, Year, Runtime, Where To Find It, Synopsis | Genre, Release, Release Date, Based On, Title It's Based On, IMDb, IMDb Score.
+    - TV: Title, Returning or Ended, Next On, Where To Find It, Synopsis | Year, Genre, Release, Release Date, Based On, Title It's Based On, IMDb, IMDb Score.
+    - Album: Title, Artist, Year, Genre, a short blurb if it can be had | Label, Release, Release Date.
+    - Game: Title, Studio, Hours To Beat, Hours For Everything, Synopsis | Year, Genre, Publisher, Release, Release Date.
+    - The blurb: Wikipedia's opening lines, found through MusicBrainz's link to it, credited. Not tried yet: Wikipedia refused test calls as too many. Needs a new column and `lookup` pasted again.
+  - "Details from the web": "Details sourced from ..." in place of the sentence; buttons "Refresh Information" and "Incorrect? Try Again".
 - **After the first weeks of real use** (owner, 29 Dec; one bigger update, early January, once more notes are in):
   - **"How much have I been reading?" gets redrawn**, closer to Our Library's "Pages per day": 7 days, 30 days, 90 days, 12 months (no "This year"). This year in green, with the same days last year faint behind in blue or purple. A labelled scale up the side and dates along the bottom. Pages and Books stay as two views.
     - The problem now: bars change from days to weeks to months, and only hovering says so. Mock up first and go through it with the owner.
@@ -182,8 +196,10 @@ Ideas from using the app. Not scheduled; add new ones here.
   - **Filter by plan:** built (30 Dec): Next 10, This year, One day and No plan, each with a count, on every section's plan list.
 - **Insights for films next** (owner, 29 Dec): they've been tracked well. TV, games and music in 2028, once there's a year of stats. Watch out: many older film dates are when it was rated, not watched (see Lists below).
 - **The year's must list, in Goals** (owner, 29 Dec): beside "100 books", the particular ones I have to get to this year: 20 books, 10 shows, some films, games, albums. It gives the goals some meat.
-  - Suggested, not yet agreed: it keeps its titles and ticks them off when finished that year, where Next 10 and This year only hold what's still waiting. Pick from This year first. It would be the first of the new Lists, linked by id.
-  - To decide: how it sits with This year, so a title isn't kept in two places by hand; whether titles can be swapped during the year; what happens to the unfinished ones in December.
+  - **One list for everything** (owner, 30 Dec), books, films, shows, games and albums together. It keeps its titles and ticks them off when finished that year (rereads count); Next 10 and This year only hold what's still waiting.
+  - The owner is marking titles now with the note "2027 Must". Fill the list from those notes when it's built.
+  - It's the first of the new Lists, all one structure: a name and lines, each a hub title (by id) or plain text, with three switches: tick off, ranked, year. That covers must lists, best of, guides and reading lists. Suggested, mocked up 30 Dec, waiting on the owner's picks.
+  - Suggested: swap titles freely; in December the unfinished ones are offered to the next year, one at a time; guides start as typed lines.
 - **Again** (owner, 24 Dec): on any title I've finished, in all five sections, a tick that says I want to watch, read, play or listen to it again. Ticked titles show in their own spot on that section's page, with favourites and up next, not only behind a filter. The title stays Watched or Finished, with everything it had.
   - Doing it again adds one to its tally (seen 3 times); it isn't a separate record or list. The title shows the date and rating of the latest time. Earlier ones stay on its page.
   - To decide: whether finishing it clears the tick by itself; what shows when the latest time has no rating.
