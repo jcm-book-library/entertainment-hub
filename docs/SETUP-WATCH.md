@@ -8,3 +8,10 @@ About 2 minutes, once, after merging the pull request. No new accounts or keys. 
 4. Reload the hub. Open a film you haven't seen: **How To Watch** is above **Can't Find It**.
 
 **What it tidies:** on films and TV, "Disc" becomes Physical, and a service on its own, like Stan, becomes Streaming with that service. A plain "Streaming" stays as it is.
+
+## Showing On Now (suggested services)
+About 2 minutes, once, after merging. Uses the TMDB key you already have.
+1. Open [index.ts](https://github.com/jcm-book-library/entertainment-hub/blob/main/supabase/functions/lookup/index.ts) and click **Copy raw file**.
+2. In [Supabase](https://supabase.com/dashboard): **jcm-apps**, **Edge Functions**, **lookup**, **Code** tab. Select all the code, delete it, paste, and click **Deploy**. Your keys stay as they are.
+3. On the **Details** (or Settings) tab, check **Verify JWT with legacy secret** is still **off**.
+4. Open a film you haven't seen that isn't on Plex: **Showing On Now** is under **How To Watch**. Nothing shows if no service has it.

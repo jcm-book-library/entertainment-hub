@@ -5,6 +5,8 @@
 //   { kind: 'film', q: 'dune 2021' }  ->  { results: [{ id, title, creators, year, cover, note }] }
 //   { kind: 'film', id: '438631' }    ->  { work: {columns of hub.works}, covers: [], credits: [], seasons: [], release_dates: [], tracks: [], missed: [] }
 //
+//   { kind: 'film', watch: '438631' } ->  { on: ['Stan', 'Prime (Paid)'], link }: where it is in Australia now (JustWatch's list, by way of TMDB)
+//
 //   { refresh: true }, from the database's own clock (supabase/08-refresh.sql): checks a batch of titles and hands the details back.
 //
 // It has no key to the hub. The app saves what it's given; the refresh hands details to the database, which decides
@@ -90,6 +92,17 @@ async function tmdbShow(env, id) {
     show_state: ({ 'Returning Series': 'Returning', Ended: 'Ended', Canceled: 'Cancelled' })[d.status], release_state: start && start <= today() ? 'Out' : start ? 'Coming soon' : /Production/.test(d.status || '') ? 'In development' : 'Announced' },
   { credits: [...makers.map(name => ({ role: 'Creator', name })), ...uniq((d.credits?.cast || []).slice(0, 6).map(c => c.name)).map(name => ({ role: 'Star', name }))],
     seasons: (d.seasons || []).filter(s => s.season_number > 0).map(s => tidy({ number: s.season_number, episodes: s.episode_count || null, premiere: day(s.air_date), online: s.vote_average || null })) });
+}
+
+/* Where it can be watched in Australia now, in the hub's own words. Rent or buy says so; the free-to-air apps are FTA.
+   Left out: channels sold inside another service, and Plex's public films, which aren't the ones on my own Plex. */
+const SERVICE = [[/^netflix/i, 'Netflix'], [/^(hbo )?max\b/i, 'HBO Max'], [/^stan\b/i, 'Stan'], [/^apple tv/i, 'Apple TV'], [/^disney/i, 'Disney+'], [/^amazon/i, 'Prime'], [/^binge/i, 'BINGE'], [/^paramount/i, 'Paramount+'], [/^abc iview/i, 'ABC iView'],
+  [/^sbs/i, 'SBS On Demand'], [/^tubi/i, 'Tubi'], [/^(7 ?plus|9 ?now|ten\b|10\b)/i, 'FTA'], [/^youtube/i, 'YouTube'], [/^google play/i, 'Google Play']], STORES = ['Apple TV', 'Prime', 'YouTube', 'Google Play'];
+async function onNow(env, kind, id) {
+  const film = kind === 'film' || id.startsWith('m:'), d = await tmdb(env, `${film ? 'movie' : 'tv'}/${id.replace('m:', '')}/watch/providers`), au = d.results?.AU || {};
+  const names = (...lists) => lists.flatMap(l => au[l] || []).map(x => text(x.provider_name)).filter(n => n && !/channel$|^plex|youtube premium/i.test(n)).map(n => (SERVICE.find(([re]) => re.test(n)) || [0, n])[1]);
+  const free = uniq(names('flatrate', 'free', 'ads')), paid = uniq(names('rent', 'buy')).filter(n => STORES.includes(n) && !free.includes(n)).map(n => n === 'Apple TV' || n === 'Prime' ? n + ' (Paid)' : n);
+  return { on: [...free, ...paid], link: /^https:\/\/www\.themoviedb\.org\//.test(au.link || '') ? au.link : null };
 }
 
 /* ---------- games: IGDB, signed in through Twitch ---------- */
@@ -287,6 +300,7 @@ export async function handle(req, env) {
     const b = await req.json().catch(() => null), s = b && Object.hasOwn(SOURCE, b.kind) ? SOURCE[b.kind] : null;
     if (!s) throw new Say(400, 'bad', 'Which section?');
     if (b.id != null) { if (!s.id.test(String(b.id))) throw new Say(400, 'bad', 'That isn\'t one of the matches.'); return json(200, await s.get(env, String(b.id))); }
+    if (b.watch != null) { if (!['film', 'tv'].includes(b.kind) || !s.id.test(String(b.watch))) throw new Say(400, 'bad', 'That isn\'t one of the matches.'); return json(200, await onNow(env, b.kind, String(b.watch))); }
     const q = String(b.q || '').replace(/\s+/g, ' ').trim().slice(0, 200); if (q.length < 2) throw new Say(400, 'bad', 'Type a bit more.');
     return json(200, { results: await s.search(env, q) });
   } catch (e) {
