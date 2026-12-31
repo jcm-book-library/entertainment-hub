@@ -1,11 +1,11 @@
 # Entertainment Hub: handover
 
-Last rewritten: 31 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look and decisions: see `CLAUDE.md`.
+Last rewritten: 31 Dec 2026. **Rewrite it each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look and decisions: see `CLAUDE.md`.
 
 ## Where things stand
 - **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`).
 - **Steps 3 and 4 are live** and checked by the owner. `07-save.sql` is run.
-- **The switch is done** (merged 28 Dec): the owner logs only in the hub.
+- **The switch is done** (28 Dec): only the hub is used.
 
 ## The January update (mocked up and approved 30 Dec; SPEC section 11)
 Three parts, each its own PR:
@@ -13,7 +13,7 @@ Three parts, each its own PR:
 2. **Reading graph, career chart, front strip: live.**
 3. **2027 Shortlist, Lists, Bought On, album blurbs: live.** `11-lists.sql` is run (57 titles on the Shortlist).
 
-**How To Watch and streaming services: built**, films and TV. The owner's step: `docs/SETUP-WATCH.md` (`12-watch.sql`). Without it, `state.watch` is false.
+**How To Watch: live**, films and TV (`12-watch.sql` is run). **Showing On Now** (suggested services): built; the owner pastes `lookup` again (`docs/SETUP-WATCH.md`).
 
 ## Decisions the owner has made
 - The app's Download (SPEC section 8) is the ongoing backup; the Drive archive sheets are frozen.
@@ -22,7 +22,7 @@ Three parts, each its own PR:
 
 ## Next steps
 1. Ask: do album blurbs arrive (Wikipedia was only tested with a stand-in), and are the old Our Library lists' books right?
-2. Suggest services from TMDB under How To Watch (SPEC section 11).
+2. Ask if Showing On Now names services right (TMDB's real names were only guessed at).
 3. About 4 Jan, move `ourlibrary.au` here (SPEC section 9). Only the owner uses Our Library.
 4. The phone quick screen (artboard Phone).
 5. Calibre covers: needs the owner's Mac on. After the move: the barcode stocktake.
