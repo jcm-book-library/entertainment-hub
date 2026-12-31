@@ -165,7 +165,7 @@ Every page is mocked up on the "Entertainment Hub sketches" canvas.
 
 ## 11. Improvements for later
 Ideas from using the app. Not scheduled; add new ones here.
-- **The January update: layout and title pages** (owner, 30 Dec; mocked up and approved 30 Dec; part 1, everything in this item but the year's list, the graph, the strip and the blurb, is built). It takes in the graph, strip, must list and Lists items below, and other small saved changes where they fit.
+- **The January update: layout and title pages** (owner, 30 Dec; mocked up and approved 30 Dec; all three parts are built, 31 Dec; part 1 was everything in this item but the year's list, the graph, the strip and the blurb). It takes in the graph, strip, must list and Lists items below, and other small saved changes where they fit.
   - **Each section gets tabs: Home, Library, Lists, Goals, Insights.** Home is where you land: on the go, Next 10, recently finished, that section's part of the year's list. Library is searching and filtering. The reading list (with the plan buttons) and Series move to Lists.
   - Films and Music have nothing half finished, so their Home leads with Recently Watched and Recently Played. The owner may prefer Recently Bought in Music; that needs a bought date on copies. Film, TV, music and game Insights stay hidden until there's something to show.
   - **The hub's Home has the summary** of Goals and the year's list. Seeing it all and editing happen inside each section.
@@ -195,7 +195,7 @@ Ideas from using the app. Not scheduled; add new ones here.
   - **The goals link says** "Set goals" or "Update goals", with no year.
   - **Filter by plan:** built (30 Dec): Next 10, This year, One day and No plan, each with a count, on every section's plan list.
 - **Insights for films next** (owner, 29 Dec): they've been tracked well. TV, games and music in 2028, once there's a year of stats. Watch out: many older film dates are when it was rated, not watched (see Lists below).
-- **The year's must list, in Goals** (owner, 29 Dec): beside "100 books", the particular ones I have to get to this year: 20 books, 10 shows, some films, games, albums. It gives the goals some meat.
+- **The year's must list, in Goals: built 31 Dec** as the Shortlist. A show ticks when a season is finished that year and the next isn't already under way. In December the unfinished ones are offered to next year, one at a time. (owner, 29 Dec): beside "100 books", the particular ones I have to get to this year: 20 books, 10 shows, some films, games, albums. It gives the goals some meat.
   - **One list for everything** (owner, 30 Dec), books, films, shows, games and albums together. It keeps its titles and ticks them off when finished that year (rereads count); Next 10 and This year only hold what's still waiting.
   - The owner is marking titles now with the note "2027 Must". Fill the list from those notes when it's built.
   - It's the first of the new Lists, all one structure: a name and lines, each a hub title (by id) or plain text, with three switches: tick off, ranked, year. That covers must lists, best of, guides and reading lists. Suggested, mocked up 30 Dec, waiting on the owner's picks.
@@ -211,7 +211,8 @@ Ideas from using the app. Not scheduled; add new ones here.
 - **Where it is** (owner, 27 Dec; before or with the stocktake in step 9): each physical copy, in every section, says **On shelf** or **Boxed**. Boxed adds a box number and a place, like "Box 4, spare room cupboard".
   - It belongs to the copy (`hub.copies`), not the title, and shows only on physical ones. Needs new columns, so one Supabase step for the owner.
   - Worth having with it: pick a box already used rather than typing it again; move a whole box to a new place in one go; see everything in a box; search "Box 4".
-- **Lists** (owner, 26 Dec): make lists of any kind in every section. **Design it from scratch**, starting from what it needs to do. Our Library's reading lists were an adaptation of an adaptation; don't copy how they work.
+- **Lists: built 31 Dec** (`11-lists.sql`; each section's Lists tab). A list belongs to a section but can hold titles from any. Typing a year offers everything finished that was released in it. Still to come: "watched in" a year, looking up a highlighted line, sharing.
+- **Lists, as first asked for** (owner, 26 Dec): make lists of any kind in every section. **Design it from scratch**, starting from what it needs to do. Our Library's reading lists were an adaptation of an adaptation; don't copy how they work.
   - **Kinds the owner makes:** best of a person (an actor, a director); best of the year (films, kept on IMDb now, to be brought across); a reading list; a guide.
   - **A guide** is for a very long show where some episodes are essential: Star Wars: The Clone Wars, about 45 or 50 of 130. Found online or made by the owner, for themselves or as a best-of for someone else. It's worked through and ticked off, so it's close to a plan. The hub has no single episodes yet.
   - **Best of a year starts from what I've seen,** so nothing has to be remembered or added by hand. Two versions: everything I **watched in** a year, and everything I've seen that was **released in** a year (1986, say). I pick my favourites out of it. Films with no watch date can only appear in the second.

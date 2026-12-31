@@ -77,13 +77,13 @@ main:focus{outline:none}
 .goals5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 28px}
 .goals5 a{display:block;min-height:44px;color:var(--fg);text-decoration:none;font-size:14px}.goals5 a:hover span{text-decoration:underline}.goals5 b{display:block;font-size:24px;line-height:1.25;font-weight:700}.goals5 span,.goals5 small{color:var(--soft)}.goals5 small{display:block;font-size:13px;color:var(--muted)}.goals5 .goalbar{margin-top:6px}
 .now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
-.now li{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);min-width:0}
+.now li{display:grid;grid-template-columns:74px minmax(0,1fr) 140px;gap:8px 14px;padding:14px 0;border-top:1px solid var(--line);min-width:0}
 .cover{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:2/3;background:color-mix(in srgb,var(--c) 34%,#0c0e12);color:#fff;padding:8px;display:flex;align-items:flex-end;font-size:12px;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere;transition:transform .25s ease,box-shadow .25s ease}
 .cover:hover{transform:translateY(-4px) rotate(-1deg);box-shadow:0 14px 30px rgba(0,0,0,.5)}
 .cover span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cover.sq{aspect-ratio:1}
-.now .cover{flex:0 0 74px;height:111px}.now .cover.sq{height:74px}
+.now .cover{height:111px}.now .cover.sq{height:74px}
 .now .txt{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
 .kind{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
 .ttl{font-size:16px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
@@ -137,7 +137,7 @@ a.ttl,.recent a,.blist a,.rnbook a{color:var(--fg);text-decoration:none}
 .logform{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .logform label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .logform input{width:76px;height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font-size:16px;text-align:center}
-.logform .btn{flex:1;min-width:110px}
+.logform .btn{flex:0 1 140px;min-width:110px}
 .bad{flex:1 0 100%;font-size:13px;color:var(--fg)}
 .ask{grid-column:2/-1;display:flex;flex-direction:column;gap:12px;padding:8px 0 6px}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
@@ -166,7 +166,7 @@ a.ttl,.recent a,.blist a,.rnbook a{color:var(--fg);text-decoration:none}
 .stats{display:flex;flex-wrap:wrap;gap:12px 32px}
 .stats dt{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .stats dd{font-size:30px;font-weight:700;line-height:1.2}.stats small{font-size:16px;font-weight:400;color:var(--muted)}
-.now1{display:flex;flex-direction:column;gap:12px}.now1 .logform{max-width:280px}
+.now1{display:flex;flex-direction:column;gap:12px}.now1 .logform{max-width:400px}
 .halves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
 .halves section{padding:26px 0 14px}.halves h2{margin-bottom:8px}
 .field{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 14px;border-top:1px solid var(--line);font-size:14px}
@@ -178,7 +178,9 @@ a.ttl,.recent a,.blist a,.rnbook a{color:var(--fg);text-decoration:none}
 .fe .bad,.ask .bad{flex:none}
 .fe form{width:100%;display:flex;flex-direction:column;gap:10px}
 .fe input,.fe textarea{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font:inherit;font-size:16px;padding:9px 12px;color-scheme:dark}
-.now .logform{padding-top:4px}.ask.open{padding:6px 0 2px;width:100%}.ask .fl{padding:0}.ask input{height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font-size:16px;padding:0 12px;color-scheme:dark}.ask input[name=score]{width:96px}.ask label{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
+/* On The Go: every card's button is the same size in the same place, its boxes above it (beside it on a phone). */
+.act{align-self:end}.now .logform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.now .logform input{width:100%;padding:0 2px}.now .logform input:only-of-type,.now .logform .btn,.now .logform .bad{grid-column:1/-1}.act .btn{width:100%;padding:0 8px}.now li>.ask{grid-column:1/-1}.now:has(.ask) li{align-content:start}
+.ask.open{padding:6px 0 2px;width:100%}.ask .fl{padding:0}.ask input{height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font-size:16px;padding:0 12px;color-scheme:dark}.ask input[name=score]{width:96px}.ask label{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
 .ro{padding:11px 0;overflow-wrap:anywhere}
 .times h3{font-size:14px;font-weight:500;color:var(--c);padding:12px 0 8px}
 .tools .btn{flex:none}
@@ -219,6 +221,15 @@ a.ttl,.recent a,.blist a,.rnbook a{color:var(--fg);text-decoration:none}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .tabs a{flex:none;display:flex;align-items:center;min-height:50px;padding:0 16px;text-decoration:none;color:var(--soft);font-weight:500;font-size:15px;border-bottom:3px solid transparent}.tabs a:hover{color:var(--fg)}.tabs a[aria-current]{color:var(--fg);border-color:var(--c)}
 .series li{border-top:1px solid var(--line)}.series button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:48px;padding:8px 0;border:0;background:none;color:var(--fg);font:inherit;font-size:15px;text-align:left;cursor:pointer}.series b{font-weight:500}.series button:hover b{text-decoration:underline}.series span{color:var(--muted)}.series .posters{padding:8px 0 22px}
+.short .cover{transition:none}.short .todo .cover{background:var(--field);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 45%,var(--bg));color:var(--soft)}.short .todo .cover img{filter:grayscale(1) brightness(.45)}
+.pw .mark{position:absolute;right:4px;top:4px;width:22px;height:22px;pointer-events:none}.posters button{display:flex;flex-direction:column;gap:5px;width:100%;padding:0;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.short+.quiet{margin-top:16px}
+.adder{display:flex;gap:8px;max-width:600px;margin:14px 0 6px}.adder input,.lines input,.rename input{height:44px;border-radius:8px;border:1px solid var(--btnline);background:var(--field);color:var(--fg);font-size:16px;padding:0 12px;min-width:0}.adder input,.rename input{flex:1}
+.hits{max-width:600px;margin-bottom:16px}.hits>button{display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:var(--field);color:var(--fg);font:inherit;font-size:14px;text-align:left;cursor:pointer}.hits>button:hover{background:var(--btnhover)}.hits>button span{color:var(--muted)}.hits.wide{max-width:none}.hits h3{font-size:15px;font-weight:500;margin:16px 0 12px}
+.lines li{display:flex;align-items:center;gap:6px 14px;min-height:56px;padding:6px 0;border-top:1px solid var(--line)}.lines .n{flex:0 0 32px;font-size:20px;text-align:center}.lines .tx{flex:1;min-width:0;overflow-wrap:anywhere}.lines .tx small{display:block;color:var(--muted);font-size:13px}.lines .did .tx,.lines .did a{color:var(--muted)}.lines a{color:var(--fg);text-decoration:none;font-weight:500}.lines a:hover{text-decoration:underline}.lines input{width:52px;padding:0;text-align:center}
+.backrow{padding-top:16px}.backrow a{display:inline-flex;align-items:center;min-height:44px;color:var(--c);text-decoration:none;font-size:14px;font-weight:500}
+.box{flex:0 0 44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}.box i{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted)}.box svg{width:26px;height:26px}.sq1{flex:0 0 40px;height:44px;border-radius:8px;border:1px solid var(--btnline);background:none;color:var(--fg);font-size:16px;cursor:pointer}.sq1:disabled{opacity:.3}
+.rename{display:flex;gap:8px;max-width:600px;margin-bottom:14px}.rename .btn,.adder .btn{flex:none;min-width:80px}.mylists a{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;border-top:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:500;font-size:15px}.mylists a:hover b{text-decoration:underline}.mylists b{font-weight:500}.mylists span{color:var(--muted);font-weight:400}.left{margin-top:24px;padding:16px;border-radius:8px;background:var(--field)}.left h3{font-size:16px;font-weight:500}.left p{color:var(--soft);margin:4px 0 12px}
 .halves .gap{height:30px}.ask .day{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .today{display:flex;flex-wrap:wrap;align-items:center;gap:6px 36px;padding:16px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--soft)}
 .today b{font-size:18px;color:var(--fg);margin-right:5px}.today .textbtn{margin-left:auto;display:inline-flex;align-items:center;font-size:14px}.today p{flex:1 0 100%;color:var(--muted)}.today .tick{width:18px;height:18px;vertical-align:-3px;margin-right:6px}.today.wait{min-height:60px}
@@ -283,7 +294,7 @@ a.ttl,.recent a,.blist a,.rnbook a{color:var(--fg);text-decoration:none}
   .phonenav{display:flex;justify-content:space-between;gap:4px;padding:0 12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
   .phonenav a{flex:none;display:flex;align-items:center;min-height:46px;padding:0 8px;font-size:14px;font-weight:500;color:var(--soft);text-decoration:none;border-bottom:3px solid transparent}.phonenav a[aria-current]{color:var(--fg);border-color:var(--c,var(--fg))}
   .goals5{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .now{grid-template-columns:minmax(0,1fr)}
+  .now{grid-template-columns:minmax(0,1fr)} .now li{grid-template-columns:74px minmax(0,1fr)} .now li .cover{grid-row:1/3} .act{grid-column:2} .now .logform{grid-template-columns:repeat(2,minmax(0,1fr)) 140px} .now .logform input:only-of-type{grid-column:1/3} .now .logform .btn{grid-column:3} .act>.btn{width:140px;margin-left:auto;display:flex}
   .rows li{grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:10px 0}
   .rows .d,.rows .n{font-size:13px} .rows b{grid-row:1;grid-column:1} .rows .kind{grid-row:1;grid-column:2;text-align:right}
   .rows .d{grid-row:2;grid-column:1} .rows .a{grid-row:2;grid-column:2;font-size:13px} .rows .n{grid-row:3;grid-column:1/-1}
@@ -307,6 +318,7 @@ a.ttl,.recent a,.blist a,.rnbook a{color:var(--fg);text-decoration:none}
   .halves{grid-template-columns:minmax(0,1fr)} .field,.loglist li{grid-template-columns:104px minmax(0,1fr)}
   .themes{grid-template-columns:repeat(2,minmax(0,1fr))}
   .topbar nav{display:flex;gap:20px}
+  .lines li{gap:6px 8px} .lines .sq1{flex-basis:36px}
   .gr{height:200px} .axis .wide{display:none}
   .tabs a{padding:0 12px} .today{gap:4px 24px} .today .textbtn{margin-left:0}
   .goal{grid-template-columns:minmax(0,1fr);gap:8px} .goal .btn{flex:none;min-width:110px} .goal .say{min-height:0}
@@ -596,10 +608,10 @@ function load() {
 }
 
 /* ---------- pages ---------- */
-/* Addresses: #/films is a section's Home, #/films/library one of its tabs, #/films/12 is title 12 in it, #/films/add adds one. */
+/* Addresses: #/films is a section's Home, #/films/library one of its tabs, #/films/12 is title 12 in it, #/films/add adds one, #/films/lists/3 is a list. */
 const TABS = [['', 'Home'], ['library', 'Library'], ['lists', 'Lists'], ['goals', 'Goals'], ['insights', 'Insights']], tabsOf = s => TABS.filter(([t]) => t !== 'insights' || KIND[s.kind].insights);
-const place = () => { const m = /^#\/(\w+)(?:\/(\d+|[a-z]+))?$/.exec(location.hash) || [], sec = SECTIONS.find(s => s.path === m[1]), at = m[2] || ''; return sec ? { sec, add: at === 'add', tab: tabsOf(sec).some(t => t[0] === at) ? at : '', id: /^\d/.test(at) ? Number(at) : null } : { page: m[1] === 'settings' && !at ? 'settings' : '' }; };
-const backTo = s => `#/${s.path}${ui.tab ? '/' + ui.tab : ''}`;      // the tab I was last on
+const place = () => { const m = /^#\/(\w+)(?:\/(\d+|[a-z]+)(?:\/(\d+))?)?$/.exec(location.hash) || [], sec = SECTIONS.find(s => s.path === m[1]), at = m[2] || ''; return sec ? { sec, add: at === 'add', list: at === 'lists' && m[3] ? Number(m[3]) : null, tab: tabsOf(sec).some(t => t[0] === at) ? at : '', id: /^\d/.test(at) ? Number(at) : null } : { page: m[1] === 'settings' && !at ? 'settings' : '' }; };
+const backTo = s => `#/${s.path}${ui.tab ? '/' + ui.tab : ''}${ui.tab === 'lists' && ui.onList ? '/' + ui.onList : ''}`;      // the tab, or the list, I was last on
 const secNow = () => place().sec || null;
 const route = () => { const p = place(); return p.sec ? p.sec.path : p.page; };
 function drawRail() {
@@ -615,9 +627,10 @@ function drawRail() {
 function draw() {
   if ($('app').hidden) return;
   drawRail();
-  const { sec, id, add, tab } = place(), at = route(), e = id && state.data && titleAt(sec, id);
+  const { sec, id, add, tab, list } = place(), at = route(), e = id && state.data && titleAt(sec, id);
   const own = sec ? sec.kind : 'home'; ui = uis[own] = uis[own] || newUi();
   if (sec && !id && !add && ui.tab !== tab) Object.assign(ui, { tab, shown: 24 });
+  if (sec && !id && !add && ui.onList !== list) Object.assign(ui, { onList: list, listEdit: false, listQ: '', cutList: false });
   document.title = (at ? (e ? e.w.title : add ? 'Add ' + aOne(sec) : sec ? byEach([sec.label, tab && TABS.find(t => t[0] === tab)[1]], ' ') : 'Settings') + ' · ' : '') + 'Entertainment Hub';
   $('main').style.setProperty('--c', sec ? `var(--${sec.kind})` : 'var(--fg)');
   keepFocus(() => $('main').replaceChildren(...(at === 'settings' ? settingsPage() : id ? titlePage(sec, id) : add ? addPage(sec) : tab === 'insights' ? KIND[sec.kind].insights(sec) : sec ? sectionPage(sec) : homePage()).filter(Boolean)));
@@ -671,10 +684,11 @@ function homePage() {
       h('ul', { class: 'now' }, shown.map(x => {
         const e = x.e, w = e.w, p = progressOf(x), r = state.lib && openRead(e);
         return h('li', { c: w.kind }, cover(w), h('div', { class: 'txt' }, h('span', { class: 'kind' }, SEC[w.kind].one), titleLink(w, 'ttl'),
-          p.text && h('span', { class: 'sub' }, p.text), p.part != null && ring(p.part), r && (w.kind === 'book' ? [logForm(e, r), finishAsk(e, r)] : w.kind === 'game' ? gameForm(e, r) : w.kind === 'tv' ? seasonForm(e, r) : null)));
+          p.text && h('span', { class: 'sub' }, p.text), p.part != null && ring(p.part)), ...doNow(e, r));
       })),
       d.now.length > shown.length && h('button', { class: 'textbtn more', onclick: () => { showAllNow = true; draw(); } }, `Show ${d.now.length - shown.length} more`))),
     block('Goals', state.lib ? goalsSummary() : h('p', { class: 'quiet' }, state.error ? 'Not loaded.' : 'Loading…')),
+    shortBlock(null),
     d.coming.length ? block('Coming Up This Week',
       h('ul', { class: 'rows' }, d.coming.map(c => { const n = daysAway(c.date); return h('li', { c: c.e.w.kind },
         h('span', { class: 'd' }, shortDay(fromIso(c.date))), h('b', null, titleLink(c.e.w)), h('span', { class: 'd n' }, c.note),
@@ -704,10 +718,11 @@ const ins = (table, set, ref) => ({ op: 'insert', table, set, ...(ref ? { ref } 
 const bare = row => Object.fromEntries(Object.entries(row).filter(([k]) => !['row_id', 'user_id', 'updated_at'].includes(k)));
 const del = (table, row) => ({ op: 'delete', table, id: row.row_id, was: bare(row) });
 const filled = (op, ids) => ({ ...op.set, ...Object.fromEntries(Object.entries(op.ref || {}).map(([k, n]) => [k, ids[n]])) });
-/* A deleted time through comes back under a new id, so its log entries are pointed at that one. */
+/* A deleted time through, or list, comes back under a new id, so its log entries, or lines, are pointed at that one. */
+const HOLDS = { log: ['reads', 'read'], list_items: ['lists', 'list'] };
 function opposite(ops, ids) {
-  const n = ops.length, gone = new Map(ops.flatMap((o, i) => o.op === 'delete' && o.table === 'reads' ? [[o.id, n - 1 - i]] : []));
-  return turned(ops, ids).map(o => { if (o.op !== 'insert' || o.table !== 'log' || !gone.has(o.set.read)) return o; const { read, ...set } = o.set; return { ...o, set, ref: { read: gone.get(read) } }; });
+  const n = ops.length, gone = new Map(ops.flatMap((o, i) => o.op === 'delete' && ['reads', 'lists'].includes(o.table) ? [[o.table + o.id, n - 1 - i]] : []));
+  return turned(ops, ids).map(o => { const [t, k] = HOLDS[o.table] || []; if (o.op !== 'insert' || !k || !gone.has(t + o.set[k])) return o; const { [k]: was, ...set } = o.set; return { ...o, set, ref: { [k]: gone.get(t + was) } }; });
 }
 const turned = (ops, ids) => ops.map((o, i) => o.op === 'update' ? { ...o, set: o.was, was: o.set } : o.op === 'insert' ? { op: 'delete', table: o.table, id: ids[i], was: filled(o, ids) } : { op: 'insert', table: o.table, set: o.was }).reverse();
 /* The same change on the copy in memory, so the page is right without loading everything again. */
@@ -723,7 +738,8 @@ function applyOps(ops, ids) {
 }
 const blanks = cols => Object.fromEntries(cols.split(',').map(k => [k, null]));
 const BLANK = { works: { ...blanks(WORK_COLS + ',release_state,runtime,studio,publisher,label'), locked: [] }, entries: { ...blanks(ENTRY_COLS + ',favourite_on'), cant_find: false, favourite: false }, reads: { started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, completionist: false, hours: null, legacy_id: null },
-  copies: { format: null, edition: null, platform: null, seasons: null, set_id: null, barcode: null, pressing: null, catalogue: null, discogs: null, value: null, value_on: null, wanted: false, to_sell: false, bundle: null, lent: false, lent_to: null, lent_on: null } };
+  copies: { format: null, edition: null, platform: null, seasons: null, set_id: null, barcode: null, pressing: null, catalogue: null, discogs: null, value: null, value_on: null, wanted: false, to_sell: false, bundle: null, lent: false, lent_to: null, lent_on: null },              // no `bought`: it's only there once 11-lists.sql has run
+  lists: { kind: null, year: null, ranked: false, ticks: false }, list_items: { work: null, title: null, kind: null, sort_order: null, status: null, notes: null, legacy_id: null, done_on: null } };
 let saveQueue = Promise.resolve();
 /* build() gives the changes, worked out at the moment they are sent, or null for nothing to do. */
 function save(build, said, after, isUndo, back = {}) {
@@ -743,6 +759,7 @@ function save(build, said, after, isUndo, back = {}) {
       if (e.code === 'signin') { signedOut('You\'ve been signed out. Sign in again to carry on.'); return; }
       toast(e.code === 'PT409' ? 'That has changed since you opened it, so nothing was saved. Here\'s the latest.'
         : e.code === '23505' ? 'Something else was saved at the same moment, so this wasn\'t. Try again.'
+        : e.code === '42703' ? 'This part isn\'t switched on yet. In Supabase, open the SQL Editor and run 11-lists.sql.'
         : e.code === 'PGRST202' ? 'Saving isn\'t switched on yet. In Supabase, open the SQL Editor and run 07-save.sql.'
         : e.code === 'offline' ? 'Couldn\'t reach Supabase, so that may not have saved. Check the page below before trying again.'
         : 'Not saved. ' + (e.message || 'Something went wrong.'));
@@ -964,9 +981,9 @@ const saveField = (e, f, value, was) => save(() => {
 
 /* ---------- loading a section, then a title ---------- */
 async function fetchLib() {
-  const [reads, copies, log, goals, old] = await Promise.all([sb.all('reads', 'select=row_id,entry,status,started,finished,rating,current,season,close,how,platform,completionist,hours,legacy_id'), sb.all('copies'),
-    sb.all('log', 'select=' + LOG_COLS), sb.all('goals', 'select=row_id,kind,year,target,unit'), sb.all('settings', 'select=row_id,key,value&key=in.(streakStartDate,streakMinPages,yearBookGoal,switched)')]);
-  return { reads, copies, log, goals, old: Object.fromEntries(old.map(x => [x.key, x.value])), tags: [], work_tags: [], series: [], credits: [], people: [], full: new Set(), charts: false };
+  const [reads, copies, log, goals, lists, list_items, old] = await Promise.all([sb.all('reads', 'select=row_id,entry,status,started,finished,rating,current,season,close,how,platform,completionist,hours,legacy_id'), sb.all('copies'),
+    sb.all('log', 'select=' + LOG_COLS), sb.all('goals', 'select=row_id,kind,year,target,unit'), sb.all('lists'), sb.all('list_items'), sb.all('settings', 'select=row_id,key,value&key=in.(streakStartDate,streakMinPages,yearBookGoal,switched)')]);
+  return { reads, copies, log, goals, lists, list_items, old: Object.fromEntries(old.map(x => [x.key, x.value])), tags: [], work_tags: [], series: [], credits: [], people: [], full: new Set(), charts: false };
 }
 const LOG_COLS = 'row_id,read,date,amount,unit,reached,minutes,logged_at,source,title,legacy_book_id';   // every column, so Undo puts a deleted entry back whole
 function needLib() {
@@ -1067,7 +1084,7 @@ function answers(kind, k) {
 const cap = t => t[0].toUpperCase() + t.slice(1);
 /* Lists has the plan list and no search; Library has the search and the filters. */
 const filterOn = s => ui.tab === 'lists' ? KIND[s.kind].plan : ui.filter, wordsOn = () => ui.tab === 'lists' ? '' : ui.q.trim();
-const newUi = () => ({ q: '', filter: 'All', plan: null, sort: {}, list: false, shown: 24, page: {}, pct: {}, notYet: new Set(), rating: {}, day: {}, dayMsg: {}, tab: '', series: null, seriesAll: false, logMsg: null, edit: null, form: null, logShown: 8, open: {}, nowAll: false, add: null, match: null });
+const newUi = () => ({ q: '', filter: 'All', plan: null, sort: {}, list: false, shown: 24, page: {}, pct: {}, notYet: new Set(), rating: {}, day: {}, dayMsg: {}, tab: '', series: null, seriesAll: false, logMsg: null, edit: null, form: null, logShown: 8, open: {}, nowAll: false, add: null, match: null, onList: null, listEdit: false, listQ: '', listNew: null, cutList: false, shortEdit: false });
 let ui = newUi(), uis = {};                                     // each section keeps its own search, filter and view
 const titleHref = w => `#/${SEC[w.kind].path}/${w.id}`;
 const titleLink = (w, cls, text) => h('a', { class: cls, href: titleHref(w) }, text || w.title);
@@ -1158,13 +1175,18 @@ function timeForm(e) {
     chips(pairs(answers(e.w.kind, 'how')), f.how, toggle(f, 'how'), 'How', id), film && h('p', null, 'Rating, if you like'), film && chips(RATE.film.taps.map(v => [v, String(v)]), f.rating, toggle(f, 'rating'), 'Rating', id + 'r'),
     h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => logTime(e, f) }, film ? 'Save viewing' : 'Save listen'), cancelBtn()));
 }
+/* A card's boxes and button, then any question they open, across the whole card. */
+function doNow(e, r) {
+  const act = x => h('div', { class: 'act' }, x);
+  return !state.lib ? [] : e.w.kind === 'game' ? [act(gameForm(e, r))] : !r ? [] : e.w.kind === 'book' ? [act(logForm(e, r)), finishAsk(e, r)] : e.w.kind === 'tv' ? [formOf(e) ? seasonForm(e, r) : act([...seasonForm(e, r).childNodes])] : [];
+}
 function onTheGo(s) {
   const all = state.data.now.filter(x => x.e.w.kind === s.kind), now = ui.nowAll ? all : all.slice(0, 6), K = KIND[s.kind];
   return h('section', { class: 'block', 'aria-label': K.doing }, h('div', { class: 'headrow' }, h('h2', null, K.doing), h('span', { class: 'quiet' }, `${all.length} ${all.length === 1 ? K.one : K.many}`)),
     !all.length ? h('p', { class: 'quiet' }, `Nothing on the go. Open a ${K.one} and set its status to ${s.now}.`) : h('ul', { class: 'now' }, now.map(({ e }) => {
       const w = e.w, r = openRead(e), p = progressOf({ e, r: r || {} });
       return h('li', { c: w.kind }, cover(w), h('div', { class: 'txt' }, titleLink(w, 'ttl'), h('span', { class: 'sub' }, byEach([p.text, r && (r.how || r.platform), r && r.started && 'since ' + niceDate(r.started)]) || 'No dates yet'),
-        p.part != null && ring(p.part), s.kind === 'game' ? gameForm(e, r) : r && seasonForm(e, r)));
+        p.part != null && ring(p.part)), ...doNow(e, r));
     })), all.length > now.length && h('button', { class: 'textbtn more', onclick: () => { ui.nowAll = true; draw(); } }, `Show ${all.length - now.length} more`));
 }
 const timesText = (s, e) => e.times > 1 && (s.kind === 'tv' ? e.times + ' seasons' : e.times + '×');
@@ -1190,7 +1212,7 @@ const resultsBlock = (s, label) => h('section', { class: 'block', id: 'results',
 function sectionPage(s) {
   const head = sectionHead(s);
   if (!state.data || !state.lib) { needLib(); return [head, notice(), !state.error && h('p', { class: 'loading', role: 'status' }, 'Loading…')].flat(); }
-  return [head, notice(), { library: libraryTab, lists: listsTab, goals: goalsTab }[place().tab]?.(s) || homeTab(s)].flat();
+  return [head, notice(), { library: libraryTab, lists: place().list ? listPage : listsTab, goals: goalsTab }[place().tab]?.(s) || homeTab(s)].flat();
 }
 function homeTab(s) {
   const K = KIND[s.kind], music = s.kind === 'album', items = titles(s.kind), of = new Map(items.map(e => [e.row_id, e])), order = planOrder(s);
@@ -1201,7 +1223,7 @@ function homeTab(s) {
   return [s.kind === 'book' ? [todayLine(), readingNow()] : K.doing ? onTheGo(s) : recent,                 // nothing is ever half on the go in Films and Music, so what I last watched or played leads
     soon.length ? block('Coming Up', h('ul', { class: 'recent' }, soon.map(e => { const n = daysAway(e.w.next_air); return h('li', null, h('span', { class: 'd' }, niceDate(e.w.next_air)), titleLink(e.w), h('span', { class: 'who' }, 'Next episode or season'), h('span', { class: 'score' }, n <= 0 ? 'today' : n === 1 ? 'tomorrow' : n + ' days')); }))) : null,
     block(music ? 'Listening Queue' : 'Next 10', wait.length ? posters(s, wait, true) : h('p', { class: 'quiet' }, music ? 'Nothing waiting. Open an album and set its status to To listen.' : `Nothing in your Next 10 yet. Open a ${K.one} on your ${K.plan.toLowerCase()} and set its plan.`)),
-    K.doing || s.kind === 'book' ? recent : null].flat().filter(Boolean);
+    shortBlock(s), K.doing || s.kind === 'book' ? recent : null, music ? boughtBlock(s, items) : null].flat().filter(Boolean);
 }
 const recentWall = (s, list) => h('ul', { class: 'posters small done' }, list.map(({ r, e }) => { const v = r.rating ?? (s.kind === 'tv' ? null : e.rating), score = v != null && `${Number(v)}/${s.scale}`, season = s.kind === 'tv' && r.season != null && 'Season ' + r.season;
   return h('li', null, h('a', { href: titleHref(e.w), 'aria-label': byEach([e.w.title, season, score && 'rated ' + score, niceDate(r.finished)], ', ') }, h('div', { class: 'pw' }, cover(e.w)), h('span', { class: 'pt' }, e.w.title), h('span', { class: 'ps' }, byEach([season, score])), h('span', { class: 'ps' }, niceDate(r.finished)))); }));
@@ -1212,7 +1234,7 @@ function libraryTab(s) {
       h('a', { class: 'btn', href: `#/${s.path}/add` }, 'Add ' + aOne(s))),
     resultsBlock(s, cap(K.many))];
 }
-const listsTab = s => [resultsBlock(s, KIND[s.kind].plan), s.kind === 'book' ? seriesBlock(s) : null].filter(Boolean);
+const listsTab = s => [resultsBlock(s, KIND[s.kind].plan), s.kind === 'book' ? seriesBlock(s) : null, myLists(s)].filter(Boolean);
 /* Every series, and how far through it I am. One opens at a time. */
 function seriesBlock(s) {
   needCharts(); const out = state.lib.charts && new Map(rowsOf('series').map(x => [cleanText(x.series), num(x.released)])), by = new Map();
@@ -1223,6 +1245,130 @@ function seriesBlock(s) {
     return h('li', null, h('button', { type: 'button', 'data-f': 'series:' + k, 'aria-expanded': String(open), onclick: () => { ui.series = open ? null : k; draw(); } }, h('b', null, list[0].w.series), h('span', null, out ? `${read} of ${n0(Math.max(list.length, out.get(k) || 0))} read` : `${read} read`)),
       open && posters(s, [...list].sort((a, b) => less(at(a.w.series_num), at(b.w.series_num)) || byTitle(a, b)))); })),
     all.length > shown.length && h('button', { class: 'textbtn more', 'data-f': 'seriesAll', onclick: () => { ui.seriesAll = true; draw(); } }, `Show all ${all.length} series`));
+}
+
+/* ---------- lists (supabase/11-lists.sql) ----------
+   A list is a name and its lines, each a title by its id or typed text, with three switches: ticks, ranked, year.
+   The list with a year is that year's Shortlist: one for every section, each section showing and editing its own part. */
+const MARK = { tick: '<path d="M7 12.5l3.3 3.3L17 9"/>', cut: '<path d="M8 8l8 8M16 8l-8 8"/>' };
+const mark = (k, label) => { const x = svg(`<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="11" fill="#fff" stroke="none"/>${MARK[k]}</svg>`); if (label) { x.setAttribute('role', 'img'); x.setAttribute('aria-label', label); } else x.setAttribute('aria-hidden', 'true'); return x; };
+const place_ = v => v == null ? Infinity : Number(v), rawLines = l => rowsOf('list_items').filter(i => i.list === l.row_id).sort((a, b) => less(place_(a.sort_order), place_(b.sort_order)) || a.row_id - b.row_id);
+const yearList = y => rowsOf('lists').find(l => l.year === y) || null, december = () => new Date().getMonth() === 11, shortName = y => `${y} Shortlist`;
+const shortYear = () => { const y = yearNow(); return december() && !yearList(y) && yearList(y + 1) ? y + 1 : y; };        // the one to show: next year's shows early if this year has none
+/* Is it done? In a Shortlist, by a finish that year (rereads count). A show counts once a season is finished and I haven't gone straight on to the next. */
+function linesOf(l) {
+  const of = new Map(state.data.items.map(e => [e.w.row_id, e])), ends = new Map(); let raw = null;
+  for (const r of rowsOf('reads')) if (r.status === 'Finished') ends.set(r.entry, [...(ends.get(r.entry) || []), r.finished || '']);
+  return rawLines(l).map(i => {
+    const e = i.work != null ? of.get(i.work) : null, w = e ? e.w : i.work != null ? (raw = raw || new Map(state.raw.works.map(x => [x.row_id, x]))).get(i.work) : null, got = e && ends.get(e.row_id), tv = e && e.w.kind === 'tv';
+    const auto = !!e && (l.year ? !!got && got.some(d => d.startsWith(l.year)) && !(tv && ['Watching', 'DNF'].includes(e.status)) : e.status === KIND[e.w.kind].done || (!tv && !!got));
+    return { i, e, w: w || { kind: i.kind, title: i.title || 'A title no longer here' }, auto, done: auto || !!i.done_on };
+  });
+}
+const tally = lines => `${n0(lines.filter(x => x.done).length)} of ${n0(lines.length)}`;
+const kindName = k => SEC[k] ? cap(KIND[k].one) : 'Typed in', flipLine = x => save(() => [upd('list_items', x.i, { done_on: x.i.done_on ? null : today() })], x.i.done_on ? `${x.w.title}: not done.` : `${x.w.title} done.`);
+const cutLineOf = (l, x) => save(() => [del('list_items', x.i)], `Took ${x.w.title} off ${l.name}.`);
+/* Add titles or typed lines. The year's list is made with its first line. A save holds 50 changes, so a long paste goes in turns. */
+function addLines(find, make, things, said) {
+  for (let k = 0; k < things.length; k += 45) save(() => {
+    const l = find(), lines = l ? rawLines(l) : [], end = Math.max(0, ...lines.map(i => Number(i.sort_order) || 0)), some = things.slice(k, k + 45).filter(t => t.work == null || !lines.some(i => i.work === t.work));
+    if (!some.length) return null;
+    return l ? some.map((t, n) => ins('list_items', { list: l.row_id, ...t, sort_order: end + n + 1 })) : [ins('lists', make), ...some.map((t, n) => ins('list_items', { ...t, sort_order: n + 1 }, { list: 0 }))];
+  }, said);
+}
+const shortMake = y => ({ name: shortName(y), year: y, ticks: true });
+const addShort = (y, thing, name) => addLines(() => yearList(y), shortMake(y), [thing], `${name} is on the ${shortName(y)}.`);
+/* The box that finds a title in the hub, or takes whatever is typed. onYear: a year also offers everything I've seen from it. */
+function adder({ s, lines, put, cut, typedFirst, onYear, hint }) {
+  const on = new Set(lines.map(x => x.i.work).filter(x => x != null)), typedLine = t => ({ title: t, kind: s.kind }), clear = () => { ui.listQ = ''; const b = $('main').querySelector('[data-f=listq]'); if (b) b.focus(); };
+  const hits = () => { const q = cleanText(ui.listQ), words = q.split(' ').filter(Boolean); if (!words.length) return [];
+    const score = e => (e.w.kind === s.kind ? 0 : 2) + (cleanText(e.w.title).startsWith(q) ? 0 : 1);
+    return state.data.items.filter(e => (onYear || e.w.kind === s.kind) && !on.has(e.w.row_id) && (f => words.every(w => f.includes(w)))(cleanText(e.w.title + ' ' + (e.w.creators || '')))).sort((a, b) => score(a) - score(b) || a.w.title.localeCompare(b.w.title)).slice(0, 6); };
+  const add = e => { clear(); put([{ work: e.w.row_id }], e.w.title); }, addTyped = () => { const t = ui.listQ.trim(); if (!t) return; clear(); put([typedLine(t)], t); };
+  const box = h('div', { class: 'hits' }), fill = () => {
+    const t = ui.listQ.trim(), found = hits(), yr = onYear && /^(18|19|20)\d\d$/.test(t) ? factsOf(s).filter(e => e.w.year === Number(t) && (e.times || e.rating != null)).sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || byTitle(a, b)) : null, K = KIND[s.kind];
+    box.className = 'hits' + (yr ? ' wide' : '');
+    box.replaceChildren(...[...found.map(e => h('button', { type: 'button', onclick: () => add(e) }, e.w.title, ' ', h('span', null, byEach([kindName(e.w.kind), e.w.creators, e.w.year], ', ')))),
+      t && h('button', { type: 'button', onclick: addTyped }, `Add “${t}” as a typed line`),
+      yr && h('h3', null, yr.length ? `${plural(yr.length, K.one, K.many)} from ${t} you've finished. Tap to add or take off.` : `Nothing you've finished is from ${t}.`),
+      yr && yr.length > 0 && h('ul', { class: 'posters short' }, yr.map(e => { const x = lines.find(l => l.i.work === e.w.row_id); return h('li', { class: x ? null : 'todo', c: e.w.kind }, h('button', { type: 'button', 'data-f': 'yr' + e.w.row_id, 'aria-pressed': String(!!x), 'aria-label': e.w.title, onclick: () => x ? cut(x) : put([{ work: e.w.row_id }], e.w.title) }, h('div', { class: 'pw' }, cover(e.w), x && mark('tick')), h('span', { class: 'pt' }, e.w.title), h('span', { class: 'ps' }, e.rating != null ? `${Number(e.rating)}/${s.scale}` : ''))); }))].filter(Boolean)); };
+  fill();
+  return [h('form', { class: 'adder', novalidate: true, onsubmit: ev => { ev.preventDefault(); const found = hits(), exact = found.find(e => cleanText(e.w.title) === cleanText(ui.listQ)), e = exact || (!typedFirst && found[0]); if (onYear && /^(18|19|20)\d\d$/.test(ui.listQ.trim())) return; if (e) add(e); else addTyped(); } },
+    h('input', { type: 'text', autocomplete: 'off', 'data-f': 'listq', 'aria-label': 'Add to the list', placeholder: hint, value: ui.listQ || null, oninput: ev => { ui.listQ = ev.target.value; fill(); },
+      onpaste: ev => { const got = ((ev.clipboardData && ev.clipboardData.getData('text')) || '').split(/\r?\n/).map(t => t.trim().slice(0, 300)).filter(Boolean); if (got.length < 2) return; ev.preventDefault(); clear(); put(got.slice(0, 500).map(typedLine), plural(got.slice(0, 500).length, 'line')); } }), h('button', { class: 'btn', type: 'submit' }, 'Add')), box];
+}
+/* ---------- the year's Shortlist */
+const mineIn = (l, s) => l ? linesOf(l).filter(x => !s || x.w.kind === s.kind) : [];
+function shortWall(l, lines, edit) {
+  const at = x => SECTIONS.findIndex(s => s.kind === x.w.kind), list = [...lines].sort((a, b) => Number(b.done) - Number(a.done) || at(a) - at(b));
+  return h('ul', { class: 'posters small short' }, list.map(x => {
+    const w = x.w, inside = [h('div', { class: 'pw' }, cover(w), edit ? mark('cut') : x.done && mark('tick', 'Done')), h('span', { class: 'pt' }, w.title)], f = 'sl' + x.i.row_id;
+    return h('li', { class: x.done ? null : 'todo', c: w.kind }, edit ? h('button', { type: 'button', 'data-f': f, 'aria-label': `Take ${w.title} off the list`, onclick: () => cutLineOf(l, x) }, inside)
+      : x.e ? h('a', { href: titleHref(w), 'aria-label': w.title + (x.done ? ', done' : '') }, inside) : h('button', { type: 'button', 'data-f': f, 'aria-pressed': String(x.done), 'aria-label': w.title, onclick: () => flipLine(x) }, inside));
+  }));
+}
+/* On a Home: all of it on the hub's, that section's part on its own. */
+function shortBlock(s) {
+  const y = shortYear(), l = state.lib && yearList(y); if (!l) return null;
+  const lines = mineIn(l, s); if (!s && !lines.length) return null;
+  return h('section', { class: 'block', 'aria-label': shortName(y) }, h('div', { class: 'headrow' }, h('h2', null, shortName(y), ' ', h('small', null, lines.length > 0 && tally(lines))), s && h('a', { href: `#/${s.path}/goals`, onclick: () => { goalsUi.year = y; ui.shortEdit = true; } }, 'Edit')),
+    lines.length ? shortWall(l, lines) : h('p', { class: 'quiet' }, `No ${KIND[s.kind].many} on it yet.`));
+}
+/* In Goals: this section's part, to change. In December, what's left can go on to next year. */
+function shortEditor(s, y) {
+  const l = yearList(y), lines = mineIn(l, s), K = KIND[s.kind], edit = ui.shortEdit, left = lines.filter(x => !x.done), nextL = yearList(y + 1), on = new Map(nextL ? rawLines(nextL).map(i => [i.work != null ? 'w' + i.work : 't' + i.title, i]) : []);
+  if (y < yearNow() && !lines.length) return null;
+  const same = x => on.get(x.i.work != null ? 'w' + x.i.work : 't' + x.i.title);
+  return h('section', { class: 'block', 'aria-label': shortName(y) }, h('div', { class: 'headrow' }, h('h2', null, shortName(y), ' ', h('small', { role: 'status' }, lines.length > 0 && tally(lines))), h('button', { class: 'btn', type: 'button', 'data-f': 'shortEdit', 'aria-pressed': String(edit), onclick: () => { ui.shortEdit = !edit; ui.listQ = ''; draw(); } }, edit ? 'Done Editing' : 'Edit List')),
+    edit && adder({ s, lines, put: (things, name) => addShort(y, things[0], name) , cut: x => cutLineOf(l, x), hint: `Find a ${K.one}, or type anything` }),
+    lines.length ? shortWall(l, lines, edit) : h('p', { class: 'quiet' }, edit ? `Type a name above to add your first ${K.one}.` : `No ${K.many} on it yet. Tap Edit List to choose some.`),
+    lines.length > 0 && h('p', { class: 'quiet' }, edit ? 'Tap a cover to take it off the list. It stays in the hub.' : s.kind === 'tv' ? `A show fills in when you finish a season in ${y} and don't go straight on to the next.` : `A cover fills in by itself when you finish it in ${y}.`),
+    !edit && december() && y === yearNow() && left.length > 0 && h('div', { class: 'left' }, h('h3', null, `${n0(left.length)} still to get to`), h('p', null, `Tap the ones to take into ${y + 1}. The rest just stay here.`),
+      h('div', { class: 'chips' }, left.map(x => { const i = same(x); return h('button', { class: 'chip', type: 'button', 'data-f': 'left' + x.i.row_id, 'aria-pressed': String(!!i), onclick: () => i ? save(() => [del('list_items', i)], `Took ${x.w.title} off the ${shortName(y + 1)}.`) : addShort(y + 1, x.i.work != null ? { work: x.i.work } : { title: x.i.title, kind: x.i.kind }, x.w.title) }, x.w.title); }))));
+}
+/* On a title's page: is it on the list? In December that's next year's. */
+function shortLine(e) {
+  const y = yearNow() + (december() ? 1 : 0), l = yearList(y), i = l && rawLines(l).find(x => x.work === e.w.row_id);
+  return h('div', { class: 'field' }, h('span', { class: 'fl' }, shortName(y)), h('div', { class: 'fv' }, h('button', { class: 'val' + (i ? '' : ' none'), 'data-f': 'short', 'aria-pressed': String(!!i), 'aria-label': shortName(y), onclick: () => i ? save(() => [del('list_items', i)], `Took ${e.w.title} off the ${shortName(y)}.`) : addShort(y, { work: e.w.row_id }, e.w.title) }, i ? 'Yes' : 'No')));
+}
+function boughtBlock(s, items) {
+  const of = new Map(items.map(e => [e.row_id, e])), list = rowsOf('copies').filter(c => c.bought && !c.wanted && of.has(c.entry)).sort((a, b) => b.bought.localeCompare(a.bought) || b.row_id - a.row_id).slice(0, 10);
+  return list.length ? block('Recently Bought', h('ul', { class: 'posters small done' }, list.map(c => { const w = of.get(c.entry).w; return h('li', null, h('a', { href: titleHref(w), 'aria-label': byEach([w.title, c.format, niceDate(c.bought)], ', ') }, h('div', { class: 'pw' }, cover(w)), h('span', { class: 'pt' }, w.title), h('span', { class: 'ps' }, c.format || ''), h('span', { class: 'ps' }, niceDate(c.bought)))); }))) : null;
+}
+/* ---------- my own lists */
+const listHref = (s, l) => `#/${s.path}/lists/${l.row_id}`, listCount = (l, lines) => l.ticks ? tally(lines) : `${n0(lines.length)}${l.ranked ? ', ranked' : ''}`;
+const nameTaken = (t, but) => rowsOf('lists').some(l => l !== but && l.name.toLowerCase() === t.toLowerCase());
+function myLists(s) {
+  const y = shortYear(), year = yearList(y), short = mineIn(year, s), mine = rowsOf('lists').filter(l => !l.year && (l.kind || 'book') === s.kind).sort((a, b) => a.name.localeCompare(b.name)), f = ui.listNew;
+  const make = ev => { ev.preventDefault(); const t = f.name.trim(); f.msg = !t ? 'Give it a name.' : nameTaken(t) ? 'You already have a list with that name.' : ''; if (f.msg) return draw();
+    save(() => [ins('lists', { name: t, kind: s.kind, ranked: f.how === 'ranked', ticks: f.how === 'ticks' })], `${t} is ready to fill.`, () => { ui.listNew = null; const l = rowsOf('lists').find(x => x.name === t); if (l) location.hash = listHref(s, l); }); };
+  return h('section', { class: 'block', 'aria-label': 'My Lists' }, h('div', { class: 'headrow' }, h('h2', null, 'My Lists'), !f && h('button', { class: 'btn', type: 'button', 'data-f': 'newList', onclick: () => { ui.listNew = { name: '', how: '', msg: '' }; draw(); $('main').querySelector('[data-f=listName]').focus(); } }, 'New List')),
+    f && h('form', { class: 'ask open', novalidate: true, 'aria-label': 'New List', onsubmit: make }, h('div', { class: 'rename' }, h('input', { type: 'text', maxlength: 100, autocomplete: 'off', 'data-f': 'listName', 'aria-label': 'Name of the list', placeholder: `Name, like Best ${cap(K_(s))} of 1986`, value: f.name || null, oninput: ev => { f.name = ev.target.value; } })),
+      chips([['', 'Plain'], ['ticks', 'Tick Off'], ['ranked', 'Ranked']], f.how, v => { f.how = v; draw(); }, 'Kind of list', 'lk'), f.msg && h('p', { class: 'bad', role: 'alert' }, f.msg), h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'submit' }, 'Make List'), h('button', { class: 'textbtn', type: 'button', onclick: () => { ui.listNew = null; draw(); } }, 'Cancel'))),
+    h('ul', { class: 'mylists' }, year && h('li', null, h('a', { href: `#/${s.path}/goals`, onclick: () => { goalsUi.year = y; } }, h('b', null, shortName(y)), h('span', null, tally(short)))), mine.map(l => h('li', null, h('a', { href: listHref(s, l) }, h('b', null, l.name), h('span', null, listCount(l, linesOf(l))))))),
+    !year && !mine.length && !f && h('p', { class: 'quiet' }, 'None yet. A best of the year, a guide to work through, anything.'));
+}
+const K_ = s => KIND[s.kind].many;
+function listPage(s) {
+  const l = rowsOf('lists').find(x => x.row_id === place().list && !x.year), back = h('p', { class: 'backrow' }, h('a', { href: `#/${s.path}/lists` }, '← All Lists')); if (!l) return [back, h('p', { class: 'loading' }, 'That list isn\'t here any more.')];
+  const lines = linesOf(l), n = lines.length, edit = ui.listEdit || !n, find = () => rowsOf('lists').find(x => x.row_id === l.row_id), put = (things, name) => { ui.listEdit = true; addLines(find, null, things, `Added ${name}.`); }, cut = x => cutLineOf(l, x), flag = (k, v, t) => save(() => [upd('lists', l, { [k]: v })], t);
+  /* Put a line at place k (from 0): halfway between its new neighbours, so only that line changes. */
+  const move = (x, k) => { const rest = lines.filter(y => y !== x).map(y => Number(y.i.sort_order)), to = Math.max(0, Math.min(rest.length, k)), a = rest[to - 1], b = rest[to]; if (to === lines.indexOf(x)) { draw(); return; } save(() => [upd('list_items', x.i, { sort_order: a == null ? b - 1 : b == null ? a + 1 : (a + b) / 2 })], `${x.w.title} is now ${to + 1}.`); };
+  const row = (x, k) => { const w = x.w, sub = x.i.work != null ? byEach([w.kind !== s.kind && kindName(w.kind), w.creators, w.year, l.ranked && x.e && x.e.rating != null && `${Number(x.e.rating)}/${SEC[w.kind].scale}`]) : '', f = 'ln' + x.i.row_id;
+    return h('li', { class: l.ticks && x.done ? 'did' : null }, edit ? h('input', { type: 'text', inputmode: 'numeric', 'data-f': f, 'aria-label': `Place of ${w.title}`, value: k + 1, onchange: ev => { const v = Number(ev.target.value); if (Number.isInteger(v) && v > 0) move(x, v - 1); else draw(); } }) : l.ranked && h('b', { class: 'n cond' }, String(k + 1)),
+      l.ticks && !edit && (x.auto ? h('span', { class: 'box' }, mark('tick', 'Done')) : h('button', { class: 'box', type: 'button', 'data-f': f, 'aria-pressed': String(x.done), 'aria-label': w.title, onclick: () => flipLine(x) }, x.done ? mark('tick') : h('i'))),
+      h('span', { class: 'tx' }, x.e ? titleLink(w) : w.title, sub && h('small', null, sub)),
+      edit && [h('button', { class: 'sq1', type: 'button', 'data-f': f + 'u', disabled: !k, 'aria-label': `Move ${w.title} up`, onclick: () => move(x, k - 1) }, '↑'), h('button', { class: 'sq1', type: 'button', 'data-f': f + 'd', disabled: k === n - 1, 'aria-label': `Move ${w.title} down`, onclick: () => move(x, k + 1) }, '↓'), h('button', { class: 'sq1', type: 'button', 'aria-label': `Take ${w.title} off`, onclick: () => cut(x) }, '✕')]); };
+  const rename = ev => { ev.preventDefault(); const t = ev.target.nm.value.trim(); if (!t || t === l.name) return draw(); if (nameTaken(t, l)) return toast('You already have a list with that name.'); save(() => [upd('lists', l, { name: t })], 'Renamed.'); };
+  const drop = () => { const many = n > 45; save(() => [...(many ? [] : lines.map(x => del('list_items', x.i))), del('lists', l)], `${l.name} is deleted.`, () => { ui.cutList = false; if (place().list === l.row_id) location.hash = `#/${s.path}/lists`; }, many); };
+  return [back, h('section', { class: 'block', 'aria-label': l.name }, h('div', { class: 'headrow' }, h('h2', null, l.name, ' ', h('small', { role: 'status' }, n > 0 && listCount(l, lines))), n > 0 && h('button', { class: 'btn', type: 'button', 'data-f': 'listEdit', 'aria-pressed': String(edit), onclick: () => { Object.assign(ui, { listEdit: !edit, listQ: '', cutList: false }); draw(); } }, edit ? 'Done Editing' : 'Edit List')),
+    lines.some(x => x.i.legacy_id) && h('p', { class: 'quiet' }, 'This came from Our Library, where two books with the same name could be mixed up. Check each one is the right book.'),
+    edit && [h('form', { class: 'rename', novalidate: true, onsubmit: rename }, h('input', { name: 'nm', type: 'text', maxlength: 100, autocomplete: 'off', 'data-f': 'nm', 'aria-label': 'Name of the list', value: l.name }), h('button', { class: 'btn', type: 'submit' }, 'Rename')),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'How the list works' }, [['ticks', 'Tick Off'], ['ranked', 'Ranked']].map(([k, t]) => h('button', { class: 'chip', type: 'button', 'data-f': 'sw' + k, 'aria-pressed': String(!!l[k]), onclick: () => flag(k, !l[k], `${t} is ${l[k] ? 'off' : 'on'}.`) }, t))),
+      ...adder({ s, lines, put, cut, typedFirst: true, onYear: true, hint: 'A title, a year like 1986, or paste lines' })],
+    n ? h('ul', { class: 'lines' }, lines.map(row)) : h('p', { class: 'quiet' }, `Type a title, or a year to pick from every ${KIND[s.kind].one} you've finished from it. Pasting several lines adds them all.`),
+    edit && (ui.cutList ? h('div', { class: 'delrow field on', role: 'group', 'aria-label': 'Delete this list' }, h('p', null, `Delete ${l.name}?` + (n > 45 ? ' A list this long can\'t be put back.' : '') + ' Its titles stay in the hub.'), h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', onclick: drop }, 'Delete List'), h('button', { class: 'textbtn', type: 'button', onclick: () => { ui.cutList = false; draw(); } }, 'Cancel')))
+      : h('div', { class: 'delrow' }, h('button', { class: 'textbtn', type: 'button', 'data-f': 'cutList', onclick: () => { ui.cutList = true; draw(); } }, 'Delete This List'))))];
 }
 
 /* ---------- goals, the daily target and the streak ----------
@@ -1332,8 +1478,8 @@ function goalsTab(s) {
   return [h('div', { class: 'tools' }, chips(years.map(y => [y, String(y)]), year, y => { goalsUi.year = y; goalsUi.bad = {}; draw(); }, 'Year', 'gy')),
     h('section', { class: 'block', 'aria-label': `${year} Goal` }, h('div', { class: 'goal' }, h('h2', null, `${year} Goal`),
       h('form', { novalidate: true, onsubmit: ev => { ev.preventDefault(); saveGoal(kind, year, ev.target.target_.value); } }, h('input', { id, name: 'target_', type: 'text', inputmode: 'numeric', autocomplete: 'off', 'data-f': key, 'aria-label': `${s.label} goal for ${year}`, placeholder: GOALS[kind], value: goalsUi.draft[key] ?? (g ? g.target : null),
-        oninput: ev => { goalsUi.draft[key] = ev.target.value; says.replaceChildren(...goalSays(kind, year, typed())); } }), h('button', { class: 'btn', type: 'submit', 'aria-label': `Save ${s.label} goal` }, 'Save'), goalsUi.bad[key] && h('p', { class: 'bad', role: 'alert' }, goalsUi.bad[key])), says), grid),
-    h('p', { class: 'loading' }, { book: 'Rereads count.', film: 'Rewatches count.', tv: 'Every season you finish counts, even when the show is still going.', album: 'Every listen counts.', game: 'Replays count.' }[kind])];
+        oninput: ev => { goalsUi.draft[key] = ev.target.value; says.replaceChildren(...goalSays(kind, year, typed())); } }), h('button', { class: 'btn', type: 'submit', 'aria-label': `Save ${s.label} goal` }, 'Save'), goalsUi.bad[key] && h('p', { class: 'bad', role: 'alert' }, goalsUi.bad[key])), says), grid), shortEditor(s, yearList(year) || goalsUi.year ? year : shortYear()),
+    h('p', { class: 'loading' }, 'For the goal: ', { book: 'rereads count.', film: 'rewatches count.', tv: 'every season you finish counts, even when the show is still going.', album: 'every listen counts.', game: 'replays count.' }[kind])];
 }
 /* All five, on Home. Each opens where it's set. */
 const goalsSummary = () => { const y = yearNow(); return h('ul', { class: 'goals5' }, SECTIONS.map(s => { const g = goalOf(s.kind, y), n = doneIn(s.kind, y).length, word = n === 1 && !g ? goalOne(s.kind) : GOALS[s.kind];
@@ -1498,6 +1644,7 @@ const MINE = [
   { k: 'hooked', label: 'Hooked', table: 'entries', when: only('game'), opts: () => [[true, 'Yes'], [false, 'No'], [null, 'Not said']], show: yesNo },
   { k: 'favourite', label: 'Favourite', table: 'entries', flag: true },
   { k: 'tier', label: 'Plan', table: 'entries', when: waiting_, opts: e => [...pairs(['Next 10', 'This year', 'One day']), ...(e.tier ? [[null, 'None']] : [])] },
+  { k: 'short', special: true },
   { k: 'stage', label: 'Want Stage', table: 'entries', when: e => e.status === 'Want', opts: e => [...pairs(['Inbox', 'Download', 'Buy', 'Borrow']), ...(e.stage ? [[null, 'None']] : [])] },
   { k: 'cant_find', label: 'Can\'t Find It', table: 'entries', when: only('film', 'tv'), flag: true },
   { k: 'copies', label: 'Copies', special: true }, { k: 'tags', label: 'Tags', special: true },
@@ -1516,7 +1663,7 @@ const maker = label => ({ k: 'creators', label }), ABOUT = {
     { k: 'series', label: 'Series' }, { k: 'series_num', label: 'Number In Series', num: 'any' }, { k: 'isbn', label: 'ISBN' }, { k: 'award', label: 'Award Winner', flag: true }],
   film: [F.title, maker('Director'), F.year, { k: 'runtime', label: 'Runtime', num: 'whole', min: 1, show: v => n0(v) + ' min' }, F.where, F.synopsis, null, F.genre, F.state, F.out, F.based, F.source, F.imdb, F.imdbScore],
   tv: [F.title, { k: 'show_state', label: 'Show', opts: e => [...pairs(['Returning', 'Ended', 'Cancelled']), ...(e.w.show_state ? [[null, 'None']] : [])] }, { k: 'next_air', label: 'Next On', date: true }, F.where, F.synopsis, null, F.year, F.genre, F.state, F.out, F.based, F.source, F.imdb, F.imdbScore],
-  album: [F.title, maker('Artist'), F.year, F.genre, null, { k: 'label', label: 'Label' }, F.state, F.out],
+  album: [F.title, maker('Artist'), F.year, F.genre, { ...F.synopsis, label: 'About' }, null, { k: 'label', label: 'Label' }, F.state, F.out],
   game: [F.title, { k: 'studio', label: 'Studio' }, { k: 'hours_main', label: 'Hours To Beat', num: 'any' }, { k: 'hours_complete', label: 'Hours For Everything', num: 'any' }, F.synopsis, null, F.year, F.genre, { k: 'publisher', label: 'Publisher' }, F.state, F.out]
 };
 for (const list of Object.values(ABOUT)) for (const f of list) if (f) f.table = 'works';
@@ -1540,7 +1687,7 @@ function typed(ed, { type = 'text', long, mode, max, list, onsave }) {
 }
 function field(e, f) {
   if (f.when && !f.when(e)) return null;
-  if (f.k === 'copies') return copiesLine(e); if (f.k === 'tags') return tagsLine(e); if (f.k === 'rating') return ratingLine('entries:rating', 'My Rating', e, e.rating, v => rate(e, v));
+  if (f.k === 'copies') return copiesLine(e); if (f.k === 'short') return shortLine(e); if (f.k === 'tags') return tagsLine(e); if (f.k === 'rating') return ratingLine('entries:rating', 'My Rating', e, e.rating, v => rate(e, v));
   const row = f.table === 'works' ? e.w : e, v = row[f.k] === '' ? null : row[f.k], raw = row[f.k], key = f.table + ':' + f.k;
   if (f.flag) return h('div', { class: 'field' }, h('span', { class: 'fl' }, f.label), h('div', { class: 'fv' }, h('button', { class: 'val' + (v ? '' : ' none'), 'data-f': key, 'aria-pressed': String(!!v), 'aria-label': f.label, onclick: () => saveField(e, f, !v, raw) }, v ? 'Yes' : 'No')));
   if (f.still) return v == null ? null : still(f.label, f.show ? f.show(v) : v);
@@ -1582,7 +1729,10 @@ function copiesLine(e) {
     !book && line('want', 'Want To Buy', want.map(c => c.format || 'Yes').join(', ') || null, null, () => group('want', 'Want to buy', want, tapWant)),
     physical && line('lent', 'Lent To', physical.lent ? physical.lent_to || 'Someone' : null, physical.lent_to, ed => typed(ed, { onsave: t => {
       if (t === (physical.lent ? physical.lent_to || '' : '') && (t || !physical.lent)) { stopEdit(); return ''; }
-      save(() => [upd('copies', physical, { lent: !!t, lent_to: t || null, lent_on: t ? today() : null })], t ? `Lent to ${t}.` : 'Marked as back home.', () => { ui.edit = null; }); } }))];
+      save(() => [upd('copies', physical, { lent: !!t, lent_to: t || null, lent_on: t ? today() : null })], t ? `Lent to ${t}.` : 'Marked as back home.', () => { ui.edit = null; }); } })),
+    e.w.kind === 'album' && rowsOf('copies').some(c => 'bought' in c) && have.map((c, i, l) => line('bought' + c.row_id, l.length > 1 ? `Bought On (${name(c)})` : 'Bought On', c.bought ? niceDate(c.bought) : null, c.bought, ed => typed(ed, { type: 'date', max: today(), onsave: t => {
+      if (t && (!/^\d{4}-\d{2}-\d{2}$/.test(t) || t > today())) return 'Pick a day up to today.'; if ((t || null) === ed.was) { stopEdit(); return ''; }
+      save(() => { const op = upd('copies', c, { bought: t || null }); op.was.bought = ed.was || null; return [op]; }, 'Bought On saved.', () => { ui.edit = null; }); } })))].flat();
 }
 function tagsLine(e) {
   const all = rowsOf('tags'), mine = rowsOf('work_tags').filter(x => x.work === e.w.row_id).map(x => ({ x, name: (all.find(t => t.row_id === x.tag) || {}).name })).filter(t => t.name).sort((a, b) => a.name.localeCompare(b.name));
@@ -1709,7 +1859,7 @@ function cutTitle(s, e) {
     const reads = readsOf(e).map(r => r.row_id), raw = state.raw, lib = state.lib;
     raw.works = raw.works.filter(w => w.row_id !== work); raw.entries = raw.entries.filter(x => x.work !== work); raw.dates = raw.dates.filter(x => x.work !== work);
     for (const k of ['open', 'done']) raw[k] = raw[k].filter(r => r.entry !== e.row_id);
-    if (lib) { lib.reads = lib.reads.filter(r => r.entry !== e.row_id); lib.copies = lib.copies.filter(c => c.entry !== e.row_id); lib.log = lib.log.filter(l => !reads.includes(l.read)); lib.full.delete(work); }
+    if (lib) { lib.reads = lib.reads.filter(r => r.entry !== e.row_id); lib.copies = lib.copies.filter(c => c.entry !== e.row_id); lib.log = lib.log.filter(l => !reads.includes(l.read)); lib.list_items = lib.list_items.filter(i => i.work !== work); lib.full.delete(work); }
     state.data = shape(raw); ui.edit = null;
     if (place().sec === s && place().id === e.w.id) location.replace(backTo(s));
     toast(`${e.w.title} is deleted.`, () => putBack({ row_id: id, title: e.w.title }));
@@ -1750,7 +1900,7 @@ async function findMatches(e) {
   try { m.results = (await sb.lookup({ kind: e.w.kind, q })).results || []; if (!m.results.length) m.msg = `Nothing found for “${q}”.`; } catch (x) { if (run !== state.run) return; if (x.code === 'signin') return signedOut('You\'ve been signed out. Sign in again to carry on.'); m.msg = x.message; }
   m.busy = ''; if (run === state.run) draw();
 }
-const SOURCE = { film: 'TMDB', tv: 'TMDB', game: 'IGDB', album: 'MusicBrainz', book: 'Open Library and Google Books' };
+const SOURCE = { film: 'TMDB', tv: 'TMDB', game: 'IGDB', album: 'MusicBrainz, and the words about it from Wikipedia', book: 'Open Library and Google Books' };
 function detailsLine(e) {
   const w = e.w, id = w[ID_COL[w.kind]], m = pickerOf(e), open = list => { ui.match = { work: w.row_id, list, busy: '', msg: '', results: null, q: byEach([w.title, ['book', 'album'].includes(w.kind) && w.creators], ' ') }; };
   return h('section', { 'aria-label': 'Details From The Web', class: 'fromweb' }, h('h2', null, 'Details From The Web'),
@@ -2179,7 +2329,7 @@ let at = location.hash, scrolls = {};
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.addEventListener('scroll', () => { if (at === location.hash) scrolls[at] = window.scrollY; }, { passive: true });
 window.addEventListener('hashchange', () => {
-  const from = /^#\/(\w+)\/(?:\d+|add)$/.exec(at), now = place(), back = from && now.sec && now.sec.path === from[1] && !now.id && !now.add; at = location.hash;
+  const from = /^#\/(\w+)\/(?:\d+|add|lists\/\d+)$/.exec(at), now = place(), back = from && now.sec && now.sec.path === from[1] && !now.id && !now.add; at = location.hash;                  // back to a tab or a list, where I'd scrolled to
   if ($('app').hidden) return;
   Object.assign(ui, { edit: null, form: null, logMsg: null, logShown: 8, open: {} });
   draw(); window.scrollTo(0, back ? scrolls[at] || 0 : 0); $('main').focus({ preventScroll: true });

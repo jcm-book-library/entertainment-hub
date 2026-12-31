@@ -141,9 +141,17 @@ async function albumSearch(env, q) {
   return (b['release-groups'] || []).map((g, i) => ({ g, i })).sort((a, c) => rank(a.g) - rank(c.g) || a.i - c.i).slice(0, 12).map(({ g }) => ({ id: g.id, title: g.title, creators: artist(g['artist-credit']), year: yearOf(g['first-release-date']), cover: front(g.id, 250),
     note: [g['primary-type'] !== 'Album' && g['primary-type'], ...(g['secondary-types'] || []), g.disambiguation].filter(Boolean).join(', ') || null }));
 }
+/* An album's opening lines on Wikipedia. MusicBrainz knows its Wikidata page, and that knows the article, so it's never guessed from a name. */
+async function blurb(env, g) {
+  const q = /\/(Q\d+)$/.exec((g.relations || []).find(r => r.type === 'wikidata')?.url?.resource || '')?.[1]; if (!q) return null;
+  const d = await ask('Wikidata', 'https://www.wikidata.org/w/api.php?' + new URLSearchParams({ action: 'wbgetentities', ids: q, props: 'sitelinks', sitefilter: 'enwiki', format: 'json' }), agent(env)), page = d.entities?.[q]?.sitelinks?.enwiki?.title;
+  if (!page) return null;
+  const s = await ask('Wikipedia', 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(page.replace(/ /g, '_')), agent(env)), t = s.type === 'standard' ? text(s.extract) : null;
+  return t && t.length > 700 ? t.slice(0, Math.max(t.lastIndexOf('. ', 700) + 1, 0) || 700).trim() : t;
+}
 async function album(env, id) {
   const get = path => ask('MusicBrainz', 'https://musicbrainz.org/ws/2/' + path + '&fmt=json', agent(env), 2), missed = [];
-  const g = await get(`release-group/${id}?inc=artist-credits+releases+media+genres`), art = fetch(front(id, 500), { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(6000) }).then(r => r.status < 400 ? front(id, 500) : null).catch(() => null);
+  const g = await get(`release-group/${id}?inc=artist-credits+releases+media+genres+url-rels`), about = blurb(env, g).catch(() => { missed.push('the blurb'); return null; }), art = fetch(front(id, 500), { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(6000) }).then(r => r.status < 400 ? front(id, 500) : null).catch(() => null);
   const first = String(g['first-release-date'] || ''), releases = g.releases || [], formats = r => (r.media || []).map(m => m.format || '').join(' ');
   /* The tracks come from the first proper release, not a deluxe or a bootleg. */
   const pick = [...releases].sort((a, b) => Number(b.status === 'Official') - Number(a.status === 'Official') || String(a.date || '9999').localeCompare(String(b.date || '9999')))[0];
@@ -155,8 +163,8 @@ async function album(env, id) {
       tracks = (r.media || []).flatMap((m, i) => (m.tracks || []).map((t, n) => tidy({ disc: m.position || i + 1, position: t.position || n + 1, title: t.title, minutes: t.length ? Math.round(t.length / 600) / 100 : null })));
     } catch (_) { missed.push('the track list'); }
   }
-  const cover = await art, date = day(first), types = g['secondary-types'] || [], genres = [...(g.genres || [])].sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 2).map(x => x.name[0].toUpperCase() + x.name.slice(1)), mins = tracks.every(t => t.minutes) ? tracks.reduce((a, t) => a + t.minutes, 0) : 0;
-  return answer({ title: g.title, creators: artist(g['artist-credit']), year: yearOf(first), release_date: date, genre: uniq([types.includes('Soundtrack') && 'Soundtrack', ...genres]).join(', '), label, runtime: mins ? Math.round(mins) : null, vinyl_exists: releases.some(r => /vinyl/i.test(formats(r))) || null, mbid: g.id, cover,
+  const cover = await art, synopsis = await about, date = day(first), types = g['secondary-types'] || [], genres = [...(g.genres || [])].sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 2).map(x => x.name[0].toUpperCase() + x.name.slice(1)), mins = tracks.every(t => t.minutes) ? tracks.reduce((a, t) => a + t.minutes, 0) : 0;
+  return answer({ title: g.title, creators: artist(g['artist-credit']), year: yearOf(first), release_date: date, genre: uniq([types.includes('Soundtrack') && 'Soundtrack', ...genres]).join(', '), label, synopsis, runtime: mins ? Math.round(mins) : null, vinyl_exists: releases.some(r => /vinyl/i.test(formats(r))) || null, mbid: g.id, cover,
     release_state: first ? (first <= today() ? 'Out' : 'Coming soon') : null }, { tracks, missed, credits: uniq((g['artist-credit'] || []).map(a => a.name)).map(name => ({ role: 'Artist', name, band: true })) });
 }
 

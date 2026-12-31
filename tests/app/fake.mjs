@@ -9,12 +9,13 @@ export const TABLES = ['works', 'entries', 'reads', 'log', 'copies', 'sets', 'ta
   'settings', 'series', 'people', 'credits', 'person_links', 'seasons', 'release_dates', 'awards', 'tracks', 'gigs', 'gig_acts', 'characters', 'goals', 'legacy_books', 'checks', 'changes'];
 
 const blankRow = { reads: { started: null, finished: null, rating: null, current: null, season: null, close: null, how: null, platform: null, completionist: false, hours: null, legacy_id: null },
-  copies: { format: null, edition: null, platform: null, seasons: null, set_id: null, barcode: null, pressing: null, catalogue: null, discogs: null, value: null, value_on: null, wanted: false, to_sell: false, bundle: null, lent: false, lent_to: null, lent_on: null },
+  copies: { format: null, edition: null, platform: null, seasons: null, set_id: null, barcode: null, pressing: null, catalogue: null, discogs: null, value: null, value_on: null, wanted: false, to_sell: false, bundle: null, lent: false, lent_to: null, lent_on: null, bought: null },
+  lists: { kind: null, year: null, ranked: false, ticks: false }, list_items: { work: null, title: null, kind: null, sort_order: null, status: null, notes: null, legacy_id: null, done_on: null },
   log: { minutes: null, title: null, logged_at: null, legacy_book_id: null }, tags: {}, work_tags: {}, people: { kind: 'person' }, credits: {}, seasons: {}, tracks: {}, release_dates: { region: 'AU', date: null, year: null },
   works: Object.fromEntries('creators,year,release_date,next_air,pages,hours_main,hours_complete,cover,where_to_find,legacy_id,genre,imdb,series,series_num,type,form,publisher,isbn,synopsis,release_state,runtime,studio,label,show_state,based_on,source_title,imdb_score,tmdb,igdb,mbid,ol_work'.split(',').map(k => [k, null]).concat([['award', false], ['locked', []]])),
   entries: { tier: null, tier_order: null, rating: null, hooked: null, cant_find: false, favourite: false, favourite_on: null, from_memory: false, why: null, notes: null, old_rating: null, added: null, stage: null, recommended_by: null, buy_link: null, buy_shop: null } };
 /* What goes with a row when it's deleted, as the database does it. */
-const CASCADE = { works: [['entries', 'work'], ['work_tags', 'work'], ['credits', 'work'], ['seasons', 'work'], ['release_dates', 'work'], ['tracks', 'work']], entries: [['reads', 'entry'], ['copies', 'entry']], people: [['credits', 'person']], tags: [['work_tags', 'tag']] };
+const CASCADE = { works: [['list_items', 'work'], ['entries', 'work'], ['work_tags', 'work'], ['credits', 'work'], ['seasons', 'work'], ['release_dates', 'work'], ['tracks', 'work']], entries: [['reads', 'entry'], ['copies', 'entry']], people: [['credits', 'person']], tags: [['work_tags', 'tag']], lists: [['list_items', 'list']] };
 const pad2 = n => String(n).padStart(2, '0');
 export function sample(over = {}) {
   const db = Object.fromEntries([...TABLES, 'deleted'].map(t => [t, []]));
@@ -136,7 +137,7 @@ export function makeFake(opts = {}) {
     if (u.pathname === '/rest/v1/rpc/save') {
       if (w.noSave) return send(404, { code: 'PGRST202', message: 'Could not find the function hub.save(changes) in the schema cache' });
       w.writes.push({ save: body.changes });
-      const [status, answer] = saveInto(w.db, body.changes);
+      const [status, answer] = saveInto(w.db, body.changes, w.noLists);
       if (w.dropAnswer) { w.dropAnswer = false; return route.abort(); }      // saved, but the reply never arrives
       return send(status, answer);
     }
@@ -166,6 +167,7 @@ export function makeFake(opts = {}) {
       const old = rows.find(r => r.key === body.key); if (old) old.value = body.value; else rows.push({ row_id: rows.length + 1, user_id: 'u1', note: null, ...body });
       return send(201);
     }
+    if (w.noLists && COLS[table]?.added) rows = rows.map(r => Object.fromEntries(Object.entries(r).filter(([k]) => !COLS[table].added.has(k))));      // before supabase/11-lists.sql
     const P = u.searchParams;
     for (const [k, v] of P) if (!['select', 'order', 'limit', 'offset'].includes(k)) rows = rows.filter(r => test(r[k], v));
     for (const o of (P.get('order') || '').split(',').filter(Boolean).reverse()) { const [k, dir] = o.split('.'); rows = [...rows].sort((a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0) * (dir === 'desc' ? -1 : 1)); }
@@ -180,15 +182,16 @@ export function makeFake(opts = {}) {
 /* The real columns, from the schema itself, so a made-up one fails here as it would there. */
 const SQL = fs.readFileSync(new URL('../../supabase/01-schema.sql', import.meta.url), 'utf8');
 const COLS = Object.fromEntries(TABLES.map(t => [t, new Set([...((new RegExp(`create table if not exists hub\\.${t} \\(([\\s\\S]*?)\\n\\);`).exec(SQL) || [])[1] || '').matchAll(/^  ([a-z_]+)\s+(?:bigint|uuid|integer|text|date|numeric|boolean|timestamp)/gm)].map(m => m[1]))]));
+for (const [, t, k] of fs.readFileSync(new URL('../../supabase/11-lists.sql', import.meta.url), 'utf8').matchAll(/alter table hub\.(\w+) add column if not exists (\w+)/g)) (COLS[t].added = COLS[t].added || new Set()).add(k), COLS[t].add(k);
 /* hub.save (supabase/07-save.sql): all of it or none, and only if what was there is still there. */
-function saveInto(db, changes) {
+function saveInto(db, changes, before11) {
   const next = {}, ids = [], rows = t => next[t] = next[t] || structuredClone(db[t]), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const drop = (t, row) => { const all = rows(t); all.splice(all.indexOf(row), 1); for (const [sub, k] of CASCADE[t] || []) for (const x of rows(sub).filter(y => y[k] === row.row_id)) drop(sub, x); };
   if (changes.length > 50) return [400, { code: '22023', message: 'Nothing to save, or too much at once.' }];
   for (const c of changes) {
     const all = rows(c.table), set = { ...c.set }; for (const [k, n] of Object.entries(c.ref || {})) set[k] = ids[n];
-    if (c.op === 'insert') { if ((c.table === 'works' && all.some(r => r.id === set.id)) || (c.table === 'goals' && all.some(r => ['kind', 'year', 'unit'].every(k => r[k] === set[k])))) return [409, { code: '23505', message: 'duplicate key value violates unique constraint' }];
-      for (const k of Object.keys(set)) if (!COLS[c.table].has(k)) return [400, { code: '42703', message: `column "${k}" of ${c.table} does not exist` }];
+    if (c.op === 'insert') { if ((c.table === 'works' && all.some(r => r.id === set.id)) || (c.table === 'goals' && all.some(r => ['kind', 'year', 'unit'].every(k => r[k] === set[k]))) || (c.table === 'lists' && all.some(r => r.name === set.name || (set.year && r.year === set.year)))) return [409, { code: '23505', message: 'duplicate key value violates unique constraint' }];
+      for (const k of Object.keys(set)) if (!COLS[c.table].has(k) || (before11 && COLS[c.table].added?.has(k))) return [400, { code: '42703', message: `column "${k}" of ${c.table} does not exist` }];
       const id = Math.max(0, ...all.map(r => r.row_id)) + 1; all.push({ row_id: id, user_id: 'u1', ...blankRow[c.table], ...set }); ids.push(id); continue; }
     const row = all.find(r => r.row_id === c.id), clash = !row || Object.entries(c.was || {}).some(([k, v]) => !same(row[k], v));
     if (c.op === 'update' && Object.keys(c.set).some(k => !(k in c.was))) return [400, { code: '22023', message: 'An update has to say what was there.' }];
