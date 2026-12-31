@@ -212,6 +212,7 @@ Ideas from using the app. Not scheduled; add new ones here.
 - **The stocktake** (owner, 31 Dec; after the move to Ballarat, before the discs go on display, are sold or go into storage): scan every barcode, and Owned Copies fills itself in. **The scan is the final word on what's owned.**
   - A copy already there isn't added twice: the scan gives it its barcode, format and the day it was seen. A title not in the hub yet is added.
   - A barcode nothing recognises, or a box set, is put aside to sort out by hand. It never guesses.
+  - **One show, one entry** (owner, 31 Dec): a DVD per season is several copies under the one show, each saying which seasons it holds (`copies.seasons`), never separate titles. A box set of films is one set (`sets`) with a copy under each film. To work out: how often a barcode's own listing says it's a box set or which season it is; where it doesn't, ask.
   - Copies the scan didn't find are listed at the end, to remove or keep. Nothing is removed by itself.
 - **Where it is** (owner, 27 Dec; before or with the stocktake in step 9): each physical copy, in every section, says **On shelf** or **Boxed**. Boxed adds a box number and a place, like "Box 4, spare room cupboard".
   - It belongs to the copy (`hub.copies`), not the title, and shows only on physical ones. Needs new columns, so one Supabase step for the owner.
