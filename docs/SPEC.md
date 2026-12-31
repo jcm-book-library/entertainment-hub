@@ -180,17 +180,17 @@ Ideas from using the app. Not scheduled; add new ones here.
     - The blurb: Wikipedia's opening lines, found through MusicBrainz's link to it, credited. Not tried yet: Wikipedia refused test calls as too many. Needs a new column and `lookup` pasted again.
   - "Details from the web": "Details sourced from ..." in place of the sentence; buttons "Refresh Information" and "Incorrect? Try Again".
 - **After the first weeks of real use** (owner, 29 Dec; one bigger update, early January, once more notes are in):
+  - **Part 2 is built (31 Dec):** the graph, the career chart, the strip and the small bars, as picked below. Not in the mock-ups: the grey line starts from 2026, so it shows from January 2027; days before a gap of 90 days or more, when there are fewer than 30 of them, aren't part of the career; a day with nothing read counts as an innings of 0; the strip no longer shows today's target, which stays in Goals.
   - **"How much have I been reading?" gets redrawn**, closer to Our Library's "Pages per day": 7 days, 30 days, 90 days, 12 months (no "This year"). This year in green, with the same days last year faint behind in blue or purple. A labelled scale up the side and dates along the bottom. Pages and Books stay as two views.
     - The problem now: bars change from days to weeks to months, and only hovering says so. Mock up first and go through it with the owner.
     - "Last year" means 2026 behind 2027; 2025 doesn't matter. So the long view is the calendar year, January to December, filling up over 2026.
     - It's mostly for seeing whether they're keeping up. 100 pages a day is the aim, 50 a good middle, more is a bonus. **Never right or wrong:** green for any pages, purple from 50, pink from 100. Not too much colour overall.
     - Every bar reads as pages a day (a week's bar is its average), so 50 and 100 mean the same in each view.
     - A second chart for Insights: every day as a thin bar, like a cricketer's career scores, with the average, fifties and hundreds. The whole career is plain green; picking one year shows it in the three colours, with that year's own figures (owner, 29 Dec).
-    - Mock-ups made 29 Dec, waiting on the owner's picks.
     - Picked so far: the front strip as mocked (today; this month with pages a day; books with a tick once reached; days in a row; Update goals), and the small bars beside a book in the three colours. The main graph: three colours, 2026 as a grey line (its 7-day average), seen on 30 days. 90 days in days, the year in weeks.
     - **Each has its own job and place** (owner, 29 Dec): the strip at the front, a glance while logging (Home and Books); the main graph first in Books Insights, the general picture; the career chart further down Insights, the long look back.
-    - Taken as defaults, not yet confirmed: the strip on both pages, those bar sizes, and the career's white line as form (average of the last 30 days).
-  - **Today and this month** on the front page (pages), in view while updating a page number. To confirm: Home, Books or both.
+    - Taken as defaults: the strip on both pages, those bar sizes, and the career's white line as form (average of the last 30 days).
+  - **Today and this month** on the front page (pages), in view while updating a page number. On both Home and Books.
   - **A reached goal is a tick** beside it, not "Goal reached, anything more is a bonus".
   - **The goals link says** "Set goals" or "Update goals", with no year.
   - **Filter by plan:** built (30 Dec): Next 10, This year, One day and No plan, each with a count, on every section's plan list.

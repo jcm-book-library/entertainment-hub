@@ -9,8 +9,8 @@ Last rewritten: 31 Dec 2026. **Rewrite this file at the end of each session; don
 
 ## The January update (mocked up and approved 30 Dec; SPEC section 11)
 Three parts, each its own PR:
-1. **Tabs, title pages, the day it was finished: built**, no Supabase step. Goals moved from the menu into each section; TV's goal counts seasons.
-2. **Reading graph, front strip.** The mock-ups' rules are in SPEC section 11.
+1. **Tabs, title pages, the day it was finished: live.** TV's goal counts seasons.
+2. **Reading graph, career chart, front strip: built**, no Supabase step.
 3. **2027 Shortlist and Lists**, filled from books noted "2027 Must", then the album blurb. One Supabase file (`11-`): list columns, a day a copy was bought (for "recently bought" in Music), and PDF copies renamed Download (the app shows them as Download already).
 
 ## Decisions the owner has made
@@ -19,7 +19,7 @@ Three parts, each its own PR:
 - Covers from Calibre wait for step 6; the library is on the owner's Mac in Downloads.
 
 ## Next steps
-1. Parts 2 and 3 above.
+1. Part 3 above.
 2. A week after the switch, move `ourlibrary.au` here (SPEC section 9). Only the owner uses Our Library.
 3. The phone quick screen (artboard Phone).
 4. Calibre covers: needs the owner's Mac on and connected.
@@ -38,6 +38,7 @@ Then: "again", recommendations, "What changed this week", where a copy is kept (
 - The refresh is a clock in the database (`hub-refresh`, every 5 minutes) that calls `lookup` only when something is due. `lookup` has no database key: a random one made in `hub_private` opens two functions in `public`. What a source may change is decided only in `hub_private.fill_in`.
 - Add saves the title first, then cast, dates, seasons and tracks in saves of 50. `works.id` is the highest plus one.
 - `ui.tab` is the tab last open in a section: `backTo()` returns there. Home has its own `ui`.
+- The reading charts (`graph()`) are placed in shares of their box, so nothing is measured or redrawn on resize.
 - `reads.current` is the page for books and the % for games.
 - Deleting a time through deletes its `log` rows first (the database would only unlink them). `opposite()` rejoins them on Undo. More than 48 log rows is refused (`hub.save` takes 50 changes). A book's reads can't be deleted one by one.
 - Deleting a title moves it to `hub.deleted` (`09-delete.sql`), put back from Settings. The catch-up skips books in there.
