@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql, 05-audit.sql, 06-reaudit.sql and 07 to 10 on a throwaway local Postgres 16, with a
+# Tests supabase/01-schema.sql, 02-migrate.sql, 04-import.sql, 05-audit.sql, 06-reaudit.sql and 07 to 11 on a throwaway local Postgres 16, with a
 # stand-in for Supabase (auth.users, auth.uid() from the JWT "sub" setting, anon/authenticated
 # roles, the supabase_realtime publication and shared.owners).
 # Loads a copy of Our Library's books schema (books-schema.sql), fills it with awkward rows,
@@ -571,6 +571,30 @@ $W" ] || [ "$(echo "$got" | tail -1)" = "$W" ] && { echo "PASS switch: The Brain
 got=$(as_me "$X" "select count(*) || '/' || sum(amount) from shared.activity"); case "$got" in *"1/10"*) echo "PASS switch: someone else's reading still comes from Our Library"; pass=$((pass+1));; *) echo "FAIL other's activity -> $got"; fail=$((fail+1));; esac
 H2=$(hubsum); got=$($PSQL -c "select * from hub.catch_up(true)" 2>&1 || true); case "$got" in *"already made"*) echo "PASS switch: only once"; pass=$((pass+1));; *) echo "FAIL switch twice -> $got"; fail=$((fail+1));; esac
 got=$($PSQL -f supabase/10-switch.sql 2>&1 || true); eq "switch: pasting it again changes nothing" "select '$(hubsum)' = '$H2'" "t"
+
+# ---------- 11: lists ----------
+refused() { got=$($PSQL -t -A -c "$2" 2>&1 || true); case "$got" in *"violates"*) echo "PASS $1"; pass=$((pass+1));; *) echo "FAIL $1 -> $got"; fail=$((fail+1));; esac; }
+$PSQL -c "update hub.entries set notes = '2027 Must' where work = $WLONG; update hub.entries set notes = E'Lent by Sam.\n2027 must!' where work = $WQUIET; update hub.entries set notes = '2027 Must', status = 'Removed' where work = $WPAPER" >/dev/null
+LF=$(one "select row_id from hub.works where kind = 'film' order by row_id limit 1"); $PSQL -c "update hub.entries set notes = '2027 MUST' where work = $LF" >/dev/null
+$PSQL -c "insert into hub.copies (user_id,entry,format) select '$O', row_id, 'PDF' from hub.entries where work = $WQUIET" >/dev/null
+KEPT=$(as_me "$O" "select hub.delete_title($WSLOW)" | tail -1)              # deleted before the new columns were there
+LB=$(one "select count(*) from hub.list_items"); $PSQL -f supabase/11-lists.sql > "$DIR/lists.txt"
+eq "lists: says Ready" "select $(grep -c 'Ready' "$DIR/lists.txt")" "1"
+short() { echo "select string_agg(w.title, ',' order by i.sort_order) from hub.list_items i join hub.lists l on l.row_id = i.list join hub.works w on w.row_id = i.work where l.year = 2027"; }
+eq "lists: the noted ones, books first, no removed one" "select count(*) || '|' || count(distinct i.sort_order) || '|' || bool_or(w.row_id = $LF) || '|' || bool_or(w.row_id = $WPAPER) || '|' || (array_agg(w.kind order by i.sort_order))[1] from hub.list_items i join hub.lists l on l.row_id = i.list join hub.works w on w.row_id = i.work where l.year = 2027" "3|3|true|false|book"
+eq "lists: the notes stay" "select count(*) from hub.entries where notes ~* '2027 must'" "4"
+eq "lists: old ones are book lists, all there, each line in its place" "select bool_and(kind = 'book' and ticks and not ranked) || '|' || (select count(*) from hub.list_items i join hub.lists x on x.row_id = i.list where x.year is null) || '|' || (select count(*) from (select list from hub.list_items group by list having count(*) <> count(distinct sort_order)) z) from hub.lists where year is null" "true|$LB|0"
+eq "lists: PDF copies are Download" "select (select count(*) from hub.copies c join hub.entries e on e.row_id = c.entry join hub.works w on w.row_id = e.work where w.kind = 'book' and lower(c.format) = 'pdf') || '|' || (select count(*) > 0 from hub.copies where format = 'Download')" "0|true"
+$PSQL -c "delete from hub.list_items i using hub.lists l where l.row_id = i.list and l.year = 2027 and i.work = $WLONG" >/dev/null; W=$(one "$(short)"); $PSQL -f supabase/11-lists.sql >/dev/null
+eq "lists: run again, nothing taken off comes back" "$(short)" "$W"
+as_me "$O" "select hub.restore_title($KEPT)" >/dev/null; eq "lists: a title deleted before this still goes back" "select count(*) from hub.works where row_id = $WSLOW" "1"
+K2=$(as_me "$O" "select hub.delete_title($WQUIET)" | tail -1); eq "lists: a deleted title leaves the list" "select count(*) from hub.list_items where work = $WQUIET" "0"
+as_me "$O" "select hub.restore_title($K2)" >/dev/null; eq "lists: and comes back to it" "$(short)" "$W"
+as_me "$O" "select hub.save('[{\"op\":\"insert\",\"table\":\"lists\",\"set\":{\"name\":\"Best of 1986\",\"kind\":\"film\",\"ranked\":true}},{\"op\":\"insert\",\"table\":\"list_items\",\"set\":{\"title\":\"Typed\",\"kind\":\"film\",\"sort_order\":1.5},\"ref\":{\"list\":0}}]')" >/dev/null
+eq "lists: made by the app, with a typed line" "select concat_ws('|', l.ranked, l.ticks, i.title, i.sort_order, i.work is null) from hub.lists l join hub.list_items i on i.list = l.row_id where l.name = 'Best of 1986'" "t|f|Typed|1.5|t"
+refused "lists: a line with nothing on it" "insert into hub.list_items (user_id, list, title) select '$O', max(row_id), ' ' from hub.lists"
+refused "lists: a second Shortlist for a year" "insert into hub.lists (user_id, name, year) values ('$O', 'Another', 2027)"
+got=$(as_me "$X" "select count(*) from hub.lists" | tail -1); eq "lists: nobody else sees them" "select '$got'" "0"
 
 echo "--- import report ---"; cat "$DIR/import-report.txt"
 echo "--- import summary ---"; cat "$DIR/import-summary.txt"
