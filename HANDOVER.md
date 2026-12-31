@@ -1,6 +1,6 @@
 # Entertainment Hub: handover
 
-Last rewritten: 31 Dec 2026. **Rewrite this file at the end of each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look and decisions: see `CLAUDE.md`.
+Last rewritten: 31 Dec 2026. **Rewrite it each session; don't add to the bottom.** Under 800 words. Plan: `docs/SPEC.md`. Look and decisions: see `CLAUDE.md`.
 
 ## Where things stand
 - **The data is all in.** Supabase (`jcm-apps`, schema `hub`) holds all five sections, locked (`migrationLocked`, `importLocked`).
