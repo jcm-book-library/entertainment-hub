@@ -195,6 +195,8 @@ Ideas from using the app. Not scheduled; add new ones here.
   - **The goals link says** "Set goals" or "Update goals", with no year.
   - **Filter by plan:** built (30 Dec): Next 10, This year, One day and No plan, each with a count, on every section's plan list.
 - **Insights for films next** (owner, 29 Dec): they've been tracked well. TV, games and music in 2028, once there's a year of stats. Watch out: many older film dates are when it was rated, not watched (see Lists below).
+- **This or That** (owner, 1 Jan 2027; idea, not designed): part of Insights, not its own section. It shows two of my titles and I pick one. The picks do a job: put things I scored the same in order, prompt me to rate what has no rating, fill a best-of list, and sort a Watchlist or Next 10.
+  - Suggested: a few at a time, always skippable, one section at a time. My scores never change by themselves; a pick that disagrees with a score offers a re-rate. Mock up first.
 - **The year's must list, in Goals: built 31 Dec** as the Shortlist. A show ticks when a season is finished that year and the next isn't already under way. In December the unfinished ones are offered to next year, one at a time. (owner, 29 Dec): beside "100 books", the particular ones I have to get to this year: 20 books, 10 shows, some films, games, albums. It gives the goals some meat.
   - **One list for everything** (owner, 30 Dec), books, films, shows, games and albums together. It keeps its titles and ticks them off when finished that year (rereads count); Next 10 and This year only hold what's still waiting.
   - The owner is marking titles now with the note "2027 Must". Fill the list from those notes when it's built.
